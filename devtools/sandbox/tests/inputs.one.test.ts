@@ -690,3 +690,34 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'sample spacing and radius recover hidden invalid edits before saving',
+  async () => {
+    const { app, tap } = await workspace('/devtools-preview')
+    const field = (name: string) => app.getByRole('textbox', { name })
+    const status = app.getByTestId('editor-status')
+    const focus = app.getByTestId('focus')
+
+    await field('Card spacing').fill('')
+    await field('Corner radius').fill('-4')
+    await tap('Appearance')
+    await field('Filter tweaks').fill('animations')
+    await tap('Save in preview')
+    await expect(status).toHaveText('2 unsaved changes')
+    await expect(app.getByRole('alert')).toHaveText('Enter a number.')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Card spacing')
+    await field('Card spacing').fill('6.5')
+    await tap('Save in preview')
+    await expect(app.getByRole('alert')).toHaveText('Enter a number of at least 0.')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Corner radius')
+    await tap('Revert Corner radius')
+    await expect(app.getByRole('alert')).toHaveCount(0)
+    await expect(status).toHaveText('1 unsaved change')
+    await tap('Save in preview')
+    await expect(status).toHaveText('Saved in this preview')
+  },
+  { targets: ['web'] },
+)

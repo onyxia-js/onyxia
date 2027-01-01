@@ -106,7 +106,7 @@ With a log row focused, use Up and Down to move between visible records, or Home
 
 ## Preview and test
 
-From `devtools/`, run the web preview with sample data. The **Preview** badge identifies this mode. Each sample session keeps its own edits until you reload the page. In **Tweaks**, open **Accent color** to change the color or opacity. After **Save in preview**, reverting a later edit restores the saved swatch.
+From `devtools/`, run the web preview with sample data. The **Preview** badge identifies this mode. Each sample session keeps its own edits until you reload the page. In **Tweaks**, enter nonnegative numbers for **Card spacing** and **Corner radius**. If a filter hides an invalid field, **Save in preview** reveals it and keeps your other edits. Open **Accent color** to change the color or opacity. After **Save in preview**, reverting a later edit restores the saved swatch.
 
 In **Styles**, enter `12px gap` in **Filter properties** to find a property by name and value. The matching rows stay in place while you edit. Change the query to search the new values. Clear the filter to see the other sections again. Select **Add property** and enter a name and value. The draft stays with the selected element when you switch elements or sessions. Choose **Add** or **Update** to include it in **Save in preview**, or press Escape to cancel it.
 

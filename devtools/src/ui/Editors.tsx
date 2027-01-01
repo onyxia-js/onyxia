@@ -2,7 +2,7 @@ import { Switch } from 'onyxia/controls'
 import { PanelSearch } from './panel-search.js'
 import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
-import { useContext, type ReactNode, useState } from 'react'
+import { useContext, useId, type ReactNode, type Ref, useState } from 'react'
 import { Icon } from './Icon.js'
 
 type Value = string | boolean
@@ -115,42 +115,61 @@ export function EditorToolbar({
 
 export function EditorRow({
   name,
+  inputMode,
+  inputRef,
+  error,
   value,
   dirty,
   change,
   revert,
 }: {
   name: string
+  inputMode?: 'decimal'
+  inputRef?: Ref<HTMLInputElement>
+  error?: string
   value: Value
   dirty: boolean
   change: (value: Value) => void
   revert: () => void
 }) {
+  const errorId = useId()
+
   return (
-    <div className={cx(styles.editorRow, dirty && styles.dirty)}>
-      <span className={styles.fill}>{name}</span>
-      {typeof value === 'boolean' ? (
-        <Switch size="small" aria-label={name} checked={value} onCheckedChange={change} />
-      ) : (
-        <div className={styles.editorValue}>
-          <input
-            className={styles.input}
-            aria-label={name}
-            value={value}
-            onChange={(event) => change(event.currentTarget.value)}
-          />
-        </div>
+    <>
+      <div className={cx(styles.editorRow, dirty && styles.dirty)}>
+        <span className={styles.fill}>{name}</span>
+        {typeof value === 'boolean' ? (
+          <Switch size="small" aria-label={name} checked={value} onCheckedChange={change} />
+        ) : (
+          <div className={styles.editorValue}>
+            <input
+              ref={inputRef}
+              inputMode={inputMode}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? errorId : undefined}
+              className={styles.input}
+              aria-label={name}
+              value={value}
+              onChange={(event) => change(event.currentTarget.value)}
+            />
+          </div>
+        )}
+        <button
+          className={cx(styles.button, styles.iconButton, styles.revert)}
+          type="button"
+          aria-label={`Revert ${name}`}
+          disabled={!dirty}
+          onClick={revert}
+        >
+          <Icon name="revert" />
+        </button>
+      </div>
+      {error && (
+        <p role="alert" id={errorId} className={styles.error}>
+          {error}
+        </p>
       )}
-      <button
-        className={cx(styles.button, styles.iconButton, styles.revert)}
-        type="button"
-        aria-label={`Revert ${name}`}
-        disabled={!dirty}
-        onClick={revert}
-      >
-        <Icon name="revert" />
-      </button>
-    </div>
+    </>
   )
 }
 

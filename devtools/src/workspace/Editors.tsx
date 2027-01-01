@@ -1,8 +1,9 @@
+import { parseTweakNumber } from './tweak-number.js'
 import { ColorTweak } from './ColorTweak.js'
 import { wordFilter } from '../ui/wordFilter.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EditorFooter, EditorRow, EditorToolbar, useEdits } from '../ui/Editors.js'
 
 import { Icon } from '../ui/Icon.js'
@@ -18,6 +19,12 @@ const tweakGroups = [
   { title: 'Debug', keys: ['Show layout guides'] },
 ] as const
 
+const dimensions = ['Card spacing', 'Corner radius'] as const
+
+function dimensionError(value: string | boolean) {
+  return parseTweakNumber(String(value), { type: 'number', min: 0 }).error
+}
+
 export function TweaksPanel({ session }: { session: Session }) {
   const [query, setQuery] = useState('')
   const [collapsed, setCollapsed] = useState<string[]>([])
@@ -26,6 +33,8 @@ export function TweaksPanel({ session }: { session: Session }) {
     session.id,
   )
 
+  const [issue, setIssue] = useState<{ session: string; key: string }>()
+  const invalidField = useRef<HTMLInputElement>(null)
   const filter = query.trim()
   const matches = wordFilter(filter)
   const groups = tweakGroups
@@ -34,6 +43,27 @@ export function TweaksPanel({ session }: { session: Session }) {
       keys: keys.filter((key) => matches(title, key)),
     }))
     .filter(({ keys }) => keys.length)
+
+  useEffect(() => {
+    invalidField.current?.focus()
+  }, [issue])
+
+  function save() {
+    for (const key of dimensions) {
+      if (dimensionError(edits.values[key])) {
+        if (!matches('Appearance', key)) {
+          setQuery('')
+        }
+
+        setCollapsed(collapsed.filter((title) => title !== 'Appearance'))
+        setIssue({ session: session.id, key })
+        return
+      }
+    }
+
+    setIssue(undefined)
+    edits.save()
+  }
 
   return (
     <div className={styles.tabGrid}>
@@ -64,6 +94,12 @@ export function TweaksPanel({ session }: { session: Session }) {
                 keys.map((key) => {
                   const value = edits.values[key]
                   const dirty = edits.dirty.includes(key)
+                  const numeric = dimensions.some((name) => key === name)
+                  const error =
+                    numeric && issue?.session === session.id && issue.key === key
+                      ? dimensionError(value)
+                      : undefined
+
                   const revert = () => edits.change(key, edits.saved[key])
 
                   return key === 'Accent color' && typeof value === 'string' ? (
@@ -79,6 +115,9 @@ export function TweaksPanel({ session }: { session: Session }) {
                   ) : (
                     <EditorRow
                       key={key}
+                      inputMode={numeric ? 'decimal' : undefined}
+                      error={error}
+                      inputRef={error ? invalidField : undefined}
                       name={key}
                       value={value}
                       dirty={dirty}
@@ -92,7 +131,7 @@ export function TweaksPanel({ session }: { session: Session }) {
         })}
         {!groups.length && <p className={styles.empty}>No tweaks match your filter.</p>}
       </div>
-      <EditorFooter {...edits} />
+      <EditorFooter {...edits} save={save} />
     </div>
   )
 }
