@@ -353,7 +353,7 @@ export function GalleryCatalog({
 
           const status = captureStatus(entry)
           const repeated = titles.get(entry.title) !== 1
-          const badge = status !== 'ready' && (
+          const badge = status !== 'ready' && status !== 'unavailable' && (
             <span className={styles.status} data-status={status}>
               {status}
             </span>
@@ -372,7 +372,18 @@ export function GalleryCatalog({
             (status === 'unavailable' ? (
               <span className={styles.missing} role="status">
                 <strong>Screenshot unavailable</strong>
-                <span>Reload to try again.</span>
+                {current && (
+                  <button
+                    type="button"
+                    disabled={busy || exporting}
+                    onClick={() => {
+                      back.current?.focus()
+                      void load()
+                    }}
+                  >
+                    <Icon name="refresh" /> Retry
+                  </button>
+                )}
               </span>
             ) : (
               <img

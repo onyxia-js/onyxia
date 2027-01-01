@@ -30,6 +30,7 @@
 .launcher,
 .bar button,
 .cardTitle .detailsButton,
+.missing button,
 .transport button {
   display: inline-flex;
   align-items: center;

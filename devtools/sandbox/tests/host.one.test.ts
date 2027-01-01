@@ -1,4 +1,5 @@
 import { expect, open, test } from 'one/test'
+import { waitFor } from '../../tests/wait'
 
 const path = '/devtools-host'
 
@@ -513,21 +514,21 @@ test(
   { targets: ['web'] },
 )
 
-function reportCaptures() {
-  const shot = {
-    id: 'report',
-    title: 'Report',
-    group: 'Workspace',
-    kind: 'shot',
-    output: 'report.png',
-    media: 'report.png',
-    source: 'report.gallery.ts',
-    platform: 'web',
-    appearance: 'light',
-    status: 'ready',
-    updated: 1,
-  }
+const shot = {
+  id: 'report',
+  title: 'Report',
+  group: 'Workspace',
+  kind: 'shot',
+  output: 'report.png',
+  media: 'report.png',
+  source: 'report.gallery.ts',
+  platform: 'web',
+  appearance: 'light',
+  status: 'ready',
+  updated: 1,
+}
 
+function reportCaptures() {
   return {
     'https://gallery.invalid/': {
       body: JSON.stringify({
@@ -827,6 +828,64 @@ test(
     await app.clock.settle()
     await expect(app.getByText('Size medium')).toExist()
     await expect(button('Reload')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'Gallery recovers a failed screenshot and resets the selection when the project changes',
+  async () => {
+    let project = 'Studio'
+    let restored = false
+    let served = false
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch(request) {
+        const { pathname } = new URL(request.url)
+        const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
+
+        if (pathname === '/') {
+          return Response.json({ project, entries: [shot] }, { headers })
+        }
+
+        if (pathname === '/' + shot.media && restored) {
+          served = true
+          return new Response(Bun.file('../../sandbox/public/video/poster.png'), { headers })
+        }
+
+        return new Response(null, { status: 404, headers })
+      },
+    })
+
+    try {
+      const app = await open({ path: path + '?mediaPort=' + server.port, width: 380, height: 520 })
+      const button = (name: string) => app.getByRole('button', { name })
+      const unavailable = app.getByText('Screenshot unavailable')
+      const search = app.getByRole('textbox', { name: 'Search captures' })
+
+      await button('Catalog').tap()
+      await waitFor(unavailable, 'unavailable screenshot')
+      await search.fill('unavailable')
+      await expect(app.getByText('unavailable')).toHaveCount(0)
+      await expect(button('Retry')).toHaveCount(0)
+      await button('Report').tap()
+      await expect(button('Fit width')).toHaveCount(0)
+      restored = true
+      await button('Retry').tap()
+      await waitFor(button('Fit width'), 'restored screenshot')
+      await button('Fit width').tap()
+      await expect(unavailable).toHaveCount(0)
+      expect(served).toBe(true)
+      project = 'Workspace'
+      await button('Reload').tap()
+      await waitFor(app.getByText('Workspace'), 'updated project')
+      await expect(button('Clear search')).toHaveCount(0)
+      await expect(button('Report')).toExist()
+      await expect(button('Back to gallery')).toHaveCount(0)
+    } finally {
+      server.stop(true)
+    }
   },
   { targets: ['web'] },
 )
