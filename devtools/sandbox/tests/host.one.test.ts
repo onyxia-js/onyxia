@@ -180,7 +180,21 @@ test(
     await button('Working').tap()
     await app.clock.settle()
     await app.clock.advance(1100)
-    await button('Configure Rename').tap()
+
+    const configure = button('Configure Rename')
+    const focused = async (name: string) => {
+      await button('Read focus').tap()
+      await expect(app.getByTestId('focus')).toHaveText(name)
+    }
+
+    await configure.tap()
+    await focused('name')
+    await button('Escape').tap()
+    await focused('Configure Rename')
+    await configure.tap()
+    await button('Cancel').tap()
+    await focused('Configure Rename')
+    await configure.tap()
     await app.getByRole('textbox', { name: 'name' }).fill('Sample')
     await button('IME Escape').tap()
     await expect(button('Run Rename')).toExist()

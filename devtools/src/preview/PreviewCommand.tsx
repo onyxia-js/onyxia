@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { runAppCommand, type AppCommandInfo } from 'onyxia/app-commands'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
@@ -22,6 +22,7 @@ export function PreviewCommand({
   action: AppCommandInfo
   onResult(message: string): void
 }) {
+  const restoreFocus = useRef(false)
   const [editor, setEditor] = useState<Editor>({})
   const { input, pending = false, error } = editor
   const configure = actionFields(action).length > 0
@@ -32,6 +33,11 @@ export function PreviewCommand({
       {availability.reason ?? 'Action unavailable.'}
     </span>
   )
+
+  function cancel() {
+    restoreFocus.current = true
+    setEditor({})
+  }
 
   async function run() {
     if (!availability.ready || pending) {
@@ -65,6 +71,12 @@ export function PreviewCommand({
       <>
         <button
           className={styles.button}
+          ref={(button) => {
+            if (button && restoreFocus.current) {
+              restoreFocus.current = false
+              button.focus()
+            }
+          }}
           aria-label={configure ? 'Configure ' + title : title}
           disabled={pending || !availability.ready}
           onClick={() => (configure ? setEditor({ input: initialArguments(action) }) : void run())}
@@ -94,7 +106,8 @@ export function PreviewCommand({
           !event.nativeEvent.isComposing &&
           event.key === 'Escape'
         ) {
-          setEditor({})
+          event.preventDefault()
+          cancel()
         }
       }}
     >
@@ -122,12 +135,7 @@ export function PreviewCommand({
           <Icon name="play" />
           {pending ? 'Running…' : 'Run action'}
         </button>
-        <button
-          type="button"
-          className={styles.button}
-          disabled={pending}
-          onClick={() => setEditor({})}
-        >
+        <button type="button" className={styles.button} disabled={pending} onClick={cancel}>
           <Icon name="close" />
           <span>Cancel</span>
         </button>
