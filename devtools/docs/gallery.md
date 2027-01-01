@@ -35,7 +35,7 @@ The read-only server listens on 127.0.0.1:47831. Restart it after changing recip
 
 Choose a group and use **Search captures** to match a title, recipe ID, source or output path, status, media kind, platform or appearance. Search includes hidden details. For example, `ready` finds current captures even though they have no status badge. Press Escape in the search field or choose **Clear search** to clear the query and keep the group.
 
-Cards show recipe IDs only when titles repeat. Open a screenshot, a missing-file card or the heading above a video. Toggle **Capture details** to see the recipe ID, source, output path, media kind, platform and appearance. Choose **Back to gallery** or press Escape to return to the same group, query and card.
+Cards show recipe IDs only when titles repeat. Open a screenshot, a missing-file card or the heading above a video. Toggle **Capture details** to see the recipe ID, source, output path, media kind, platform and appearance. Use **Previous capture** and **Next capture** to cycle through the current results. The left and right arrow keys do the same when the toolbar has focus. Choose **Back to gallery** or press Escape to return to the same group, query and card.
 
 Play videos directly in the grid. Each clip starts muted. Toggle **Mute** to hear its audio or silence it again. Choose **Export** in the capture view to save a copy.
 

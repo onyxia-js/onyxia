@@ -25,6 +25,18 @@ test(
                 status: 'ready',
                 updated: 1,
               },
+              {
+                id: 'profile',
+                title: 'Profile',
+                group: 'Screens',
+                kind: 'shot',
+                output: 'profile.png',
+                source: 'app.tsx',
+                platform: 'web',
+                appearance: 'light',
+                status: 'missing',
+                updated: 0,
+              },
             ],
           }),
         },
@@ -61,6 +73,10 @@ test(
     await save('Complete save')
     await expect(app.getByText('Export unavailable on this device.')).toHaveCount(0)
     await expect(app.getByText('Exported')).toExist()
+    await button('Next capture').tap()
+    await expect(app.getByText('profile.png')).toExist()
+    await expect(app.getByText('Exported')).toHaveCount(0)
+    await expect(button('Export')).toHaveCount(0)
   },
   { targets: ['headless', 'web'] },
 )
@@ -378,8 +394,18 @@ test(
     }
 
     await button('Catalog').tap()
+    await card.tap()
+    await button('ArrowRight').tap()
+    await expect(app.getByText('Cart.png')).toExist()
+    await button('ArrowLeft').tap()
+    await expect(app.getByText('Feed.png')).toExist()
+    await button('Previous capture').tap()
+    await focused('Previous capture')
+    await button('Escape').tap()
+    await focused('Empty, Cart.empty')
     await button('Feed').tap()
     await card.tap()
+    await expect(button('Next capture')).toHaveCount(0)
     await focused('Back to gallery')
     await button('Escape').tap()
     await focused('Empty, Feed.empty')

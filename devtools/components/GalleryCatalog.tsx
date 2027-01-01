@@ -50,11 +50,13 @@ export function GalleryCatalog({
   const searchInput = useRef<HTMLInputElement>(null)
   const restoreCard = useRef('')
 
+  const viewing = !!current
+
   useEffect(() => {
-    if (selection) {
+    if (viewing) {
       back.current?.focus()
     }
-  }, [selection])
+  }, [viewing])
 
   function returnToGallery() {
     restoreCard.current = selection
@@ -148,27 +150,38 @@ export function GalleryCatalog({
     titles.set(entry.title, (titles.get(entry.title) ?? 0) + 1)
   }
 
-  const visible = current
-    ? [current]
-    : entries.filter((entry) => {
-        if (filter && entry.group !== filter) {
-          return false
-        }
+  const matches = entries.filter((entry) => {
+    if (filter && entry.group !== filter) {
+      return false
+    }
 
-        return (
-          !search ||
-          [
-            entry.title,
-            entry.id,
-            entry.source,
-            entry.output,
-            captureStatus(entry),
-            kindLabel[entry.kind],
-            entry.platform,
-            entry.appearance,
-          ].some((field) => field.toLowerCase().includes(search))
-        )
-      })
+    return (
+      !search ||
+      [
+        entry.title,
+        entry.id,
+        entry.source,
+        entry.output,
+        captureStatus(entry),
+        kindLabel[entry.kind],
+        entry.platform,
+        entry.appearance,
+      ].some((field) => field.toLowerCase().includes(search))
+    )
+  })
+
+  const visible = current ? [current] : matches
+  const index = matches.findIndex((entry) => entry.id === selection)
+  const canBrowse = index >= 0 && matches.length > 1
+
+  function move(offset: number) {
+    if (!canBrowse || exporting || busy) {
+      return
+    }
+
+    setExportStatus('')
+    select(matches[(index + offset + matches.length) % matches.length].id)
+  }
 
   return (
     <main
@@ -180,7 +193,26 @@ export function GalleryCatalog({
         }
       }}
     >
-      <header className={styles.bar}>
+      <header
+        className={styles.bar}
+        onKeyDown={(event) => {
+          if (
+            !canBrowse ||
+            event.defaultPrevented ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey
+          ) {
+            return
+          }
+
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault()
+            move(event.key === 'ArrowLeft' ? -1 : 1)
+          }
+        }}
+      >
         <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
         {!current && entries.length > 0 && (
           <>
@@ -206,11 +238,7 @@ export function GalleryCatalog({
               onChange={(event) => setQuery(event.currentTarget.value)}
             />
             {query && (
-              <button
-                className={styles.clearSearch}
-                onClick={clearSearch}
-                aria-label="Clear search"
-              >
+              <button className={styles.iconButton} onClick={clearSearch} aria-label="Clear search">
                 <Icon name="close" size={16} />
               </button>
             )}
@@ -218,9 +246,29 @@ export function GalleryCatalog({
         )}
         {current && (
           <button ref={back} disabled={exporting} onClick={returnToGallery}>
-            <Icon name="left" />
+            <Icon name="grid" />
             <span>Back to gallery</span>
           </button>
+        )}
+        {canBrowse && (
+          <>
+            <button
+              className={styles.iconButton}
+              aria-label="Previous capture"
+              disabled={busy || exporting}
+              onClick={() => move(-1)}
+            >
+              <Icon name="left" />
+            </button>
+            <button
+              className={styles.iconButton}
+              aria-label="Next capture"
+              disabled={busy || exporting}
+              onClick={() => move(1)}
+            >
+              <Icon name="right" />
+            </button>
+          </>
         )}
         {current?.media && (
           <button disabled={busy || exporting} onClick={() => void exportMedia(current.media!)}>

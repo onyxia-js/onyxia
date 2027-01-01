@@ -203,11 +203,13 @@ export function WorkspaceInputs() {
 
   return (
     <div onMouseDown={(event) => event.preventDefault()}>
-      {['Enter', 'Escape', 'ArrowDown', 'ArrowUp', 'End', 'Home'].map((name) => (
-        <button key={name} onClick={() => key(name)}>
-          {name}
-        </button>
-      ))}
+      {['Enter', 'Escape', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'End', 'Home'].map(
+        (name) => (
+          <button key={name} onClick={() => key(name)}>
+            {name}
+          </button>
+        ),
+      )}
       {['a', 'c', 'f'].map((name) => (
         <button key={name} onClick={() => key(name, 'ctrl')}>
           Ctrl+{name}

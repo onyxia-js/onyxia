@@ -42,7 +42,7 @@
   padding: 3px 7px;
 }
 
-.bar .clearSearch,
+.bar .iconButton,
 .cardTitle .detailsButton,
 .transport button:not([data-video-control="retry"]) {
   box-sizing: border-box;
@@ -53,7 +53,7 @@
   border-radius: 50%;
 }
 
-.bar .clearSearch,
+.bar .iconButton,
 .cardTitle .detailsButton {
   width: 26px;
   height: 26px;
