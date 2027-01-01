@@ -177,9 +177,15 @@ function Field(props: FieldProps) {
           {!field?.fields && (
             <AddItem
               path={path}
-              names={Object.keys(draft.fields)}
+              property={{
+                name: draft.propertyName ?? '',
+                exists: (key) => Object.hasOwn(draft.fields, key),
+                edit: (propertyName) => change({ ...draft, propertyName }),
+              }}
               disabled={disabled}
-              add={(value, key) => change({ ...draft, fields: { ...draft.fields, [key]: value } })}
+              add={(value, key) =>
+                change({ kind: 'group', fields: { ...draft.fields, [key]: value } })
+              }
             />
           )}
         </div>
@@ -193,43 +199,52 @@ function Field(props: FieldProps) {
   )
 }
 
+const valueTypes = {
+  Text: 'string',
+  Number: 'number',
+  Switch: 'boolean',
+  Group: 'object',
+  List: 'array',
+} as const
+
+type ValueType = keyof typeof valueTypes
+
 // An unconstrained object or array needs an explicit type for each new value.
 function AddItem({
   path,
   field,
-  names,
+  property,
   disabled,
   add,
 }: {
   path: string
   field?: AppCommandField
-  names?: string[]
+  property?: { name: string; exists(key: string): boolean; edit(name: string): void }
   disabled: boolean
   add(value: Argument, key: string): void
 }) {
-  const [name, setName] = useState('')
-  const [kind, setKind] = useState<AppCommandField['type']>('string')
-  const key = name.trim()
-  const duplicate = names?.includes(key)
+  const [kind, setKind] = useState<ValueType>('Text')
+  const key = property?.name.trim() ?? ''
+  const duplicate = property?.exists(key)
 
   return (
     <>
-      {names && (
+      {property && (
         <input
           className={styles.input}
           disabled={disabled}
           aria-label={path + ' property name'}
           placeholder="Property name"
-          value={name}
-          onInput={(event) => setName(event.currentTarget.value)}
+          value={property.name}
+          onInput={(event) => property.edit(event.currentTarget.value)}
         />
       )}
       {duplicate && <span className={styles.error}>This name is already in use.</span>}
       {!field && (
-        <Choice<AppCommandField['type']>
+        <Choice<ValueType>
           label={path + ' type'}
           disabled={disabled}
-          options={['string', 'number', 'boolean', 'object', 'array'] as const}
+          options={Object.keys(valueTypes) as ValueType[]}
           value={kind}
           onChange={setKind}
         />
@@ -237,15 +252,14 @@ function AddItem({
       <button
         type="button"
         className={styles.button}
-        disabled={disabled || Boolean(names && (!key || duplicate))}
+        disabled={disabled || Boolean(property && (!key || duplicate))}
         aria-label={'Add ' + path}
         onClick={() => {
-          add(newArgument(field ?? { type: kind }), key)
-          setName('')
+          add(newArgument(field ?? { type: valueTypes[kind] }), key)
         }}
       >
         <Icon name="plus" />
-        {names ? 'Add property' : 'Add item'}
+        {property ? 'Add property' : 'Add item'}
       </button>
     </>
   )

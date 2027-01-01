@@ -1,14 +1,14 @@
 import { expect, open, test } from 'one/test'
 
-async function openProfileAction() {
+async function openProfileAction(title = 'Create profiles') {
   const app = await open({ path: '/devtools-live', width: 420, height: 820 })
   const button = (name: string) => app.getByRole('button', { name })
   const field = (name: string) => app.getByRole('textbox', { name })
 
   await button('Show argument example').tap()
   await app.getByRole('tab', { name: 'Actions' }).tap()
-  await button('Configure Create profiles, Configure').tap()
-  return { app, button, field, run: button('Run Create profiles') }
+  await button('Configure ' + title + ', Configure').tap()
+  return { app, button, field, run: button('Run ' + title) }
 }
 
 test(
@@ -73,6 +73,47 @@ test(
     }
 
     await expect(app.getByText(JSON.stringify(payload, null, 2))).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'open-ended fields build named properties and mixed lists without editing JSON',
+  async () => {
+    const { app, button, field, run } = await openProfileAction('Set metadata')
+    const choose = async (name: string, item: string) => {
+      await app.getByRole('combobox', { name }).tap()
+      await app.getByRole('option', { name: item }).tap()
+    }
+
+    await run.tap()
+    await expect(app.getByText('Choose a value.')).toExist()
+    await choose('Audience', 'Team')
+
+    const name = field('Properties property name')
+
+    await name.fill('values')
+    await run.tap()
+    await expect(app.getByText('Add the property or clear its name before running.')).toExist()
+    await expect(button('Details')).toHaveCount(0)
+    await choose('Properties type', 'List')
+    await button('Add Properties').tap()
+    await name.fill('values')
+    await expect(app.getByText('This name is already in use.')).toExist()
+    await name.fill('')
+    await choose('Properties.values type', 'Number')
+    await button('Add Properties.values').tap()
+    await field('Properties.values 1').fill('4.25')
+    await choose('Properties.values type', 'Text')
+    await button('Add Properties.values').tap()
+    await field('Properties.values 2').fill('four')
+    await run.tap()
+    await button('Details').tap()
+    await expect(
+      app.getByText(
+        JSON.stringify({ Properties: { values: [4.25, 'four'] }, Audience: 'Team' }, null, 2),
+      ),
+    ).toExist()
   },
   { targets: ['web'] },
 )

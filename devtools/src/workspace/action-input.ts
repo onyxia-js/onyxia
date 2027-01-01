@@ -9,7 +9,7 @@ export type Argument =
   | { kind: 'text'; numeric: boolean; text?: string }
   | { kind: 'switch'; checked: boolean }
   | { kind: 'choice'; options: Scalar[]; value?: Scalar }
-  | { kind: 'group'; fields: ArgumentsDraft }
+  | { kind: 'group'; fields: ArgumentsDraft; propertyName?: string }
   | { kind: 'list'; items: Argument[] }
   | { kind: 'null' }
 
@@ -109,6 +109,10 @@ export function parseArguments(
     }
 
     if (draft.kind === 'group') {
+      if (draft.propertyName?.trim()) {
+        return invalid('Add the property or clear its name before running.')
+      }
+
       return Object.fromEntries(
         Object.entries(draft.fields).map(([key, child]) => [
           key,

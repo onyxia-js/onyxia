@@ -39,6 +39,18 @@ const createProfiles: Snapshot['actions'][number] = {
   },
 }
 
+const metadata: Snapshot['actions'][number] = {
+  ...action,
+  id: 'profiles.metadata',
+  title: 'Set metadata',
+  input: {
+    fields: {
+      Properties: { type: 'object' },
+      Audience: { type: 'string', enum: ['Team', 'Public'] },
+    },
+  },
+}
+
 const axis = { min: -10, max: 10, step: 1 }
 const snapshot: Snapshot = {
   actions: [
@@ -229,7 +241,9 @@ export default function LiveWorkspaceFixture() {
           snapshot: mounted
             ? {
                 ...snapshot,
-                actions: showArguments ? [...snapshot.actions, createProfiles] : snapshot.actions,
+                actions: showArguments
+                  ? [...snapshot.actions, createProfiles, metadata]
+                  : snapshot.actions,
                 tweaks,
                 inspection,
               }
