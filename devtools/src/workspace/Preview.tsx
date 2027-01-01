@@ -174,22 +174,19 @@ export function SessionsPanel() {
   return (
     <div className={styles.tabGrid}>
       <div className={cx(styles.bodyCell, styles.content)}>
-        <h2 className={cx(styles.heading, styles.headingFirst)}>Sessions ({sessions.length})</h2>
         {sessions.map((session) => (
           <button
             className={styles.actionRow}
             key={session.id}
             type="button"
+            aria-label={session.name + ' ' + session.platform}
             aria-pressed={session.id === selected.id}
             onClick={() => selectSession(session)}
           >
-            <span className={styles.fill}>{session.name}</span>
-            <span className={cx(styles.inline, styles.platform)}>
-              <span className={styles.sessionPlatformIcon}>
-                <Icon name={session.icon} />
-              </span>
-              <span className={styles.meta}>{session.platform}</span>
+            <span className={styles.sessionPlatformIcon}>
+              <Icon name={session.icon} />
             </span>
+            <span className={styles.fill}>{session.platform}</span>
             {session.id === selected.id && <Icon name="check" />}
           </button>
         ))}

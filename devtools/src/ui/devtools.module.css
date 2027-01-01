@@ -546,11 +546,6 @@ input.input,
   letter-spacing: 0.6px;
 }
 
-.devtools .headingFirst,
-[class~="devtools"] .headingFirst {
-  margin-top: 0;
-}
-
 .row {
   gap: 8px;
   min-height: 28px;
@@ -558,9 +553,6 @@ input.input,
   border-bottom: 1px solid var(--dt-color-border-row);
 }
 
-.platform {
-  gap: 5px;
-}
 .diagnostics {
   align-self: flex-start;
   margin-top: 9px;
