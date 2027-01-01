@@ -89,7 +89,19 @@ function Field({
     <div className={cx(styles.editorRow, dirty && styles.dirty)}>
       <span className={styles.fill}>{name}</span>
       <div className={styles.editorValue}>
-        {options ? (
+        {options?.length === 2 && options.every((item) => String(item).length <= 5) ? (
+          options.map((item) => (
+            <button
+              key={typeof item + item}
+              className={cx(styles.button, styles.fill, item === value && styles.projectPinned)}
+              aria-label={name + ' ' + item}
+              aria-pressed={item === value}
+              onClick={() => change(item)}
+            >
+              {item}
+            </button>
+          ))
+        ) : options ? (
           <select
             className={styles.input}
             aria-label={name}
@@ -268,9 +280,9 @@ function Card({
       Example ? (
         <Setup>{meta ? createElement(meta.Component, props) : <Example />}</Setup>
       ) : (
-        'Loading…'
+        !error && 'Loading…'
       ),
-    [Example, Setup, meta, props],
+    [Example, Setup, meta, props, error],
   )
 
   // Keep controls outside the scrolling canvas. Only the selected card publishes its editors.
@@ -278,6 +290,8 @@ function Card({
     if (!selected) {
       return
     }
+
+    const calls = single ? styleCalls(4096) : []
 
     inspect(
       <div key={entry.id} className={styles.previewControls}>
@@ -308,6 +322,7 @@ function Card({
         )}
         {[...actions].map(([name, run]) => (
           <button className={styles.button} key={name} onClick={run}>
+            <Icon name="play" />
             {name}
           </button>
         ))}
@@ -318,6 +333,7 @@ function Card({
               key={c.id}
               onClick={() => void runAppCommand(c.id).then((result) => scope.log(result.status))}
             >
+              <Icon name="play" />
               {c.title}
             </button>
           ))}
@@ -331,8 +347,9 @@ function Card({
         {single && (
           <>
             <h2 className={styles.heading}>Styles · window</h2>
-            {styleCalls(4096).map((c) => (
-              <code className={styles.previewLog} key={c.location}>
+            {!calls.length && <span className={styles.meta}>No CSS calls captured</span>}
+            {calls.map((c) => (
+              <code className={styles.previewLog} key={c.location} data-testid="preview-style-call">
                 {c.location} {c.source} {c.className}
               </code>
             ))}
@@ -361,6 +378,8 @@ function Card({
       </button>
       <div
         className={cx(styles.previewFrame, selected && styles.previewSelected)}
+        role="group"
+        aria-label={`${entry.name}, ${width} by ${height}, ${dark ? 'dark' : 'light'}`}
         style={{
           width,
           height,
@@ -393,7 +412,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const groups = new Map<string, Entry[]>()
 
   for (const item of previews) {
-    if (!(item.groupId + ' ' + item.name).toLowerCase().includes(query.toLowerCase())) {
+    if (!(item.groupId + ' ' + item.name).toLowerCase().includes(query.trim().toLowerCase())) {
       continue
     }
 
@@ -409,6 +428,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   // Two comparison frames fit the standard window until a width is chosen.
   const width = customWidth ?? (visible.length > 1 ? 300 : 480)
   const active = visible.find((e) => e.id === focused) ?? visible[0]
+
   async function request(query: string) {
     notify('')
     try {
@@ -416,6 +436,10 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
 
       if (!response.ok) {
         throw Error('Preview request failed')
+      }
+
+      if (query === 'reload') {
+        reset((current) => current + 1)
       }
     } catch {
       notify(query === 'reload' ? 'Reload failed' : 'Cannot open source')
@@ -431,13 +455,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
           <Icon name="revert" />
           Reset
         </button>
-        <button
-          className={styles.button}
-          onClick={() => {
-            void request('reload')
-            reset(revision + 1)
-          }}
-        >
+        <button className={styles.button} onClick={() => void request('reload')}>
           Reload
         </button>
       </ProjectBar>
@@ -470,7 +488,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                 <button
                   key={item.id}
                   className={cx(styles.button, styles.previewItem, styles.previewChild)}
-                  aria-pressed={active === item}
+                  aria-pressed={active === item && selection !== id}
                   onClick={() => {
                     select(item.id)
                     focus(item.id)

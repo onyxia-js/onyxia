@@ -1,0 +1,19 @@
+.blue {
+  background-color: #2456bd;
+}
+
+.red {
+  background-color: #b12740;
+}
+
+.counter {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  color: white;
+}
+
+.counter:disabled {
+  opacity: 0.55;
+}

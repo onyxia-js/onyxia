@@ -43,7 +43,7 @@ test(
     await app.clock.settle()
     await expect(app.getByText('Save changes and return to workspace')).toHaveCount(1)
   },
-  { targets: ['headless'] },
+  { targets: ['headless', 'web'] },
 )
 
 test(
@@ -62,4 +62,130 @@ test(
     await expect(app.getByText('Count 43')).toExist()
   },
   { targets: ['macos'] },
+)
+
+test(
+  'search filters examples without resetting the canvas, and string props revert',
+  async () => {
+    const app = await open({ path: '/', width: 840, height: 480 })
+    const search = app.getByRole('textbox', { name: 'Search' })
+
+    await app.clock.settle()
+    await app.getByText('Count 0').tap()
+    await search.fill('unmatched')
+    await expect(app.getByText('No matching previews')).toExist()
+    await expect(app.getByText('Count 1', { exact: true })).toExist()
+    await search.fill('  LONG label  ')
+    await expect(app.getByText('Counter · Compare')).toHaveCount(0)
+    await app.getByRole('button', { name: 'Long Label' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('SaveButton / Long Label')).toExist()
+    await expect(app.getByText('components/SaveButton.preview.tsx:14')).toExist()
+    await app.getByRole('textbox', { name: 'children' }).fill('Publish')
+    await app.getByRole('button', { name: 'Publish' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('Preview saved')).toExist()
+    await app.getByRole('button', { name: 'Revert children' }).tap()
+    await expect(app.getByText('Save changes and return to workspace')).toExist()
+    await search.fill('')
+    await expect(app.getByText('Counter · Compare')).toExist()
+  },
+  { targets: ['headless', 'web'] },
+)
+
+test(
+  'single preview tracks recorded CSS classes as tone changes and reverts',
+  async () => {
+    const app = await open({ path: '/', width: 840, height: 480 })
+
+    await app.clock.settle()
+
+    const styleCall = app.getByTestId('preview-style-call')
+
+    expect((await styleCall.text()).includes('styles.blue')).toBe(true)
+    await app.getByRole('button', { name: 'tone red' }).tap()
+    await app.clock.settle()
+    expect((await styleCall.text()).includes('styles.red')).toBe(true)
+    await app.getByRole('button', { name: 'Revert tone' }).tap()
+    await app.clock.settle()
+    expect((await styleCall.text()).includes('styles.blue')).toBe(true)
+  },
+  { targets: ['headless', 'web'] },
+)
+
+test(
+  'disabled actions, bounded tweaks and failed host requests preserve edits',
+  async () => {
+    const app = await open({ path: '/', width: 840, height: 480 })
+
+    await app.clock.settle()
+    await app.getByRole('switch', { name: 'disabled' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('No actions')).toExist()
+    await app.getByRole('button', { name: 'Revert disabled' }).tap()
+    await app.clock.settle()
+    await app.getByTestId('preview-field-Step').fill('20')
+    await app.clock.settle()
+    await app.getByRole('button', { name: 'Increment' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('Count 10')).toExist()
+    await expect(app.getByText('Incremented by 10')).toExist()
+    await app.getByRole('button', { name: 'Revert Step' }).tap()
+    await app.clock.settle()
+    await app.getByRole('button', { name: 'Increment' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('Count 11')).toExist()
+    // Headless runs reject requests without stubs, keeping this away from the host editor.
+    await app.getByRole('button', { name: 'Open source' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('Cannot open source')).toExist()
+    await app.getByRole('button', { name: 'Reload' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('Reload failed')).toExist()
+    await expect(app.getByText('Count 11')).toExist()
+  },
+  { targets: ['headless'] },
+)
+
+test(
+  'custom frame sizes and appearance follow all examples while commands stay in single mode',
+  async () => {
+    const app = await open({ path: '/', width: 1160, height: 760 })
+    const frame = (name: string) => app.getByRole('group', { name })
+
+    await app.clock.settle()
+    await expect(frame('Primary, 480 by 320, light')).toExist()
+    await app.getByRole('button', { name: 'Interactive' }).tap()
+    await app.clock.settle()
+    await app.clock.advance(1100)
+    await app.getByRole('button', { name: 'Double starting value' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('Count 84')).toExist()
+    await expect(app.getByText('succeeded')).toExist()
+    await app.getByText('Counter · Compare').tap()
+    await app.clock.settle()
+    await expect(frame('Primary, 300 by 320, light')).toExist()
+    await expect(app.getByText('Double starting value')).toHaveCount(0)
+    await expect(app.getByText('Styles · window')).toHaveCount(0)
+    await app.getByRole('spinbutton', { name: 'Width' }).fill('212')
+    await app.getByRole('spinbutton', { name: 'Height' }).fill('156')
+    await app.getByRole('button', { name: 'Dark' }).tap()
+    await app.clock.settle()
+    for (const name of ['Primary', 'Interactive', 'Disabled']) {
+      await expect(frame(name + ', 212 by 156, dark')).toExist()
+    }
+
+    await app.getByRole('button', { name: 'Light' }).tap()
+    await app.getByRole('button', { name: 'Inspect Disabled' }).tap()
+    await app.clock.settle()
+    await expect(frame('Disabled, 212 by 156, light')).toExist()
+    await expect(app.getByText('Counter / Disabled')).toExist()
+    await expect(app.getByText('No messages')).toExist()
+    await expect(app.getByText('No actions')).toExist()
+    await app.getByRole('button', { name: 'Inspect Interactive' }).tap()
+    await app.clock.settle()
+    await expect(app.getByText('succeeded')).toExist()
+    await expect(app.getByText('Count 84')).toExist()
+  },
+  { targets: ['headless', 'web'] },
 )

@@ -1018,6 +1018,7 @@
 
 .button.previewCaption[aria-pressed="true"] {
   color: var(--dt-color-chip-text);
+  background-color: var(--dt-color-chip-surface);
 }
 
 .previewFrame {
