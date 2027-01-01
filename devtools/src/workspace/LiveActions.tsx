@@ -1,10 +1,9 @@
 import { ActionRow, ActionRows } from './ActionRow.js'
 import { useActionFilter } from './useActionFilter.js'
-import { ActionOutcome } from './ResultDetails.js'
+import { ActionOutcome, ResultsMenu } from './ResultDetails.js'
 import { ActionArguments } from './ActionArguments.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
-import { Menu } from '../ui/menu.js'
 import { useMemo, useRef, useState } from 'react'
 import type { AppCommandInfo } from 'onyxia/app-commands'
 import {
@@ -44,6 +43,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
   const groups = Map.groupBy(actions, (item) => item.group)
 
+  const viewport = useRef<HTMLDivElement>(null)
   const resultsButton = useRef<HTMLButtonElement>(null)
   const filtered = useActionFilter(Array.from(groups, ([title, actions]) => ({ title, actions })))
 
@@ -189,7 +189,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
           {action.availability.reason ?? 'Action unavailable.'}
         </p>
       )}
-      <div className={styles.bodyCell} data-choice-boundary="">
+      <div ref={viewport} className={styles.bodyCell} data-choice-boundary="">
         {action ? (
           <ActionEditor
             key={action.editorKey + reset}
@@ -260,22 +260,12 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
           </button>
         </footer>
       ) : (
-        results.length > 0 && (
-          <footer className={cx(styles.footerCell, styles.actionFooter)}>
-            <Menu
-              ref={resultsButton}
-              label="Results"
-              above
-              actions={results.map(({ editorKey, title }) => ({
-                id: editorKey,
-                label: title,
-                run: () => setShowResult(editorKey),
-              }))}
-            >
-              Results <Icon name="down" />
-            </Menu>
-          </footer>
-        )
+        <ResultsMenu
+          ref={resultsButton}
+          viewport={viewport}
+          results={results.map(({ editorKey, title }) => ({ id: editorKey, title }))}
+          select={setShowResult}
+        />
       )}
     </div>
   )

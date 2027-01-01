@@ -509,7 +509,13 @@ export function WorkspaceInputs({
   }
 
   function measureStatus() {
-    measureVisibility(document.querySelector('[role="tabpanel"] [role="status"]'), 'Status')
+    const status = document.querySelector('[role="tabpanel"] [role="status"]')
+
+    measureVisibility(
+      status,
+      'Status',
+      inputs === 'result' ? status?.closest('[role="tabpanel"]') : undefined,
+    )
   }
 
   // Separate toolbar taps would dismiss the open list on outside pointer down.

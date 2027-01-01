@@ -1,9 +1,50 @@
-import { useEffect, useRef, useState } from 'react'
+import { type Ref, type RefObject, useEffect, useRef, useState } from 'react'
 import type { Outcome } from '../protocol.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
+import { Menu } from '../ui/menu.js'
 import { Icon } from '../ui/Icon.js'
 import { useCopyFeedback } from '../ui/useCopyFeedback.js'
+
+export function ResultsMenu({
+  ref,
+  viewport,
+  results,
+  select,
+}: {
+  ref: Ref<HTMLButtonElement>
+  viewport: RefObject<HTMLDivElement | null>
+  results: { id: string; title: string }[]
+  select(id: string): void
+}) {
+  if (!results.length) {
+    return null
+  }
+
+  return (
+    <footer className={cx(styles.footerCell, styles.actionFooter)}>
+      <Menu
+        ref={ref}
+        label="Results"
+        above
+        actions={results.map(({ id, title }) => ({
+          id,
+          label: title,
+          run: () => {
+            // Choosing the displayed result again doesn't remount its panel.
+            if (viewport.current) {
+              viewport.current.scrollTop = 0
+            }
+
+            select(id)
+          },
+        }))}
+      >
+        Results <Icon name="down" />
+      </Menu>
+    </footer>
+  )
+}
 
 export function ActionOutcome({
   outcome,

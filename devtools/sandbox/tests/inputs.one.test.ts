@@ -133,6 +133,43 @@ test(
 )
 
 test(
+  'choosing the current result again reveals it after browsing other commands',
+  async () => {
+    for (const [path, name] of [
+      ['/devtools-preview', 'Reload app'],
+      ['/devtools-live', 'Refresh · General'],
+    ]) {
+      const app = await open({
+        path: path + '?inputs=result',
+        width: 380,
+        height: path === '/devtools-live' ? 600 : 350,
+      })
+
+      const tap = (name: string) => app.getByRole('button', { name }).tap()
+      const metrics = app.getByTestId('panel-metrics')
+
+      if (path === '/devtools-live') {
+        await tap('Show argument example')
+      }
+
+      await app.getByRole('tab', { name: 'Actions' }).tap()
+      await tap('Run ' + name)
+      await expect(app.getByRole('region', { name: name + ' result' })).toExist()
+      await tap('End')
+      await tap('Check status')
+      await app.clock.advance(100)
+      await expect(metrics).toHaveText('Status clipped')
+      await tap('Results')
+      await app.getByRole('menuitem', { name }).tap()
+      await tap('Check status')
+      await app.clock.advance(100)
+      await expect(metrics).toHaveText('Status visible')
+    }
+  },
+  { targets: ['web'] },
+)
+
+test(
   'log keyboard commands, range selection and jump to unfiltered context',
   async () => {
     const { app, tap, tab } = await workspace()

@@ -1,10 +1,9 @@
 import { ActionRow, ActionRows } from './ActionRow.js'
 import { useActionFilter } from './useActionFilter.js'
 import type { Outcome } from '../protocol.js'
-import { ActionOutcome } from './ResultDetails.js'
+import { ActionOutcome, ResultsMenu } from './ResultDetails.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
-import { Menu } from '../ui/menu.js'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../ui/Icon.js'
 import { type Action, actionGroups } from './demo.js'
@@ -32,6 +31,7 @@ export function ActionsPanel({
 }) {
   const [action, setAction] = useState<Action>()
   const [detail, setDetail] = useState<string>()
+  const viewport = useRef<HTMLDivElement>(null)
   const resultsButton = useRef<HTMLButtonElement>(null)
   const filtered = useActionFilter(actionGroups)
   const firstField = useRef<HTMLInputElement>(null)
@@ -125,7 +125,7 @@ export function ActionsPanel({
   return (
     <div className={styles.tabGrid}>
       {filtered.toolbar}
-      <div className={styles.bodyCell}>
+      <div ref={viewport} className={styles.bodyCell}>
         <div className={cx(styles.content, styles.actionList)}>
           {result && (
             <ActionOutcome
@@ -177,22 +177,12 @@ export function ActionsPanel({
           </ActionRows>
         </div>
       </div>
-      {results.length > 0 && (
-        <footer className={cx(styles.footerCell, styles.actionFooter)}>
-          <Menu
-            ref={resultsButton}
-            label="Results"
-            above
-            actions={results.map(({ action }) => ({
-              id: action.id,
-              label: action.title,
-              run: () => setDetail(action.id),
-            }))}
-          >
-            Results <Icon name="down" />
-          </Menu>
-        </footer>
-      )}
+      <ResultsMenu
+        ref={resultsButton}
+        viewport={viewport}
+        results={results.map(({ action }) => action)}
+        select={setDetail}
+      />
     </div>
   )
 }
