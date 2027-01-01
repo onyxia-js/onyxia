@@ -157,7 +157,7 @@ test(
     await button('Details').tap()
     await expect(app.getByText('{\n  "title": "High score"\n}')).toExist()
     await button('Hide details').tap()
-    await button('Back to actions Esc').tap()
+    await button('Back to actions').tap()
     await expect(button('Configure Save, Succeeded')).toExist()
     await button('Results').tap()
     await app.getByRole('menuitem', { name: 'Refresh' }).tap()
@@ -181,12 +181,12 @@ test(
     await button('Run Save').tap()
     await expect(app.getByRole('alert')).toHaveText('Enter a value for title.')
     await expect(app.getByText('Succeeded')).toHaveCount(0)
-    await button('Back to actions Esc').tap()
+    await button('Back to actions').tap()
     await button('Results').tap()
     await app.getByRole('menuitem', { name: 'Save' }).tap()
     await button('Details').tap()
     await expect(app.getByText('{\n  "title": "First"\n}')).toExist()
-    await button('Configure Save, Succeeded').tap()
+    await button('Configure Save, Draft').tap()
     await expect(button('Details')).toHaveCount(0)
     await expect(button('Hide details')).toHaveCount(0)
   },
@@ -203,11 +203,15 @@ test(
     await button('Hold next update').tap()
     await button('Run Save').tap()
     await expect(app.getByText('Running Save…')).toExist()
-    await button('Back to actions Esc').tap()
+    await button('Back to actions').tap()
     await expect(button('Configure Save, Running')).toExist()
     await button('Reject update').tap()
     await expect(app.getByText('Update rejected.')).toExist()
     await expect(button('Configure Save, Failed')).toExist()
+    await button('Configure Save, Failed').tap()
+    await button('Run Save').tap()
+    await button('Details').tap()
+    await expect(app.getByText('{\n  "title": "Queued"\n}')).toExist()
   },
   { targets: ['web'] },
 )
@@ -491,6 +495,35 @@ test(
     await expect(app.getByText('Update rejected.')).toHaveCount(0)
     await expect(app.getByText('Updated Title')).toExist()
     await overrides({ step: 3, title: 'New view' })
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'unfinished actions survive Back independently until discarded or run',
+  async () => {
+    const { app, button, field } = await live('Actions')
+
+    await button('Show argument example').tap()
+    await button('Configure Save, Configure').tap()
+    await field('title').fill('Second draft')
+    await button('Back to actions').tap()
+    await expect(button('Configure Save, Draft')).toExist()
+    await button('Configure Create profiles, Configure').tap()
+    await field('Profile.name').fill('Sam')
+    await button('Back to actions').tap()
+    await button('Configure Save, Draft').tap()
+    await button('Run Save').tap()
+    await button('Details').tap()
+    await expect(app.getByText('{\n  "title": "Second draft"\n}')).toExist()
+    await button('Back to actions').tap()
+    await expect(button('Configure Save, Succeeded')).toExist()
+    await button('Configure Create profiles, Draft').tap()
+    await button('Discard draft').tap()
+    await button('Run Create profiles').tap()
+    await expect(app.getByText('Enter a value for Profile.name.')).toExist()
+    await button('Back to actions').tap()
+    await expect(button('Configure Create profiles, Configure')).toExist()
   },
   { targets: ['web'] },
 )

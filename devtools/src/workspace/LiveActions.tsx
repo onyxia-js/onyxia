@@ -21,10 +21,11 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
   const [runs, setRuns] = useState<{
     pending?: { id: string }
     outcomes: Map<string, Outcome>
+    drafts: Map<string, ArgumentsDraft>
     showResult?: string
-  }>(() => ({ outcomes: new Map() }))
+  }>(() => ({ outcomes: new Map(), drafts: new Map() }))
 
-  const { pending, outcomes, showResult } = runs
+  const { pending, outcomes, drafts, showResult } = runs
   const running = pending?.id
   const [input, setInput] = useState<ArgumentsDraft>({})
   const [error, setError] = useState<FieldIssue>()
@@ -35,16 +36,25 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
   const result = results.find((item) => item.id === showResult)
   const busy = running !== undefined
 
+  function closeEditor() {
+    setOpen(undefined)
+    setInput({})
+    setError(undefined)
+  }
+
   // A route can unregister an action and later mount a new handler under the same ID.
   if (open !== undefined && !action) {
-    setOpen(undefined)
+    closeEditor()
   }
 
   const removedPending = pending && !actions.some(({ id }) => id === pending.id)
 
-  if (removedPending || results.length !== outcomes.size) {
+  const remaining = actions.filter((item) => drafts.has(item.id))
+
+  if (removedPending || results.length !== outcomes.size || remaining.length !== drafts.size) {
     setRuns({
       pending: removedPending ? undefined : pending,
+      drafts: new Map(remaining.map(({ id }) => [id, drafts.get(id)!])),
       outcomes: new Map(results.map(({ id }) => [id, outcomes.get(id)!])),
       showResult: result?.id,
     })
@@ -68,22 +78,47 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
     }
 
     // Unregistering detaches the old invocation. A replacement may already have run.
-    setRuns((current) =>
-      current.pending === request
-        ? { outcomes: new Map(current.outcomes).set(id, outcome), showResult: id }
-        : current,
-    )
+    setRuns((current) => {
+      if (current.pending !== request) {
+        return current
+      }
+
+      const drafts = new Map(current.drafts)
+
+      if (outcome.ok) {
+        drafts.delete(id)
+      }
+
+      return { drafts, outcomes: new Map(current.outcomes).set(id, outcome), showResult: id }
+    })
   }
 
   function launch(item: AppCommandInfo) {
     if (hasFields(item)) {
       setShowResult(undefined)
-      setInput(initialArguments(item))
+      setInput(drafts.get(item.id) ?? initialArguments(item))
       setError(undefined)
       setOpen(item.id)
     } else {
       void run(item.id, {})
     }
+  }
+
+  function edit(item: AppCommandInfo, value?: ArgumentsDraft) {
+    setRuns((current) => {
+      const drafts = new Map(current.drafts)
+
+      if (value) {
+        drafts.set(item.id, value)
+      } else {
+        drafts.delete(item.id)
+      }
+
+      return { ...current, drafts, showResult: undefined }
+    })
+
+    setInput(value ?? initialArguments(item))
+    setError(undefined)
   }
 
   function submitAction() {
@@ -107,14 +142,10 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
             key={action.id}
             action={action}
             outcome={showResult === action.id ? outcomes.get(action.id) : undefined}
-            setInput={(value) => {
-              setShowResult(undefined)
-              setInput(value)
-              setError(undefined)
-            }}
+            setInput={(value) => edit(action, value)}
             input={input}
             error={error}
-            back={() => setOpen(undefined)}
+            back={closeEditor}
             pending={busy}
           />
         ) : (
@@ -132,6 +163,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
               pending={busy}
               running={running}
               outcomes={outcomes}
+              drafts={drafts}
               launch={launch}
             />
           </div>
@@ -139,6 +171,11 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       </div>
       {action ? (
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
+          {!busy && drafts.has(action.id) && (
+            <button type="button" className={styles.button} onClick={() => edit(action)}>
+              Discard draft
+            </button>
+          )}
           {busy && <span role="status">Running {action.title}…</span>}
           <button
             type="button"
@@ -179,12 +216,14 @@ function ActionList({
   pending,
   running,
   outcomes,
+  drafts,
   launch,
 }: {
   actions: AppCommandInfo[]
   pending: boolean
   running?: string
   outcomes: ReadonlyMap<string, Outcome>
+  drafts: ReadonlyMap<string, ArgumentsDraft>
   launch(action: AppCommandInfo): void
 }) {
   const groups = Map.groupBy(
@@ -200,17 +239,23 @@ function ActionList({
           {items.map((item) => {
             const config = hasFields(item)
             const outcome = outcomes.get(item.id)
-            const status = !item.availability.ready
-              ? (item.availability.reason ?? 'Action unavailable')
-              : running === item.id
-                ? 'Running'
-                : outcome
-                  ? outcome.ok
-                    ? 'Succeeded'
-                    : 'Failed'
-                  : config
-                    ? 'Configure'
-                    : 'Run'
+            let status = config ? 'Configure' : 'Run'
+
+            if (outcome) {
+              status = outcome.ok ? 'Succeeded' : 'Failed'
+            }
+
+            if (drafts.has(item.id) && (!outcome || outcome.ok)) {
+              status = 'Draft'
+            }
+
+            if (running === item.id) {
+              status = 'Running'
+            }
+
+            if (!item.availability.ready) {
+              status = item.availability.reason ?? 'Action unavailable'
+            }
 
             return (
               <button
@@ -316,7 +361,7 @@ function ActionEditor({
         }
       }}
     >
-      <button type="button" className={styles.button} onClick={back}>
+      <button type="button" className={styles.button} aria-label="Back to actions" onClick={back}>
         <Icon name="left" /> Back to actions <kbd className={styles.meta}>Esc</kbd>
       </button>
       <h2>{action.title}</h2>
