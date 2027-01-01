@@ -8,6 +8,7 @@ export function WorkspaceInputs() {
 
   const inputs = new URLSearchParams(window.location.search).get('inputs')
 
+  const denyCopy = useRef<(() => void) | null>(null)
   const pendingRequests = useRef<((status: number) => void)[]>([])
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export function WorkspaceInputs() {
   }, [inputs])
 
   useEffect(() => {
-    if (inputs !== 'clipboard') {
+    if (inputs !== 'clipboard' && inputs !== 'late-copy') {
       return
     }
 
@@ -44,6 +45,12 @@ export function WorkspaceInputs() {
     clipboard.writeText = async (text) => {
       if (denied) {
         denied = false
+        if (inputs === 'late-copy') {
+          await new Promise<void>((resolve) => {
+            denyCopy.current = resolve
+          })
+        }
+
         throw new DOMException('Clipboard unavailable', 'NotAllowedError')
       }
 
@@ -326,6 +333,9 @@ export function WorkspaceInputs() {
           <button onClick={() => pendingRequests.current.shift()?.(500)}>Reject request</button>
           <button onClick={() => pendingRequests.current.shift()?.(204)}>Complete request</button>
         </>
+      )}
+      {inputs === 'late-copy' && (
+        <button onClick={() => denyCopy.current?.()}>Deny first copy</button>
       )}
       <button onClick={readFocus}>Read focus</button>
       <button onClick={measureStatus}>Check status</button>

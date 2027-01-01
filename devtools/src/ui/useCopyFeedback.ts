@@ -1,27 +1,39 @@
 import { One } from 'one'
 import { useEffect, useState } from 'react'
 
-export function useCopyFeedback() {
-  const [copied, setCopied] = useState<boolean>()
+type Feedback = { scope: unknown; copied?: boolean }
+
+export function useCopyFeedback(scope?: unknown) {
+  const [feedback, setFeedback] = useState<Feedback>()
 
   useEffect(() => {
-    if (copied === undefined) {
+    if (feedback?.copied === undefined) {
       return
     }
 
-    const timer = setTimeout(() => setCopied(undefined), 2500)
+    const timer = setTimeout(() => {
+      setFeedback((current) => (current === feedback ? undefined : current))
+    }, 2500)
 
     return () => clearTimeout(timer)
-  }, [copied])
+  }, [feedback])
 
   async function copy(value: string) {
-    setCopied(undefined)
+    const request = { scope }
+
+    setFeedback(request)
+
+    let copied: boolean
+
     try {
-      setCopied(await One.Clipboard.setString(value))
+      copied = await One.Clipboard.setString(value)
     } catch {
-      setCopied(false)
+      copied = false
     }
+
+    // Clipboard permission prompts can complete after another copy has started.
+    setFeedback((current) => (current === request ? { scope, copied } : current))
   }
 
-  return { copied, copy }
+  return { copied: feedback?.scope === scope ? feedback?.copied : undefined, copy }
 }

@@ -45,7 +45,7 @@ export function ProjectBar({
   onKeepOnTopChange?: (pinned: boolean) => void
 }) {
   const [pinned, setPinned] = useState(false)
-  const { copy, copied } = useCopyFeedback()
+  const { copy, copied } = useCopyFeedback(path)
 
   return (
     <header className={styles.projectBar}>

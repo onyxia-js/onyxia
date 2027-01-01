@@ -440,3 +440,23 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'a late clipboard rejection leaves the newer log copy confirmation intact',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=late-copy', width: 580, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await button('10:15:01 warn: Slow refresh').tap()
+    await button('Copy 1 row').tap()
+    await button('10:15:02 error: Request failed').tap()
+    await button('Copy 1 row').tap()
+    await expect(app.getByText('Copied')).toExist()
+    await button('Deny first copy').tap()
+    await app.clock.settle()
+    await expect(app.getByText('Copied')).toExist()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('10:15:02 ERROR Request failed')
+  },
+  { targets: ['web'] },
+)

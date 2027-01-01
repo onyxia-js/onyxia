@@ -1,6 +1,6 @@
 import { PanelSearch } from '../ui/panel-search.js'
 import { cx } from 'onyxia/cx'
-import { One } from 'one'
+import { useCopyFeedback } from '../ui/useCopyFeedback.js'
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import type { LogRecord } from '../protocol.js'
 import styles from '../ui/devtools.module.css'
@@ -28,8 +28,7 @@ export function LogsPanel({
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<{ anchor: number; end: number }>()
   const [following, setFollowing] = useState(true)
-  const [copyResult, setCopyResult] = useState<{ selection: typeof selection; success: boolean }>()
-  const copied = selection && copyResult?.selection === selection ? copyResult.success : undefined
+  const { copy: copyText, copied } = useCopyFeedback(selection)
   const scroll = useRef<HTMLDivElement>(null)
   const search = useContext(PanelSearch)
   const matchRow = useRef<HTMLButtonElement>(null)
@@ -97,26 +96,12 @@ export function LogsPanel({
     }
   }, [active, following, filter, logs])
 
-  useEffect(() => {
-    if (copyResult) {
-      const timer = setTimeout(() => setCopyResult(undefined), 2500)
-
-      return () => clearTimeout(timer)
-    }
-  }, [copyResult])
-
   async function copy() {
     const text = selected
       .map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`)
       .join('\n')
 
-    try {
-      const success = await One.Clipboard.setString(text)
-
-      setCopyResult({ selection, success })
-    } catch {
-      setCopyResult({ selection, success: false })
-    }
+    await copyText(text)
   }
 
   return (
