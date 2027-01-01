@@ -49,13 +49,18 @@ test(
     await button('Viewer').tap()
     await button('Connect both').tap()
     await expect(app.getByText('Choose an app session')).toExist()
+    await expect(app.getByText('StudioMobileApplicationDevelopment')).toHaveCount(1)
     await app.getByText('111111').tap()
     await tab('Logs')
     await expect(app.getByText('First log')).toExist()
     await expect(app.getByText('Second log')).toHaveCount(0)
     await tab('Sessions')
     await expect(app.getByTestId('active-session-id')).toHaveText('111111')
-    await button('StudioMobileApplicationDevelopment · Web · 222222').tap()
+
+    const second = button('StudioMobileApplicationDevelopment · Web · 222222')
+
+    await expect(second).toHaveText('Web · 222222')
+    await second.tap()
     await tab('Logs')
     await expect(app.getByText('Second log')).toExist()
     await expect(app.getByText('First log')).toHaveCount(0)
@@ -63,9 +68,13 @@ test(
     await expect(button('Clear filter')).toExist()
     await button('App session').tap()
     await expect(app.getByTestId('active-session-id')).toHaveText('222222')
-    await app
-      .getByRole('menuitem', { name: 'StudioMobileApplicationDevelopment · Web · 111111' })
-      .tap()
+
+    const first = app.getByRole('menuitem', {
+      name: 'StudioMobileApplicationDevelopment · Web · 111111',
+    })
+
+    await expect(first).toHaveText('Web · 111111')
+    await first.tap()
 
     await expect(app.getByText('First log')).toExist()
     await app.getByText('First log').tap()

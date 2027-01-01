@@ -50,6 +50,8 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
     return <SessionsPanel />
   }
 
+  const sharedProject = new Set(props.sessions?.map((session) => session.project)).size === 1
+
   return (
     <div className={styles.tabGrid}>
       <section className={cx(styles.bodyCell, styles.content)} aria-label="Connected sessions">
@@ -58,12 +60,11 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
             className={styles.actionRow}
             key={key}
             type="button"
+            aria-label={project + ' · ' + label}
             aria-pressed={selected}
             onClick={select}
           >
-            <span className={styles.fill}>
-              {project} · {label}
-            </span>
+            <span className={styles.fill}>{sharedProject ? label : project + ' · ' + label}</span>
             {selected && <Icon name="check" />}
           </button>
         )) ?? <p className={styles.empty}>{props.session.label}</p>}

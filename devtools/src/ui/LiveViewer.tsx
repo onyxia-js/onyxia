@@ -42,6 +42,11 @@ export function SessionViewer({
   const current = sessions.find((session) => sessionKey(session) === selected)
 
   const names = Map.groupBy(sessions, ({ project, label }) => `${project} · ${label}`)
+  const sharedProject =
+    sessions.length > 1 && sessions.every((session) => session.project === sessions[0].project)
+      ? sessions[0].project
+      : undefined
+
   const shortIds = new Map<LiveSession, string>()
 
   for (const group of names.values()) {
@@ -95,7 +100,9 @@ export function SessionViewer({
               content: (
                 <>
                   <SessionIcon label={session.label} />
-                  <span className={styles.fill}>{sessionName(session)}</span>
+                  <span className={styles.fill}>
+                    {sharedProject ? sessionLabel(session) : sessionName(session)}
+                  </span>
                 </>
               ),
             }))}
@@ -138,16 +145,18 @@ export function SessionViewer({
             ) : sessions.length ? (
               <>
                 <h2>Choose an app session</h2>
+                {sharedProject && <span className={styles.sharedProject}>{sharedProject}</span>}
                 {sessions.map((session) => (
                   <button
                     type="button"
                     className={styles.button}
                     key={sessionKey(session)}
+                    aria-label={sessionName(session)}
                     onClick={() => setSelected(sessionKey(session))}
                   >
                     <SessionIcon label={session.label} />
-                    <span className={styles.fill}>{session.project}</span>
-                    <span>{session.label}</span>
+                    {!sharedProject && <span className={styles.fill}>{session.project}</span>}
+                    <span className={sharedProject ? styles.fill : undefined}>{session.label}</span>
                     {shortIds.has(session) && <code>{shortIds.get(session)}</code>}
                     <Icon name="right" />
                   </button>
