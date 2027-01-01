@@ -43,13 +43,13 @@ Play videos directly in the grid. Each clip starts muted. Toggle **Mute** to hea
 
 - **missing** shows the expected output path on the card and in the capture view.
 - **unavailable** means a listed screenshot failed to load. Search for `unavailable` to find it, then clear the search and choose **Reload** after restoring the file.
-- **stale** means a project source file is newer than the media. This can include unrelated changes.
+- **stale** means a project source file is newer than the media. **Reload** checks timestamps again, including new files. This can include unrelated changes under `src/`, `scripts/`, `routes/`, `components/`, the sandbox root and its `routes/` and `components/` directories. Restart the server after adding or changing recipes to load their definitions.
 
 If a catalog contains incomplete captures or duplicate recipe IDs, Gallery keeps the last valid catalog open. Restart the server and choose **Reload** to try again. When the project name changes, reloading clears the search and selection.
 
 ## Review DevTools in Gallery
 
-From `devtools/`, capture the Actions panel in light and dark mode, then serve one appearance. Choose **Open Gallery** in desktop DevTools. To switch appearances, stop the server, restart it with `--appearance light` and choose **Reload**.
+From `devtools/`, capture the inspector in light and dark mode, then serve one appearance. Choose **Open Gallery** in desktop DevTools. To switch appearances, stop the server, restart it with `--appearance light` and choose **Reload**.
 
 ```sh
 bun run gallery:capture

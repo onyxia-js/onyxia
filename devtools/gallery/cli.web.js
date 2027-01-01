@@ -105,26 +105,41 @@ if (local && !process.env.ONYXIA_GALLERY_RESOLVED) {
   const selected = id ? [entries.get(id)] : [...entries.values()]
   const media = (e) => e.id + (e.kind === 'video' ? '.mp4' : '.png')
   const path = (e) => join(output, media(e))
-  const newest = Math.max(
-    ...(await Promise.all(
-      [...new Bun.Glob('{src,scripts,routes}/**/*.{ts,tsx,js,css}').scanSync()].map(
-        async (f) => (await stat(f)).mtimeMs,
-      ),
-    )),
-  )
+  const inputs = [
+    new Bun.Glob('{src,scripts,routes,components}/**/*.{ts,tsx,js,css}'),
+    new Bun.Glob('sandbox/{routes,components}/**/*.{ts,tsx,js,css}'),
+    new Bun.Glob('sandbox/*.{ts,tsx,js,css}'),
+  ]
+
+  async function modified(path) {
+    try {
+      const file = await stat(path)
+
+      return file.isFile() ? file.mtimeMs : undefined
+    } catch (error) {
+      // An editor may replace a file between discovery and stat.
+      if (error.code !== 'ENOENT') {
+        throw error
+      }
+    }
+  }
 
   async function catalog() {
+    // Reload checks the current source tree, including files added since startup.
+    const files = inputs.flatMap((glob) => [...glob.scanSync()])
+    const times = await Promise.all(files.map(modified))
+    const newest = times.reduce((latest, time) => Math.max(latest, time ?? 0), 0)
+
     return Promise.all(
       selected.map(async (e) => {
-        const file = Bun.file(path(e))
-        const exists = await file.exists()
+        const updated = await modified(path(e))
 
         return {
           ...e,
           output: path(e),
-          media: exists ? media(e) : undefined,
-          updated: exists ? file.lastModified : 0,
-          status: !exists ? 'missing' : file.lastModified < newest ? 'stale' : 'ready',
+          media: updated !== undefined ? media(e) : undefined,
+          updated: updated ?? 0,
+          status: updated === undefined ? 'missing' : updated < newest ? 'stale' : 'ready',
         }
       }),
     )

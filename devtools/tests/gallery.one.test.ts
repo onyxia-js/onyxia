@@ -1,3 +1,5 @@
+import { mkdtemp, rm, utimes } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { expect, open, test } from 'one/test'
 import { waitFor } from './wait'
 
@@ -212,6 +214,71 @@ test(
       await waitFor(app.getByText('No captures in this catalog.'), 'empty catalog')
     } finally {
       await server.stop(true)
+    }
+  },
+  { targets: ['macos'] },
+)
+
+test(
+  'Gallery reload checks the inspector capture against edits made while serving',
+  async () => {
+    const cwd = await mkdtemp(resolve('.one/gallery-'))
+
+    try {
+      const recipe = resolve('scripts/inspector.gallery.ts')
+      const output = resolve(cwd, 'artifacts/gallery/web/light/inspector.form.png')
+
+      await Bun.write(resolve(cwd, 'package.json'), '{"name":"Studio"}')
+      await Bun.write(
+        resolve(cwd, 'scripts/gallery.ts'),
+        'export { default } from ' + JSON.stringify(recipe),
+      )
+
+      await Bun.write(output, Bun.file('../sandbox/public/video/poster.png'))
+
+      const now = Date.now() / 1000
+
+      await utimes(output, now, now + 5)
+
+      const server = Bun.spawn(['bun', resolve('gallery/cli.web.js'), 'serve', 'inspector.form'], {
+        cwd,
+        stdout: 'pipe',
+        stderr: 'inherit',
+      })
+
+      try {
+        const started = await server.stdout.getReader().read()
+
+        expect(new TextDecoder().decode(started.value).includes('Serving')).toBe(true)
+
+        const app = await open('/')
+        const button = (name: string) => app.getByRole('button', { name })
+        const search = app.getByRole('textbox', { name: 'Search captures' })
+
+        await button('Open Gallery').tap()
+        await waitFor(button('Report settings'), 'inspector recipe')
+        await search.fill('ready')
+        await expect(button('Report settings')).toExist()
+        await button('Clear search').tap()
+
+        // Use distinct timestamps even on filesystems with coarse modification times.
+        const source = resolve(cwd, 'sandbox/routes/review.tsx')
+
+        await Bun.write(source, 'export default function Review(){ return null }')
+        await utimes(source, now, now + 10)
+        await button('Reload').tap()
+        await waitFor(app.getByText('stale'), 'source edit')
+        await utimes(output, now, now + 20)
+        await search.fill('ready')
+        await waitFor(app.getByText('No matching captures.'), 'stale screenshot excluded')
+        await button('Reload').tap()
+        await waitFor(button('Report settings'), 'recaptured image')
+      } finally {
+        server.kill()
+        await server.exited
+      }
+    } finally {
+      await rm(cwd, { recursive: true, force: true })
     }
   },
   { targets: ['macos'] },
