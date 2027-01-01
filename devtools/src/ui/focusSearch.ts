@@ -17,3 +17,30 @@ export function focusSearch(event: KeyEvent, input: HTMLInputElement | null) {
     input.setSelectionRange?.(0, input.value.length)
   }
 }
+
+export function handleSearchKey(
+  event: KeyEvent,
+  query: string,
+  clear: () => void,
+  openFirst?: () => void,
+) {
+  if (event.defaultPrevented || event.nativeEvent.isComposing || !query) {
+    return
+  }
+
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    clear()
+  } else if (
+    event.key === 'Enter' &&
+    query.trim() &&
+    openFirst &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  ) {
+    event.preventDefault()
+    openFirst()
+  }
+}

@@ -1,6 +1,6 @@
 import { wordFilter } from '../dist/ui/wordFilter.js'
 import { Menu } from '../dist/ui/menu.js'
-import { focusSearch } from '../dist/ui/focusSearch.js'
+import { focusSearch, handleSearchKey } from '../dist/ui/focusSearch.js'
 import { type } from 'arktype'
 import { useWindowSize } from 'one'
 import type { JSX } from 'one/jsx-runtime'
@@ -88,6 +88,11 @@ export function GalleryCatalog({
       target?.focus()
     }
   }, [selection])
+
+  function openCapture(id: string) {
+    setFitWidth(false)
+    select(id)
+  }
 
   function returnToGallery() {
     restoreCard.current = selection
@@ -323,10 +328,14 @@ export function GalleryCatalog({
               className={styles.search}
               ref={searchInput}
               onKeyDown={(event) => {
-                if (event.key === 'Escape' && query && !event.nativeEvent.isComposing) {
-                  event.preventDefault()
-                  clearSearch()
-                }
+                const first = matches[0]
+
+                handleSearchKey(
+                  event,
+                  query,
+                  clearSearch,
+                  first && !busy ? () => openCapture(first.id) : undefined,
+                )
               }}
               aria-label="Search captures"
               placeholder="Search captures"
@@ -516,10 +525,7 @@ export function GalleryCatalog({
                     }
                   }}
                   aria-label={repeated ? entry.title + ', ' + entry.id : entry.title}
-                  onClick={() => {
-                    setFitWidth(false)
-                    select(entry.id)
-                  }}
+                  onClick={() => openCapture(entry.id)}
                 >
                   <span className={styles.cardTitle}>
                     <strong>{entry.title}</strong>

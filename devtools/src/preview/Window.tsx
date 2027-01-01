@@ -1,6 +1,6 @@
 import { TweakEditor } from '../workspace/LiveTweaks.js'
 import { wordFilter } from '../ui/wordFilter.js'
-import { focusSearch } from '../ui/focusSearch.js'
+import { focusSearch, handleSearchKey } from '../ui/focusSearch.js'
 import {
   Component,
   Fragment,
@@ -671,28 +671,9 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               value={query}
               onChange={(event) => search(event.currentTarget.value)}
               onKeyDown={(event) => {
-                if (event.defaultPrevented || event.nativeEvent.isComposing || !query) {
-                  return
-                }
+                const first = groups.values().next().value?.[0]
 
-                if (event.key === 'Escape') {
-                  event.preventDefault()
-                  search('')
-                } else if (
-                  event.key === 'Enter' &&
-                  query.trim() &&
-                  !event.metaKey &&
-                  !event.ctrlKey &&
-                  !event.shiftKey &&
-                  !event.altKey
-                ) {
-                  const first = groups.values().next().value?.[0]
-
-                  if (first) {
-                    event.preventDefault()
-                    openExample(first)
-                  }
-                }
+                handleSearchKey(event, query, () => search(''), first && (() => openExample(first)))
               }}
             />
             {query && (

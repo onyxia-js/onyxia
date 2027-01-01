@@ -199,7 +199,7 @@ test(
     }))
 
     const app = await open({
-      path: path + '?inputs',
+      path: path + '?inputs=ime',
       fetch: {
         'https://gallery.invalid/': { body: JSON.stringify({ project: 'Store', entries }) },
       },
@@ -227,7 +227,11 @@ test(
     await button('Ctrl+f').tap()
     await focused('Search captures')
     await button('Feed').tap()
-    await card.tap()
+    await search.fill('Empty')
+    await button('IME Enter').tap()
+    await expect(card).toExist()
+    await button('Enter').tap()
+    await expect(app.getByText('Feed.png')).toExist()
     await expect(button('Next capture')).toHaveCount(0)
     await focused('Back to gallery')
     await button('Escape').tap()
@@ -237,6 +241,7 @@ test(
     await focused('Empty, Feed.empty')
     await search.tap()
     await search.fill('unknown')
+    await button('Enter').tap()
     await expect(app.getByText('No matching captures.')).toExist()
     await button('Ctrl+f').tap()
     await expect(app.getByTestId('panel-metrics')).toHaveText('unknown')
