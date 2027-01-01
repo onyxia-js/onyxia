@@ -40,6 +40,7 @@ export function PreviewStyles({ session }: { session: Session }) {
       {sampleElements.map((item, index) => (
         <StyleProperties
           key={item.selector}
+          sessionId={session.id}
           properties={item.properties}
           props={item.props}
           active={index === element}
@@ -76,19 +77,21 @@ export function PreviewStyles({ session }: { session: Session }) {
 }
 
 function StyleProperties({
+  sessionId,
   active,
   properties,
   props,
   query,
   children,
 }: {
+  sessionId: string
   active: boolean
   properties: Record<string, string>
   props: Record<string, string>
   query: string
   children: ReactNode
 }) {
-  const edits = useEdits(properties)
+  const edits = useEdits(properties, sessionId)
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
   const [value, setValue] = useState('')

@@ -19,7 +19,10 @@ const tweakGroups = [
 export function TweaksPanel({ session }: { session: Session }) {
   const [query, setQuery] = useState('')
   const [collapsed, setCollapsed] = useState<string[]>([])
-  const edits = useEdits<Record<keyof typeof tweakDefaults, string | boolean>>(tweakDefaults)
+  const edits = useEdits<Record<keyof typeof tweakDefaults, string | boolean>>(
+    tweakDefaults,
+    session.id,
+  )
 
   const filter = query.trim().toLowerCase()
   const groups = tweakGroups

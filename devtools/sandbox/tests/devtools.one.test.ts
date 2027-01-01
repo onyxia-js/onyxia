@@ -8,9 +8,29 @@ test('editing a tweak can be reverted or saved for the preview', async () => {
   await app.getByRole('button', { name: 'Revert Slow animations' }).tap()
   await expect(app.getByTestId('editor-status')).toHaveCount(0)
   await app.getByRole('switch', { name: 'Slow animations' }).tap()
-  await app.getByRole('button', { name: 'Save to source' }).tap()
+  await app.getByRole('button', { name: 'Save in preview' }).tap()
   await expect(app.getByTestId('editor-status')).toHaveText('Saved in this preview')
 })
+
+test(
+  'preview sessions keep independent tweak drafts and saved values',
+  async () => {
+    const app = await open({ path: '/devtools-preview', width: 600 })
+
+    await app.getByRole('switch', { name: 'Slow animations' }).tap()
+    await app.getByRole('button', { name: 'App session, Web One Sandbox' }).tap()
+    await app.getByRole('menuitem', { name: 'One Sandbox iOS' }).tap()
+    await expect(app.getByTestId('editor-status')).toHaveCount(0)
+    await app.getByRole('switch', { name: 'Slow animations' }).tap()
+    await app.getByRole('button', { name: 'Save in preview' }).tap()
+    await app.getByRole('button', { name: 'App session, iOS One Sandbox' }).tap()
+    await app.getByRole('menuitem', { name: 'One Sandbox Web' }).tap()
+    await expect(app.getByTestId('editor-status')).toHaveText('1 unsaved change')
+    await app.getByRole('button', { name: 'Revert Slow animations' }).tap()
+    await expect(app.getByTestId('editor-status')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
 
 // Exercise popup menu selections in Chromium. The Stage driver does not activate these items.
 test(

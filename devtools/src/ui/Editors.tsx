@@ -5,35 +5,42 @@ import { Icon } from './Icon.js'
 
 type Value = string | boolean
 
-export function useEdits<T extends Record<string, Value>>(initial: T) {
-  const [saved, setSaved] = useState(initial)
-  const [values, setValues] = useState(initial)
-  const [status, setStatus] = useState('')
+export function useEdits<T extends Record<string, Value>>(initial: T, sessionId: string) {
+  const initialEdits = { saved: initial, values: initial, status: '' }
+  const [sessions, setSessions] = useState<Record<string, typeof initialEdits>>({})
+  const { saved, values, status } = sessions[sessionId] ?? initialEdits
   const dirty = Object.keys(values).filter((key) => values[key] !== saved[key])
+
+  function update(edit: (current: typeof initialEdits) => typeof initialEdits) {
+    setSessions((current) => ({
+      ...current,
+      [sessionId]: edit(current[sessionId] ?? initialEdits),
+    }))
+  }
+
   function change<K extends keyof T>(key: K, value: T[K]) {
-    setValues((current) => ({ ...current, [key]: value }))
-    setStatus('')
+    update((current) => ({
+      ...current,
+      values: { ...current.values, [key]: value },
+      status: '',
+    }))
   }
 
   function remove(key: keyof T) {
-    setValues((current) => {
-      const next = { ...current }
+    update((current) => {
+      const next = { ...current.values }
 
       delete next[key]
-      return next
+      return { ...current, values: next, status: '' }
     })
-
-    setStatus('')
   }
 
   function revert() {
-    setValues(saved)
-    setStatus('')
+    update((current) => ({ ...current, values: current.saved, status: '' }))
   }
 
   function save() {
-    setSaved(values)
-    setStatus('Saved in this preview')
+    update((current) => ({ ...current, saved: current.values, status: 'Saved in this preview' }))
   }
 
   return { values, saved, dirty, status, change, remove, revert, save }
@@ -147,7 +154,7 @@ export function EditorFooter({
             Revert
           </button>
           <button className={cx(styles.button, styles.primary)} type="button" onClick={save}>
-            Save to source
+            Save in preview
           </button>
         </>
       )}
