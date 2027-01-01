@@ -95,16 +95,34 @@ try {
   )
 
   const test = process.argv[2] === '--test'
+  const testArgs = process.argv.slice(4)
 
   if (test) {
     mkdirSync(resolve(dir, 'tests'))
     copyFileSync(resolve(root, process.argv[3]), resolve(dir, 'tests/window.one.test.ts'))
+
+    // Build inside this invocation so the window connects to the same catalog server.
+    const macOS = testArgs.some((arg, i) => arg === '--target' && testArgs[i + 1] === 'macos')
+
+    if (macOS && !testArgs.includes('--app')) {
+      for (const command of ['check', 'build']) {
+        const child = Bun.spawn(['one', command, '--target', 'macos'], {
+          cwd: dir,
+          stdout: 'inherit',
+          stderr: 'inherit',
+        })
+
+        if ((await child.exited) !== 0) {
+          throw Error(`Component preview ${command} failed`)
+        }
+      }
+
+      testArgs.push('--app', '.one/native/macos/Component Previews.app')
+    }
   }
 
   const child = Bun.spawn(
-    test
-      ? ['one', 'test', ...process.argv.slice(4)]
-      : ['one', 'dev', '--target', 'macos', '--port', '0'],
+    test ? ['one', 'test', ...testArgs] : ['one', 'dev', '--target', 'macos', '--port', '0'],
     { cwd: dir, stdout: 'inherit', stderr: 'inherit' },
   )
 
