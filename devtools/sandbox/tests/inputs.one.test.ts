@@ -354,3 +354,38 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'log search steps through matches, wraps and opens the chosen record from the keyboard',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const search = app.getByRole('textbox', { name: 'Find in logs' })
+    const focus = app.getByTestId('focus')
+
+    await tab('Logs')
+    await tap('Cmd+f')
+    await search.fill('10:15')
+    await tap('ArrowUp')
+    await expect(app.getByText('3 of 3')).toExist()
+    await tap('ArrowDown')
+    await expect(app.getByText('1 of 3')).toExist()
+    await tap('ArrowDown')
+    await expect(app.getByText('2 of 3')).toExist()
+    await expect(focus).toHaveText('Find in logs')
+    await tap('Enter')
+    await tap('Home')
+    await expect(focus).toHaveText('10:15:01 warn: Slow refresh')
+    await expect(app.getByRole('button', { name: 'Copy 1 row' })).toExist()
+    await tap('Ctrl+f')
+    await search.fill('missing')
+    await tap('ArrowDown')
+    await tap('Enter')
+    await expect(app.getByText('0 matches')).toExist()
+    await search.fill('failed')
+    await tap('Enter')
+    await tap('Home')
+    await expect(focus).toHaveText('10:15:02 error: Request failed')
+    await expect(app.getByText('Counter mounted')).toExist()
+  },
+  { targets: ['web'] },
+)

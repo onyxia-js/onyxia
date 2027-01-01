@@ -48,6 +48,7 @@ export function LogsPanel({
     : []
 
   const match = selected.length === 1 ? selected[0] : visible.length === 1 ? visible[0] : undefined
+  const matchIndex = match ? visible.indexOf(match) : -1
   const selectedIds = new Set(selected.map(({ id }) => id))
 
   function changeQuery(next: string) {
@@ -61,6 +62,19 @@ export function LogsPanel({
     setSelection({ anchor: id, end: id })
     setQuery('')
   }
+
+  function moveMatch(direction: 1 | -1) {
+    const from = matchIndex < 0 && direction < 0 ? 0 : matchIndex
+    const { id } = visible[(from + direction + visible.length) % visible.length]
+
+    setSelection({ anchor: id, end: id })
+  }
+
+  useLayoutEffect(() => {
+    if (filter && selection) {
+      matchRow.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [filter, selection])
 
   function jumpToLatest() {
     if (scroll.current) {
@@ -104,15 +118,36 @@ export function LogsPanel({
       className={styles.tabGrid}
       aria-label="Log viewer"
       onKeyDown={(event) => {
+        if (event.target === search?.current) {
+          if (
+            !filter ||
+            !visible.length ||
+            event.defaultPrevented ||
+            event.nativeEvent.isComposing ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.shiftKey
+          ) {
+            return
+          }
+
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            moveMatch(event.key === 'ArrowDown' ? 1 : -1)
+          } else if (event.key === 'Enter' && match) {
+            event.preventDefault()
+            showContext(match.id, matchRow.current)
+          }
+
+          return
+        }
+
         if (!(event.metaKey || event.ctrlKey)) {
           return
         }
 
         const key = event.key.toLowerCase()
-
-        if (event.target === search?.current) {
-          return
-        }
 
         if (key === 'a') {
           event.preventDefault()
@@ -196,7 +231,9 @@ export function LogsPanel({
       {filter ? (
         <div className={cx(styles.footerCell, styles.status, styles.inline)}>
           <span role="status" className={styles.fill}>
-            {visible.length} {visible.length === 1 ? 'match' : 'matches'}
+            {match && visible.length > 1
+              ? `${matchIndex + 1} of ${visible.length}`
+              : `${visible.length} ${visible.length === 1 ? 'match' : 'matches'}`}
           </span>
           {match && (
             <button
