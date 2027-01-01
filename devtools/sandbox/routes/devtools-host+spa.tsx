@@ -319,7 +319,9 @@ export default function HostFixture() {
             </button>
           </>
         )}
-        <output data-testid="window-level">{pinned ? 'floating' : 'normal'}</output>
+        {inputs === 'pin' && (
+          <output data-testid="window-level">{pinned ? 'floating' : 'normal'}</output>
+        )}
         <PreviewWindow
           onKeepOnTopChange={setPinned}
           previews={screen === 'empty' ? [] : entries}

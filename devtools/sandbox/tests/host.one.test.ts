@@ -5,7 +5,7 @@ const path = '/devtools-host'
 test(
   'empty component window can be pinned and unpinned',
   async () => {
-    const app = await open({ path, width: 1160, height: 740 })
+    const app = await open({ path: path + '?inputs=pin', width: 1160, height: 740 })
 
     await app.getByText('Empty previews').tap()
     await expect(app.getByText('Add a .preview.tsx file to get started.')).toExist()
