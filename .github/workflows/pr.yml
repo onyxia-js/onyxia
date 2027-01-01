@@ -24,5 +24,10 @@ jobs:
       - run: bun run format:check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         continue-on-error: true
-      - run: bun run test
-        if: ${{ !cancelled() && steps.install.outcome == 'success' && !github.event.pull_request.draft }}
+      - name: Test both packages
+        if: >-
+          !cancelled() && steps.install.outcome == 'success' &&
+          (!github.event.pull_request.draft || github.head_ref == 'release-please--branches--main--components--onyxia')
+        run: |
+          bash scripts/install-test-one.sh
+          bun run test

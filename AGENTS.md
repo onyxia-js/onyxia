@@ -146,4 +146,4 @@ Omit changes to unpublished APIs from release notes. If an unpublished API is re
 
 The release workflow maintains one draft PR from `main`. Set `.changelog/version` to choose an exact next version, including the first beta or promotion to stable. The release PR consumes this file with the notes. Without an override, betas increment their sequence number. Stable versions follow Conventional Commits since the last release tag, and a batch of notes with no feature or breaking commit gets a patch bump.
 
-Mark the release PR ready to run the full PR checks. Merging creates the GitHub release and starts the npm publishing workflow. GitHub prereleases publish under the npm `beta` tag.
+Full package tests run on draft release PRs and again when marked ready. Wait for the latest checks to pass before merging. Merging creates the GitHub release and starts the npm publishing workflow. GitHub prereleases publish under the npm `beta` tag.

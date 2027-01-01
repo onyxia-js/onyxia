@@ -16,7 +16,14 @@ test('the standalone import and opt-in Panda reset ship the same HTML selectors'
 
     const standalone = await bundle.outputs.find((file) => file.path.endsWith('.css'))!.text()
 
-    expect(standalone).toContain('var(--onyxia-primary, light-dark(')
+    // Bun can lower light-dark() to paired custom properties for older browsers.
+    const accent = standalone.match(/accent-color: var\(--onyxia-primary, (.+)\);/)?.[1]
+
+    expect([
+      'light-dark(#2456c5, #a9baff)',
+      'var(--buncss-light, #2456c5) var(--buncss-dark, #a9baff)',
+    ]).toContain(accent)
+
     expect(standalone).toContain('font: inherit')
     await Bun.write(
       dir + '/panda.config.mjs',

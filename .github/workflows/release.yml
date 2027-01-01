@@ -63,6 +63,9 @@ jobs:
             }
           '
       - run: bun install --frozen-lockfile
+      - name: Install One CLI for package tests
+        if: hashFiles('scripts/install-test-one.sh') != ''
+        run: bash scripts/install-test-one.sh
       - name: Test both packages before publishing
         run: bun run test
       - name: Supply repository metadata for older releases
