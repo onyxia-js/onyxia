@@ -1,7 +1,7 @@
 import { wordFilter } from '../ui/wordFilter.js'
 import { PanelFilter } from '../ui/Editors.js'
 import { ColorTweak } from './ColorTweak.js'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EasingEditor, Slider, SpringEditor, Switch, XYPad } from 'onyxia/controls'
 
 import { isCubicBezier, isSpringParameters, isXYPoint } from '../values.js'
@@ -189,6 +189,7 @@ export function TweakEditor({
   set(value: TweakValue): Promise<boolean>
   revert(): Promise<boolean>
 }) {
+  const field = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState<{ text: string; error?: string }>()
 
   // Filtering should hide the controls without discarding their draft.
@@ -199,6 +200,12 @@ export function TweakEditor({
   const current = tweak.override ?? tweak.value
   const { input, name } = tweak
   const separate = input.type === 'xy' || input.type === 'easing' || input.type === 'spring'
+  const localDraft =
+    tweak.override === null &&
+    draft !== undefined &&
+    (input.type === 'number' || input.type === 'string')
+
+  const dirty = tweak.override !== null || localDraft
   const number = input.type === 'number'
   const typed = input.type === 'number' && draft ? parseTweakNumber(draft.text, input) : undefined
   const bounds =
@@ -252,7 +259,7 @@ export function TweakEditor({
 
   return (
     <div>
-      <div className={cx(styles.editorRow, tweak.override !== null && styles.dirty)}>
+      <div className={cx(styles.editorRow, dirty && styles.dirty)}>
         <span className={styles.fill}>{name}</span>
         {input.type === 'boolean' ? (
           <Switch
@@ -286,6 +293,7 @@ export function TweakEditor({
                   />
                 )}
                 <input
+                  ref={field}
                   className={styles.input}
                   aria-label={name}
                   aria-invalid={Boolean(draft?.error)}
@@ -327,11 +335,18 @@ export function TweakEditor({
         <button
           className={cx(styles.button, styles.iconButton, styles.revert)}
           type="button"
-          aria-label={`Revert ${name}`}
-          disabled={pending || tweak.override === null}
-          onClick={() => void finish(revert())}
+          aria-label={localDraft ? `Discard ${name} draft` : `Revert ${name}`}
+          disabled={pending || !dirty}
+          onClick={() => {
+            if (localDraft) {
+              setDraft(undefined)
+              field.current?.focus()
+            } else {
+              void finish(revert())
+            }
+          }}
         >
-          <Icon name="revert" />
+          <Icon name={localDraft ? 'close' : 'revert'} />
         </button>
       </div>
       {input.type === 'spring' && isSpringParameters(current) && (

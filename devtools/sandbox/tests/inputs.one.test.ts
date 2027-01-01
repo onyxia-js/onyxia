@@ -721,3 +721,34 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'discarding an unapplied tweak returns focus and leaves the next app request untouched',
+  async () => {
+    const { app, tab, tap } = await workspace()
+    const field = (name: string) => app.getByRole('textbox', { name })
+    const focus = app.getByTestId('focus')
+    const values = app.getByTestId('overrides')
+
+    await tab('Tweaks')
+    await field('Step').fill('9')
+    await tap('Apply Step')
+    await expect(app.getByRole('alert')).toExist()
+    await tap('Hold next update')
+    await tap('Discard Step draft')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Step')
+    await expect(app.getByRole('alert')).toHaveCount(0)
+    await field('Title').fill('Unsent')
+    await tap('Discard Title draft')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Title')
+    await expect(values).toHaveText('{}')
+    await tap('Increase Step')
+    await tap('Accept update')
+    await expect(values).toHaveText('{"step":3}')
+    await tap('Revert Step')
+    await expect(values).toHaveText('{}')
+  },
+  { targets: ['web'] },
+)
