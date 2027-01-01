@@ -4,6 +4,7 @@ import { useState } from 'react'
 // focused control in the sandbox, leaving shortcut handling to the real panel.
 export function WorkspaceInputs() {
   const [focus, setFocus] = useState('')
+  const [metrics, setMetrics] = useState('')
 
   if (!new URLSearchParams(window.location.search).has('inputs')) {
     return null
@@ -31,6 +32,33 @@ export function WorkspaceInputs() {
     )
   }
 
+  // The Chromium driver exposes text and roles but no computed styles.
+  function measurePanel() {
+    const fields = document.querySelectorAll(
+      '[role="tabpanel"] input:not([type="range"], [type="checkbox"]), [role="tabpanel"] select',
+    )
+
+    const sizes = new Set<string>()
+
+    for (const field of fields) {
+      const { height } = field.getBoundingClientRect()
+
+      if (height) {
+        sizes.add(`${field.localName} ${height}/${getComputedStyle(field).fontSize}`)
+      }
+    }
+
+    const tab = document.querySelector('[role="tab"][aria-selected="true"]')
+
+    if (tab) {
+      const style = getComputedStyle(tab)
+
+      sizes.add(`tab ${style.borderWidth} ${getComputedStyle(tab, '::before').content}`)
+    }
+
+    setMetrics([...sizes].sort().join(', '))
+  }
+
   function selectLast() {
     const select = document.querySelector('select')
 
@@ -53,10 +81,12 @@ export function WorkspaceInputs() {
         </button>
       ))}
       <button onClick={() => key('f', 'meta')}>Cmd+f</button>
+      <button onClick={measurePanel}>Measure panel</button>
       <button onClick={selectLast}>Select last option</button>
       <button onClick={() => lastRecord('click')}>Extend selection</button>
       <button onClick={() => lastRecord('dblclick')}>Show context</button>
       <output data-testid="focus">{focus}</output>
+      <output data-testid="panel-metrics">{metrics}</output>
     </div>
   )
 }

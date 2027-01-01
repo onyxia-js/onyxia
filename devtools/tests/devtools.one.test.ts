@@ -295,7 +295,10 @@ test(
       const field = (name: string) => app.getByRole('textbox', { name })
 
       await waitFor(field('Title'), 'title tweak')
+      await app.clock.settle()
       await field('Filter tweaks').fill('scale')
+      await app.clock.settle()
+      await waitFor(field('Scale'), 'filtered scale tweak')
       await expect(field('Title')).toHaveCount(0)
       await field('Scale').fill('1.5')
       await app.getByRole('button', { name: 'Apply Scale' }).tap()

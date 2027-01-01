@@ -260,3 +260,17 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'live inspector keeps single-line fields compact and rounded selection free of side stripes',
+  async () => {
+    const { app, tap, tab } = await workspace()
+
+    await tab('Tweaks')
+    await tap('Measure panel')
+    await expect(app.getByTestId('panel-metrics')).toHaveText(
+      'input 24/12px, select 24/12px, tab 0px none',
+    )
+  },
+  { targets: ['web'] },
+)

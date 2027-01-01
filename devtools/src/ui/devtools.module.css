@@ -311,10 +311,10 @@ select.input,
 .tweakEasing select,
 .colorControls input {
   box-sizing: border-box;
-  height: 24px;
+  height: 2em;
   min-height: 24px;
   font-size: 12px;
-  line-height: 16px;
+  line-height: 1.3333;
   padding: 2px 6px;
 }
 
