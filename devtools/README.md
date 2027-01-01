@@ -115,6 +115,14 @@ bun run check
 bun run test
 ```
 
+After building DevTools, run just the viewer, Gallery or component preview host checks in a background browser from `devtools/sandbox/`.
+
+```sh
+bun one test --target web tests/viewer.one.test.ts
+bun one test --target web tests/gallery.one.test.ts
+bun one test --target web tests/host.one.test.ts
+```
+
 To [review DevTools in its own Gallery](docs/gallery.md#review-devtools-in-gallery), run the inspector journey in both appearances. In desktop DevTools, choose **Open Gallery**. Stop the server before running the desktop tests.
 
 ```sh

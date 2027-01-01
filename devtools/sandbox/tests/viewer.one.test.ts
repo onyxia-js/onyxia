@@ -1,0 +1,103 @@
+import { expect, open, test } from 'one/test'
+
+const path = '/devtools-host'
+
+test(
+  'the connection screen confirms copying the sandbox command',
+  async () => {
+    const app = await open({ path: '/devtools-host', clipboard: '' })
+
+    await app.getByRole('button', { name: 'Connection' }).tap()
+    await expect(app.getByText('bun run sandbox')).toExist()
+    await app.getByRole('button', { name: 'Copy sandbox command' }).tap()
+    await expect(app.getByText('Copied')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live viewer opens a single session and resumes after it disconnects',
+  async () => {
+    const app = await open({ path })
+    const button = (name: string) => app.getByRole('button', { name })
+    const title = app.getByTestId('viewer-title')
+
+    await button('Viewer').tap()
+    await expect(app.getByText('Connect an app')).toExist()
+    await button('Connect one').tap()
+    await app.clock.advance(250)
+    await expect(title).toHaveText('DevTools — StudioMobileApplicationDevelopment')
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await expect(app.getByText('First log')).toExist()
+    await button('Disconnect all').tap()
+    await app.clock.settle()
+    await expect(app.getByText('App disconnected')).toExist()
+    await expect(title).toHaveText('DevTools')
+    await button('Connect one').tap()
+    await expect(app.getByRole('tab', { name: 'Actions' })).toExist()
+  },
+  { targets: ['headless', 'web'] },
+)
+
+test(
+  'live viewer distinguishes identical app names and switches logs from the menu and Sessions',
+  async () => {
+    const app = await open({ path, width: 328, height: 520 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const tab = (name: string) => app.getByRole('tab', { name }).tap()
+
+    await button('Viewer').tap()
+    await button('Connect both').tap()
+    await expect(app.getByText('Choose an app session')).toExist()
+    await app.getByText('111111').tap()
+    await tab('Logs')
+    await expect(app.getByText('First log')).toExist()
+    await expect(app.getByText('Second log')).toHaveCount(0)
+    await tab('Sessions')
+    await expect(app.getByTestId('active-session-id')).toHaveText('111111')
+    await button('StudioMobileApplicationDevelopment · Web · 222222').tap()
+    await tab('Logs')
+    await expect(app.getByText('Second log')).toExist()
+    await expect(app.getByText('First log')).toHaveCount(0)
+    await button('App session').tap()
+    await expect(app.getByTestId('active-session-id')).toHaveText('222222')
+    await app
+      .getByRole('menuitem', { name: 'StudioMobileApplicationDevelopment · Web · 111111' })
+      .tap()
+
+    await tab('Logs')
+    await expect(app.getByText('First log')).toExist()
+  },
+  { targets: ['headless', 'web'] },
+)
+
+test(
+  'live viewer waits for a choice when another session arrives and never redirects an action',
+  async () => {
+    const app = await open({ path })
+    const button = (name: string) => app.getByRole('button', { name })
+    const actions = app.getByRole('tab', { name: 'Actions' })
+    const request = app.getByTestId('request')
+
+    await button('Viewer').tap()
+    await button('Connect one').tap()
+    await button('Connect both').tap()
+    await app.clock.advance(300)
+    await expect(app.getByText('Choose an app session')).toExist()
+    await app.getByText('222222').tap()
+    await actions.tap()
+    await button('Run Refresh').tap()
+    await app.clock.settle()
+    await expect(request).toHaveText('222222-bbbb refresh')
+    await button('Connect one').tap()
+    await app.clock.advance(300)
+    await expect(actions).toHaveCount(0)
+    await expect(app.getByText('Choose an app session')).toExist()
+    await app.getByText('Web').tap()
+    await actions.tap()
+    await button('Run Refresh').tap()
+    await app.clock.settle()
+    await expect(request).toHaveText('111111-aaaa refresh')
+  },
+  { targets: ['headless', 'web'] },
+)
