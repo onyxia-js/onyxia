@@ -14,6 +14,7 @@ import { StyleCalls } from './StyleCalls.js'
 type LivePanelProps = Extract<DevtoolsTabProps, { mode: 'live' }>
 
 export function LiveInspector({ session, send }: LivePanelProps) {
+  const [query, setQuery] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const { inspection, styles: calls = [], tweaks } = session.snapshot
@@ -86,7 +87,7 @@ export function LiveInspector({ session, send }: LivePanelProps) {
             send={send}
           />
         ) : (
-          <StyleCalls calls={calls} picking={picking} />
+          <StyleCalls calls={calls} search={{ query, setQuery, picking }} />
         )}
       </div>
     </div>
@@ -196,7 +197,7 @@ function ElementInspector({
         props={element.props}
         styles={
           <>
-            {sources.length > 0 && <StyleCalls calls={sources} embedded />}
+            {sources.length > 0 && <StyleCalls calls={sources} />}
             <PanelFilter
               clearOnEscape={!picking}
               label="Filter computed styles"

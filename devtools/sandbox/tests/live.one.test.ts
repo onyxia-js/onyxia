@@ -297,6 +297,7 @@ test(
     await expect(app.getByText('No CSS calls match your filter.')).toExist()
     await button('Pick element').tap()
     await button('Cancel pick').tap()
+    await css.fill('Header banner')
     await button('Pick element').tap()
     await button('Select badge in app').tap()
     await expect(app.getByText('ScoreBadge')).toExist()
@@ -329,6 +330,10 @@ test(
     await expect(app.getByText('ScoreBadge')).toExist()
     await button('Clear selection').tap()
     await expect(css).toExist()
+    await expect(banner).toExist()
+    await expect(app.getByText('Counter.tsx:4')).toHaveCount(0)
+    await button('Clear filter').tap()
+    await expect(app.getByText('Counter.tsx:4')).toExist()
   },
   { targets: ['web'] },
 )

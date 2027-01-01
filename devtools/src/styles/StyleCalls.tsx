@@ -1,35 +1,31 @@
 import { wordFilter } from '../ui/wordFilter.js'
 import { PanelFilter } from '../ui/Editors.js'
-import { useState } from 'react'
 import { StyleCallDetails } from '../ui/StyleCallDetails.js'
 import type { StyleCall } from '../style-calls.js'
 import styles from '../ui/devtools.module.css'
 
 export function StyleCalls({
   calls,
-  embedded = false,
-  picking,
+  search,
 }: {
   calls: readonly StyleCall[]
-  embedded?: boolean
-  picking?: boolean
+  search?: { query: string; setQuery(value: string): void; picking?: boolean }
 }) {
-  const [query, setQuery] = useState('')
-  const filter = query.trim()
+  const filter = search?.query.trim() ?? ''
   const matches = wordFilter(filter)
   const visible = calls.filter((call) => matches(call.location, call.source, call.className))
 
   return (
-    <div className={embedded ? styles.embeddedCalls : styles.content}>
-      {embedded ? (
-        <h3 className={styles.editorHeading}>Panda CSS calls</h3>
-      ) : (
+    <div className={search ? styles.content : styles.embeddedCalls}>
+      {search ? (
         <PanelFilter
-          clearOnEscape={!picking}
+          clearOnEscape={!search.picking}
           label="Filter CSS calls"
-          query={query}
-          setQuery={setQuery}
+          query={search.query}
+          setQuery={search.setQuery}
         />
+      ) : (
+        <h3 className={styles.editorHeading}>Panda CSS calls</h3>
       )}
       {visible.map((call) => {
         // Reveal generated classes when they explain why the call matched.
@@ -40,7 +36,7 @@ export function StyleCalls({
             key={call.location + ':' + match}
             call={call}
             showClasses={match}
-            heading={embedded ? 'h3' : 'h2'}
+            heading={search ? 'h2' : 'h3'}
           />
         )
       })}
