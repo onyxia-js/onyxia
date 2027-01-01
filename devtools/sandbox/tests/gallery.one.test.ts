@@ -1,3 +1,5 @@
+import { mkdtemp, rm, utimes } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { expect, open, test } from 'one/test'
 import { waitFor } from '../../tests/wait'
 
@@ -725,6 +727,94 @@ test(
     await expect(app.getByText('1 of 3')).toExist()
     await tap('Report 1')
     await expect(app.getByRole('button', { name: 'Next capture' })).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'Gallery follows an inspector screenshot from missing to ready, stale and recaptured',
+  async () => {
+    const cwd = await mkdtemp(resolve('.one/gallery-'))
+    const recipe = resolve('../scripts/inspector.gallery.ts')
+    const output = resolve(cwd, 'artifacts/gallery/web/light/inspector.form.png')
+    const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
+
+    // Use the CLI catalog in an isolated fixture. The desktop server rejects browser requests.
+    let entries: unknown[]
+
+    async function refreshCatalog() {
+      const cli = Bun.spawn(
+        ['bun', resolve('../gallery/cli.web.js'), 'list', 'inspector.form', '--json'],
+        { cwd, stdout: 'pipe', stderr: 'inherit' },
+      )
+
+      const content = await new Response(cli.stdout).text()
+
+      expect(await cli.exited).toBe(0)
+      entries = JSON.parse(content)
+    }
+
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch(request) {
+        const { pathname } = new URL(request.url)
+
+        if (pathname === '/') {
+          return Response.json({ project: 'Studio', entries }, { headers })
+        }
+
+        return pathname === '/inspector.form.png'
+          ? new Response(Bun.file(output), { headers })
+          : new Response(null, { status: 404, headers })
+      },
+    })
+
+    try {
+      await Bun.write(resolve(cwd, 'package.json'), '{"name":"Studio"}')
+      await Bun.write(
+        resolve(cwd, 'scripts/gallery.ts'),
+        'export { default } from ' + JSON.stringify(recipe),
+      )
+
+      await refreshCatalog()
+
+      const app = await open({ path: path + '?mediaPort=' + server.port, width: 380, height: 500 })
+      const tap = (name: string) => app.getByRole('button', { name }).tap()
+      const search = app.getByRole('textbox', { name: 'Search captures' })
+      const report = app.getByRole('button', { name: 'Report settings' })
+
+      await tap('Catalog')
+      await waitFor(app.getByText('missing'), 'missing inspector image')
+
+      const now = Date.now() / 1000
+
+      await Bun.write(output, Bun.file('../../sandbox/public/video/poster.png'))
+      await utimes(output, now, now + 5)
+      await search.fill('ready')
+      await expect(report).toHaveCount(0)
+      await refreshCatalog()
+      await tap('Reload')
+      await waitFor(report, 'new capture')
+      await report.tap()
+
+      const source = resolve(cwd, 'sandbox/routes/review.tsx')
+
+      await Bun.write(source, 'export default function Review(){ return null }')
+      await utimes(source, now, now + 10)
+      await refreshCatalog()
+      await tap('Reload')
+      await waitFor(app.getByText('stale'), 'source edit')
+      await tap('Back to gallery')
+      await expect(app.getByText('No matching captures.')).toExist()
+      await utimes(output, now, now + 20)
+      await refreshCatalog()
+      await tap('Reload')
+      await waitFor(report, 'recaptured image')
+    } finally {
+      server.stop(true)
+      await rm(cwd, { recursive: true, force: true })
+    }
   },
   { targets: ['web'] },
 )
