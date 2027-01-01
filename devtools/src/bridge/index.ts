@@ -15,7 +15,7 @@ import {
   parseFrame,
 } from '../protocol.js'
 
-import { recordStyle, styleCalls } from '../style-calls.js'
+import { maxStyleBytes, recordStyle, styleCalls } from '../style-calls.js'
 import { subscribeConsole } from './console.js'
 
 /** Used by the DevTools Bun plugin to record a style call and return its original result. */
@@ -221,7 +221,7 @@ export function connectDevtoolsBridge(options: DevtoolsBridgeOptions): () => voi
         }
 
         const styles = styleCalls(
-          Math.min(48 * 1024, budget - utf8Size(text) - ',"styles":[]'.length),
+          Math.min(maxStyleBytes, budget - utf8Size(text) - ',"styles":[]'.length),
         )
 
         if (styles.length) {

@@ -69,4 +69,4 @@ bun run gallery:serve --appearance dark
 
 #### Limitations
 
-Open the viewer before pairing to receive the latest 32 console entries captured during startup. Sample edits last until the page reloads. The interactive component preview window requires macOS.
+Open the viewer before pairing to receive the latest 32 console entries captured during startup. Sample edits last until the page reloads. The interactive component preview window requires macOS. DevTools skips style calls that exceed the available snapshot space to keep copied class lists complete.

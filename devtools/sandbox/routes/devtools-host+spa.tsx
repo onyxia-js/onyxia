@@ -5,6 +5,7 @@ import { useAppCommand } from 'onyxia/app-commands'
 import { WorkspaceInputs } from '../components/WorkspaceInputs'
 import { useParams } from 'one'
 import { Fragment, useEffect, useState } from 'react'
+import { recordDevtoolsStyle } from '@onyxia-js/devtools/bridge'
 import { preview, usePreview } from '@onyxia-js/devtools/preview'
 import { PreviewWindow } from '@onyxia-js/devtools/preview/window'
 import { GalleryCatalog } from '../../components/GalleryCatalog'
@@ -73,6 +74,12 @@ function namedExamples() {
     ...entry,
     group: entry.name === 'Compact' ? 'CheckoutConfirmationIndicator' : group,
   }))
+}
+
+function InspectorStyles({ children }: { children?: React.ReactNode }) {
+  const tokens = Array.from({ length: 40 }, (_, i) => 'responsive_style_' + i).join(' ')
+
+  return <div className={recordDevtoolsStyle(tokens, 'Card.tsx:8', 'styles.card')}>{children}</div>
 }
 
 function InspectorActions({ children }: { children?: React.ReactNode }) {
@@ -294,11 +301,13 @@ export default function HostFixture() {
           onKeepOnTopChange={setPinned}
           previews={screen === 'empty' ? [] : entries}
           Setup={
-            screen === 'tweaks'
-              ? InspectorTweaks
-              : screen === 'actions'
-                ? InspectorActions
-                : Fragment
+            inputs === 'clipboard'
+              ? InspectorStyles
+              : screen === 'tweaks'
+                ? InspectorTweaks
+                : screen === 'actions'
+                  ? InspectorActions
+                  : Fragment
           }
           endpoint="https://preview.invalid"
         />

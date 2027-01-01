@@ -6,6 +6,8 @@ export type StyleCall = {
   className: string
 }
 
+export const maxStyleBytes = 48 * 1024
+
 // Keep the most recently discovered call sites in a stable order across rerenders.
 const calls = new Map<string, StyleCall>()
 
@@ -14,8 +16,15 @@ export function recordStyle(className: unknown, location: string, source: string
     return
   }
 
+  // Never show or copy a partial class list. Discard entries that cannot fit
+  // even before UTF-8 encoding, including any previous value at this site.
+  if (className.length + location.length + source.length > maxStyleBytes) {
+    calls.delete(location)
+    return
+  }
+
   const previous = calls.get(location)
-  const entry = { location, source, className: className.slice(0, 512) }
+  const entry = { location, source, className }
 
   calls.set(location, entry)
   if (!previous && calls.size > 64) {
@@ -38,7 +47,7 @@ export function styleCalls(budget: number, previous?: ReadonlySet<StyleCall>): S
   const result: StyleCall[] = []
 
   for (const entry of Array.from(calls.values()).reverse()) {
-    if (previous?.has(entry)) {
+    if (previous?.has(entry) || entry.className.length > budget) {
       continue
     }
 

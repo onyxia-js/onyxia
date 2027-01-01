@@ -269,6 +269,28 @@ test(
 )
 
 test(
+  'preview copies long generated class lists without cutting off the final tokens',
+  async () => {
+    const app = await open({ path: path + '?inputs=clipboard', width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const copy = button('Copy classes at Card.tsx:8')
+
+    await button('Examples').tap()
+    await button('Working').tap()
+    await button('Classes at Card.tsx:8').tap()
+    await copy.tap()
+    await expect(app.getByText('Could not copy classes')).toExist()
+    await copy.tap()
+
+    const copied = await app.getByTestId('panel-metrics').text()
+
+    expect(copied.split(' ').length).toBe(40)
+    expect(copied.endsWith('responsive_style_39')).toBe(true)
+  },
+  { targets: ['web'] },
+)
+
+test(
   'preview list arrows move across groups without replacing the selected example',
   async () => {
     const app = await open({ path: path + '?inputs=preview-keys', width: 840, height: 480 })
