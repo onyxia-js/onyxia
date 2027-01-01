@@ -89,6 +89,7 @@ export default function LiveWorkspaceFixture() {
   const [logs, setLogs] = useState(records)
   const [tweaks, setTweaks] = useState(snapshot.tweaks)
   const [inspection, setInspection] = useState<Inspection>({ picking: false })
+  const [reply, setReply] = useState<'ready' | 'hold' | ((accept: boolean) => void)>('ready')
 
   async function send(command: Command): Promise<Outcome> {
     switch (command.type) {
@@ -110,6 +111,15 @@ export default function LiveWorkspaceFixture() {
       case 'tweak.set':
       case 'tweak.revert': {
         const override = command.type === 'tweak.set' ? command.value : null
+
+        if (reply === 'hold') {
+          const accepted = await new Promise<boolean>((resolve) => setReply(() => resolve))
+
+          setReply('ready')
+          if (!accepted) {
+            return { ok: false, message: 'Update rejected.' }
+          }
+        }
 
         if (override === '') {
           return { ok: false, message: 'Title cannot be empty.' }
@@ -136,6 +146,20 @@ export default function LiveWorkspaceFixture() {
       <button type="button" onClick={() => setMounted(!mounted)}>
         {mounted ? 'Unmount example' : 'Mount example'}
       </button>
+      {typeof reply === 'function' ? (
+        <>
+          <button type="button" onClick={() => reply(true)}>
+            Accept update
+          </button>
+          <button type="button" onClick={() => reply(false)}>
+            Reject update
+          </button>
+        </>
+      ) : (
+        <button type="button" disabled={reply === 'hold'} onClick={() => setReply('hold')}>
+          Hold next update
+        </button>
+      )}
       <WorkspaceInputs />
       <BrowserPick onPick={setInspection} />
       {inspection.picking && (

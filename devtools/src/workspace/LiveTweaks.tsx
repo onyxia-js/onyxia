@@ -1,6 +1,6 @@
 import { PanelSearch } from '../ui/panel-search.js'
 import { Popover as PopoverParts } from 'one/ui'
-import { useContext, useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 import { ColorPicker } from 'onyxia/controls'
 import { EasingEditor } from 'onyxia/controls'
 import { isCubicBezier } from '../values.js'
@@ -51,25 +51,55 @@ export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { m
   )
 }
 
-export function useTweakCommands(send: (command: Command) => Promise<Outcome>) {
-  const [feedback, setFeedback] = useState('')
-  const [pending, setPending] = useState(false)
+type TweakCommand = Extract<Command, { type: 'tweak.set' | 'tweak.revert' }>
 
-  async function submitTweak(command: Command) {
-    setPending(true)
-    setFeedback('')
-    try {
-      const outcome = await send(command)
-
-      setFeedback(outcome.ok ? 'Done' : outcome.message)
-    } catch {
-      setFeedback('Could not update the tweak.')
-    } finally {
-      setPending(false)
-    }
+function confirmation(name: string, command: TweakCommand) {
+  if (command.type === 'tweak.revert') {
+    return `Reverted ${name}`
   }
 
-  return { feedback, pending, submit: submitTweak }
+  const { value } = command
+
+  if (typeof value === 'number') {
+    return `${name} set to ${value}`
+  }
+
+  if (typeof value === 'boolean') {
+    return `${name} turned ${value ? 'on' : 'off'}`
+  }
+
+  // Free-form text and structured values stay in the editor.
+  return `Updated ${name}`
+}
+
+export function useTweakCommands(send: (command: Command) => Promise<Outcome>) {
+  const [status, setStatus] = useState({ feedback: '', pending: false })
+  const latest = useRef(0)
+
+  async function submit(name: string, command: TweakCommand) {
+    const request = ++latest.current
+
+    setStatus({ pending: true, feedback: `Updating ${name}…` })
+
+    let outcome: Outcome
+
+    try {
+      outcome = await send(command)
+    } catch {
+      outcome = { ok: false, message: `Could not update ${name}.` }
+    }
+
+    if (request === latest.current) {
+      setStatus({
+        pending: false,
+        feedback: outcome.ok ? confirmation(name, command) : outcome.message,
+      })
+    }
+
+    return outcome.ok
+  }
+
+  return { ...status, submit }
 }
 
 export function LiveTweaks({
@@ -83,7 +113,7 @@ export function LiveTweaks({
   entries: readonly TweakEntry[]
   query: string
   pending: boolean
-  submit(command: Command): Promise<void>
+  submit: ReturnType<typeof useTweakCommands>['submit']
   empty?: string
   scoped?: boolean
 }) {
@@ -112,8 +142,8 @@ export function LiveTweaks({
               key={tweak.id}
               tweak={tweak}
               pending={pending}
-              set={(value) => submit({ type: 'tweak.set', id: tweak.id, value })}
-              revert={() => submit({ type: 'tweak.revert', id: tweak.id })}
+              set={(value) => submit(tweak.name, { type: 'tweak.set', id: tweak.id, value })}
+              revert={() => submit(tweak.name, { type: 'tweak.revert', id: tweak.id })}
             />
           ))}
         </section>
@@ -133,8 +163,8 @@ function TweakEditor({
 }: {
   tweak: TweakEntry
   pending: boolean
-  set(value: TweakValue): Promise<void>
-  revert(): Promise<void>
+  set(value: TweakValue): Promise<boolean>
+  revert(): Promise<boolean>
 }) {
   const current = tweak.override ?? tweak.value
   const [draft, setDraft] = useState<string>()
@@ -156,9 +186,12 @@ function TweakEditor({
     setError(undefined)
   }
 
-  function commit(value: TweakValue) {
-    resetDraft()
-    void set(value)
+  async function commit(value: TweakValue) {
+    if (await set(value)) {
+      // A new draft may have been started while the app was replying.
+      setDraft((current) => (current === draft ? undefined : current))
+      setError(undefined)
+    }
   }
 
   function saveText(text: string) {
