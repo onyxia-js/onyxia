@@ -3,6 +3,7 @@ import {
   createElement,
   useEffect,
   useMemo,
+  useRef,
   useLayoutEffect,
   useState,
   type ComponentType,
@@ -409,6 +410,25 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const [dark, theme] = useState(false)
   const [customWidth, resize] = useState<number>()
   const [height, resizeHeight] = useState(320)
+  const [fit, setFit] = useState(false)
+  const [available, measure] = useState(0)
+  const stage = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    if (!fit || !stage.current || typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) {
+        measure(entry.contentRect.width)
+      }
+    })
+
+    observer.observe(stage.current)
+    return () => observer.disconnect()
+  }, [fit])
+
   const groups = new Map<string, Entry[]>()
 
   for (const item of previews) {
@@ -426,7 +446,11 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const visible = chosen.length ? chosen : previews.slice(0, 1)
 
   // Two comparison frames fit the standard window until a width is chosen.
-  const width = customWidth ?? (visible.length > 1 ? 300 : 480)
+  const requestedWidth = customWidth ?? (visible.length > 1 ? 300 : 480)
+  // Resize the actual viewport so native control hit areas follow the fitted content.
+  const width =
+    fit && available > 2 ? Math.min(requestedWidth, Math.floor(available) - 2) : requestedWidth
+
   const active = visible.find((e) => e.id === focused) ?? visible[0]
 
   async function request(query: string) {
@@ -501,7 +525,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
           ))}
           {!groups.size && <span className={styles.empty}>No matching previews</span>}
         </nav>
-        <div className={styles.previewStage}>
+        <div className={styles.previewStage} ref={stage}>
           {visible.map((entry) => (
             <Card
               key={entry.id + ':' + revision}
@@ -532,8 +556,23 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
             {name}
           </button>
         ))}
-        <Dimension name="Width" value={width} change={resize} />
+        <Dimension
+          name="Width"
+          value={width}
+          change={(next) => {
+            setFit(false)
+            resize(next)
+          }}
+        />
         <Dimension name="Height" value={height} change={resizeHeight} />
+        <button
+          className={cx(styles.button, fit && styles.projectPinned)}
+          aria-pressed={fit}
+          disabled={!active}
+          onClick={() => setFit(!fit)}
+        >
+          Fit width
+        </button>
         <span className={cx(styles.meta, styles.fill, styles.previewPath)}>
           {active && active.source + ':' + active.line}
         </span>

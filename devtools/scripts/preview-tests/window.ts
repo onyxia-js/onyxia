@@ -196,3 +196,62 @@ test(
   },
   { targets: ['headless', 'web'] },
 )
+
+test(
+  'Fit width adapts large frames, restores custom dimensions and preserves live state',
+  async () => {
+    const app = await open({ path: '/', width: 840, height: 480 })
+    const fit = app.getByRole('button', { name: 'Fit width' })
+    const width = app.getByRole('spinbutton', { name: 'Width' })
+    const frame = (size: number) =>
+      app.getByRole('group', { name: 'Primary, ' + size + ' by 320, light' })
+
+    await app.clock.settle()
+    await expect(frame(480)).toExist()
+    await app.getByText('Count 0').tap()
+    await fit.tap()
+    await app.clock.settle()
+    await expect(frame(322)).toExist()
+    await app.getByText('Count 1').tap()
+    await expect(app.getByText('Count 2')).toExist()
+    await app.getByText('Counter · Compare').tap()
+    await expect(frame(300)).toExist()
+    await width.fill('560')
+    await expect(frame(560)).toExist()
+    await fit.tap()
+    await app.clock.settle()
+    await expect(frame(322)).toExist()
+    await app.getByRole('button', { name: 'Inspect Interactive' }).tap()
+    await expect(app.getByText('Counter / Interactive')).toExist()
+    await fit.tap()
+    await expect(frame(560)).toExist()
+    await expect(app.getByText('Count 2')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'macOS keeps fitted controls clickable and restores the requested width',
+  async () => {
+    const app = await open('/')
+    const fit = app.getByRole('button', { name: 'Fit width' })
+    const width = app.getByRole('textbox', { name: 'Width' })
+
+    await expect(app.getByText('Count 0')).toExist()
+    await width.fill('960')
+    await fit.tap()
+    await app.clock.settle()
+
+    const fitted = Number(await width.text())
+
+    expect(fitted > 0 && fitted < 960).toBe(true)
+    await app.getByText('Count 0').tap()
+    await app.clock.settle()
+    await expect(app.getByText('Count 1')).toExist()
+    await fit.tap()
+    await app.clock.settle()
+    await expect(width).toHaveText('960')
+    await expect(app.getByText('Count 1')).toExist()
+  },
+  { targets: ['macos'] },
+)

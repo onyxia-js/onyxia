@@ -26,6 +26,12 @@ cd devtools
 bun run web
 ```
 
+In Component Previews, choose **Fit width** to reflow oversized examples in a narrow window. Toggle it off to restore your requested width without resetting the examples.
+
+```sh
+bun run preview
+```
+
 Run a [component preview test](https://github.com/onyxia-js/onyxia/blob/main/devtools/scripts/preview-tests/window.ts) on macOS. DevTools builds a temporary app connected to the preview catalog. A failed reload now preserves your edits.
 
 ```sh

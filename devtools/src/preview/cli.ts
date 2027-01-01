@@ -70,6 +70,14 @@ try {
  export default function App({onKeepOnTopChange}:{onKeepOnTopChange?:(pinned:boolean)=>void}){return <PreviewWindow onKeepOnTopChange={onKeepOnTopChange} Setup={Setup} previews={previews} endpoint="http://127.0.0.1:${server.port}/${token}"/>}`,
   )
 
+  write(
+    'routes/_layout.web.tsx',
+    `import {Head,Slot} from 'one'
+ export default function Layout(){
+   return <><Head><style>{'body { margin: 0; }'}</style></Head><Slot /></>
+ }`,
+  )
+
   write('routes/index.tsx', "export {default} from '../App'")
   write(
     'routes/index.macos.tsx',

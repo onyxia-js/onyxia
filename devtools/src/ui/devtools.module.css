@@ -960,6 +960,10 @@
 }
 
 /* Share the window palette without applying .devtools descendant resets to fixtures. */
+.previewShell .projectFeedback {
+  flex: none;
+}
+
 .previewBody {
   display: flex;
   flex: 1;
@@ -1044,6 +1048,7 @@
 }
 
 .previewFrame {
+  box-sizing: content-box;
   flex: none;
   overflow: auto;
   font: initial;
