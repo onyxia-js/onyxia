@@ -572,3 +572,44 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Gallery keeps capture groups in a keyboard accessible menu in a large catalog',
+  async () => {
+    const entries = Array.from({ length: 20 }, (_, index) => ({
+      ...shot,
+      id: 'state-' + index,
+      title: 'State ' + index,
+      group: 'Checkout flow ' + index,
+      status: 'missing',
+      media: undefined,
+    }))
+
+    const app = await open({
+      path: path + '?inputs',
+      width: 360,
+      height: 520,
+      fetch: {
+        'https://gallery.invalid/': { body: JSON.stringify({ project: 'Store', entries }) },
+      },
+    })
+
+    const button = (name: string) => app.getByRole('button', { name })
+    const group = button('Capture group, All captures')
+
+    await button('Catalog').tap()
+    await group.tap()
+    await app.getByRole('menuitem', { name: 'Checkout flow 19' }).tap()
+    await expect(app.getByText('1 of 20')).toExist()
+    await expect(button('State 19')).toExist()
+    await button('State 19').tap()
+    await button('Back to gallery').tap()
+    await button('Capture group, Checkout flow 19').tap()
+    await app.getByRole('menuitem', { name: 'All captures' }).tap()
+    await expect(app.getByText('20 captures')).toExist()
+    await button('ArrowDown, End, Enter').tap()
+    await expect(app.getByText('1 of 20')).toExist()
+    await expect(button('State 19')).toExist()
+  },
+  { targets: ['web'] },
+)

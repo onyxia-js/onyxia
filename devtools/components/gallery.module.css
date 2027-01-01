@@ -139,6 +139,25 @@
   gap: 8px;
 }
 
+.groupName {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bar button[role="menuitem"] {
+  border: 0;
+  background-color: transparent;
+  justify-content: flex-start;
+}
+
+.bar button[role="menuitem"][data-active],
+.bar button[role="menuitem"]:hover {
+  background-color: var(--highlight);
+  color: var(--accent);
+}
+
 .project .metadata {
   flex-shrink: 0;
 }

@@ -1,3 +1,4 @@
+import { Menu } from '../src/ui/menu.js'
 import { focusSearch } from '../src/ui/focusSearch.js'
 import { type } from 'arktype'
 import type { JSX } from 'one/jsx-runtime'
@@ -347,11 +348,26 @@ export function GalleryCatalog({
       {catalog && !busy && !entries.length && <p role="status">No captures in this catalog.</p>}
       {!current && groups.size > 1 && (
         <nav className={styles.bar}>
-          {['', ...groups].map((group) => (
-            <button key={group} aria-pressed={filter === group} onClick={() => setFilter(group)}>
-              {group || 'All captures'}
-            </button>
-          ))}
+          {groups.size > 3 ? (
+            <Menu
+              align="start"
+              label={'Capture group, ' + (filter || 'All captures')}
+              actions={['', ...groups].map((group) => ({
+                label: group || 'All captures',
+                current: group === filter,
+                run: () => setFilter(group),
+              }))}
+            >
+              <span className={styles.groupName}>{filter || 'All captures'}</span>
+              <Icon name="down" />
+            </Menu>
+          ) : (
+            ['', ...groups].map((group) => (
+              <button key={group} aria-pressed={filter === group} onClick={() => setFilter(group)}>
+                {group || 'All captures'}
+              </button>
+            ))
+          )}
         </nav>
       )}
       {!busy && entries.length > 0 && !visible.length && <p role="status">No matching captures.</p>}
