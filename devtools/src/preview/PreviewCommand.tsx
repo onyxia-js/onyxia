@@ -22,6 +22,7 @@ export function PreviewCommand({
   action: AppCommandInfo
   onResult(message: string): void
 }) {
+  const runFocused = useRef(false)
   const restoreFocus = useRef(false)
   const [editor, setEditor] = useState<Editor>({})
   const { input, pending = false, error } = editor
@@ -57,6 +58,7 @@ export function PreviewCommand({
 
       onResult(title + ' · ' + result.status)
       if (result.status === 'succeeded') {
+        restoreFocus.current = runFocused.current
         setEditor({})
       } else {
         setEditor({ input, error: result.error?.message ?? result.status })
@@ -78,7 +80,8 @@ export function PreviewCommand({
             }
           }}
           aria-label={configure ? 'Configure ' + title : title}
-          disabled={pending || !availability.ready}
+          disabled={!availability.ready}
+          aria-disabled={pending || undefined}
           onClick={() => (configure ? setEditor({ input: initialArguments(action) }) : void run())}
         >
           <Icon name={configure ? 'tweaks' : 'play'} />
@@ -128,7 +131,14 @@ export function PreviewCommand({
         <button
           type="button"
           className={cx(styles.button, styles.primary)}
-          disabled={pending || !availability.ready}
+          disabled={!availability.ready}
+          aria-disabled={pending || undefined}
+          onFocus={() => {
+            runFocused.current = true
+          }}
+          onBlur={() => {
+            runFocused.current = false
+          }}
           aria-label={'Run ' + title}
           onClick={() => void run()}
         >

@@ -212,6 +212,7 @@ test(
     await expect(reason).toHaveCount(0)
     await button('Run Rename').tap()
     await expect(app.getByTestId('renamed')).toHaveText('Sample')
+    await focused('Configure Rename')
   },
   { targets: ['web'] },
 )
@@ -287,6 +288,29 @@ test(
     await button('Restore · Example').tap()
     await expect(app.getByTestId('renamed')).toHaveText('Example')
     await expect(app.getByText('Restore · Example · succeeded')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'a delayed preview command preserves focus while running and leaves later focus alone',
+  async () => {
+    const app = await open({ path: path + '?inputs', width: 1160, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Rename example').tap()
+    await button('Working').tap()
+    await button('Hold rename').tap()
+    await button('Configure Rename').tap()
+    await app.getByRole('textbox', { name: 'name' }).fill('Later')
+    await button('Run Rename').tap()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Run Rename')
+    await button('Finish rename').tap()
+    await expect(app.getByTestId('renamed')).toHaveText('Later')
+    await expect(button('Configure Rename')).toExist()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Hold rename')
   },
   { targets: ['web'] },
 )

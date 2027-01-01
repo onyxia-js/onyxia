@@ -67,6 +67,7 @@ function InspectorTweaks({ children }: { children?: React.ReactNode }) {
 }
 
 function RenameCommand() {
+  const [delay, setDelay] = useState<'ready' | 'hold' | (() => void)>('ready')
   const [online, setOnline] = useState(true)
   const [name, setName] = useState('')
 
@@ -91,7 +92,11 @@ function RenameCommand() {
     availability: {
       ready: () => (online ? true : { ready: false, reason: 'Reconnect to rename.' }),
     },
-    run(input) {
+    async run(input) {
+      if (delay === 'hold') {
+        await new Promise<void>((resolve) => setDelay(() => resolve))
+      }
+
       setName(String(input.name))
     },
   })
@@ -99,6 +104,19 @@ function RenameCommand() {
   return (
     <>
       <button onClick={() => setOnline(!online)}>{online ? 'Disconnect' : 'Reconnect'}</button>
+      <button
+        disabled={delay === 'hold'}
+        onClick={() => {
+          if (typeof delay === 'function') {
+            delay()
+            setDelay('ready')
+          } else {
+            setDelay('hold')
+          }
+        }}
+      >
+        {typeof delay === 'function' ? 'Finish rename' : 'Hold rename'}
+      </button>
       <output data-testid="renamed">{name}</output>
     </>
   )
