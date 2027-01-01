@@ -558,3 +558,32 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'live action buttons keep keyboard focus while waiting for a reply',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const focus = app.getByTestId('focus')
+
+    await tab('Actions')
+    await tap('Hold next update')
+    await tap('Run Refresh')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Run Refresh, Running')
+    await tap('Accept update')
+    await expect(app.getByText('Network offline')).toExist()
+
+    await tap('Configure Save')
+    await app.getByRole('textbox', { name: 'title' }).fill('Queued')
+    await tap('Hold next update')
+    await tap('Run Save')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Running Save…')
+    await tap('Escape')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Configure Save, Running')
+    await tap('Reject update')
+    await expect(app.getByText('Update rejected.')).toExist()
+  },
+  { targets: ['web'] },
+)

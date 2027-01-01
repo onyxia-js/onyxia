@@ -601,7 +601,8 @@ input.input,
   border-top: 1px solid var(--dt-color-border-row);
 }
 
-.actionRow:disabled {
+.actionRow:disabled,
+.actionRow[aria-disabled="true"] {
   cursor: default;
   opacity: 0.5;
 }

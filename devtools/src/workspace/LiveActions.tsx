@@ -226,21 +226,22 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
               <span>Discard draft</span>
             </button>
           )}
-          {busy ? (
-            <span role="status" aria-label={`Running ${action.title}…`} className={styles.inline}>
-              <Icon name="clock" /> Running…
-            </span>
-          ) : (
-            <button
-              type="button"
-              className={cx(styles.button, styles.primary)}
-              aria-label={`Run ${action.title}`}
-              disabled={!action.availability.ready}
-              onClick={submitAction}
+          <button
+            type="button"
+            className={cx(styles.button, styles.primary)}
+            aria-label={busy ? `Running ${action.title}…` : `Run ${action.title}`}
+            disabled={!action.availability.ready}
+            aria-disabled={busy || undefined}
+            onClick={submitAction}
+          >
+            <Icon name={busy ? 'clock' : 'play'} />
+            <span
+              role={busy ? 'status' : undefined}
+              aria-label={busy ? `Running ${action.title}…` : undefined}
             >
-              <Icon name="play" /> Run action
-            </button>
-          )}
+              {busy ? 'Running…' : 'Run action'}
+            </span>
+          </button>
         </footer>
       ) : (
         results.length > 0 && (
@@ -319,8 +320,9 @@ function ActionList({
                 type="button"
                 className={styles.actionRow}
                 aria-label={`${intent} ${item.title}${status === intent ? '' : ', ' + status}`}
-                disabled={!item.availability.ready || pending}
-                onClick={() => launch(item)}
+                disabled={!item.availability.ready || (pending && running !== item.editorKey)}
+                aria-disabled={running === item.editorKey || undefined}
+                onClick={pending ? undefined : () => launch(item)}
               >
                 <span>{item.title}</span>
                 <span className={cx(styles.meta, styles.inline)}>
