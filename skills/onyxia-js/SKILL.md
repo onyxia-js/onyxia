@@ -448,6 +448,8 @@ For example, model a failed checkout as a scenario that exhausts automatic retri
 
 DevTools itself uses a [scenario and Gallery journey](../../devtools/docs/gallery.md#review-devtools-in-gallery) to exercise the Actions panel. From `devtools/`, run `bun run gallery:capture` to regenerate its web captures and `bun run gallery:serve --appearance dark` to review them. Select **Capture details** for a capture’s recipe, source and output path. Use **Fit width** to read tall screenshots and the arrows to compare adjacent captures at the same width.
 
+In the Gallery grid, search across capture details with several words. For example, `cart dark screenshot` matches the Cart group, dark appearance and screenshot media kind.
+
 ### Give each flow one owner
 
 Keep synthetic responses in a feature-local fixture module and export each recipe once from a sibling `*.gallery.ts`. Discovery reads these files directly. Avoid re-exporting the same shots from a central index. Keep both modules outside the production import graph. A simple screen only needs a route and a readiness check.

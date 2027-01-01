@@ -111,14 +111,14 @@ test(
               {
                 ...entry,
                 id: 'cart.empty',
-                group: 'cart',
+                group: 'Basket',
                 source: 'checkout.gallery.ts',
                 output: 'cart.empty.png',
               },
               {
                 ...entry,
                 id: 'cart.done',
-                group: 'cart',
+                group: 'Basket',
                 source: 'checkout.gallery.ts',
                 output: 'cart.done.png',
                 title: 'Order placed',
@@ -141,6 +141,11 @@ test(
     await expect(button('Empty state, cart.empty')).toExist()
     await expect(app.getByText('3 captures')).toExist()
     await expect(app.getByText('Expected file')).toHaveCount(2)
+    await search.fill('BASKET')
+    await expect(app.getByText('2 of 3')).toExist()
+    await search.fill('  Basket   MISSING screenshot  ')
+    await expect(app.getByText('1 of 3')).toExist()
+    await expect(button('Empty state, cart.empty')).toExist()
     await search.fill('  CART.EMPTY  ')
     await expect(app.getByText('1 of 3')).toExist()
     await expect(button('Empty state, feed.empty')).toHaveCount(0)

@@ -33,7 +33,7 @@ The read-only server listens on 127.0.0.1:47831. Restart it after changing recip
 
 ### Find a capture
 
-In the grid, press Cmd+F or Ctrl+F to focus **Search captures** and select the current query. Choose a group and search to match a title, recipe ID, source or output path, status, media kind, platform or appearance. Search includes hidden details. For example, `ready` finds current captures even though they have no status badge. Press Escape in the search field or choose **Clear search** to clear the query and keep the group.
+In the grid, press Cmd+F or Ctrl+F to focus **Search captures** and select the current query. Search matches every word across the title, group, recipe ID, source and output paths, status, media kind, platform and appearance. For example, `cart dark screenshot` finds dark screenshots in the Cart group even when the title omits those words. Choose a group to narrow the results further. Press Escape in the search field or choose **Clear search** to clear the query and keep the group.
 
 Cards show recipe IDs only when titles repeat. Open a screenshot, a missing-file card or the heading above a video. Open screenshots fit the space below the toolbar. Choose **Fit width** to enlarge a portrait screenshot and scroll within the image. The arrow buttons keep this setting as you compare captures. Opening a card from the grid shows the whole image again. Toggle **Capture details** to see the recipe ID, source, output path, media kind, platform and appearance. Use **Previous capture** and **Next capture** to cycle through the current results. The left and right arrow keys do the same when the toolbar or enlarged screenshot has focus. Choose **Back to gallery** or press Escape to return to the same group, query and card.
 

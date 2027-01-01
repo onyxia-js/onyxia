@@ -160,7 +160,7 @@ export function GalleryCatalog({
     return failedShots.has(entry) ? 'unavailable' : entry.status
   }
 
-  const search = query.trim().toLowerCase()
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
   const titles = new Map<string, number>()
   const groups = new Set<string>()
 
@@ -174,19 +174,25 @@ export function GalleryCatalog({
       return false
     }
 
-    return (
-      !search ||
-      [
-        entry.title,
-        entry.id,
-        entry.source,
-        entry.output,
-        captureStatus(entry),
-        kindLabel[entry.kind],
-        entry.platform,
-        entry.appearance,
-      ].some((field) => field.toLowerCase().includes(search))
-    )
+    if (!terms.length) {
+      return true
+    }
+
+    const text = [
+      entry.title,
+      entry.group,
+      entry.id,
+      entry.source,
+      entry.output,
+      captureStatus(entry),
+      kindLabel[entry.kind],
+      entry.platform,
+      entry.appearance,
+    ]
+      .join(' ')
+      .toLowerCase()
+
+    return terms.every((term) => text.includes(term))
   })
 
   const visible = current ? [current] : matches
