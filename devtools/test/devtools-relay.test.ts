@@ -558,3 +558,40 @@ test('oversized Unicode inspection data leaves the base session connected', asyn
     await relay.stop()
   }
 })
+
+test('action snapshots validate the fields that the argument editor renders', () => {
+  const accepts = (fields: unknown) =>
+    isSnapshot({
+      actions: [
+        {
+          id: 'test.action',
+          title: 'Create profile',
+          availability: { ready: true },
+          input: { fields },
+        },
+      ],
+      tweaks: [],
+    })
+
+  const profiles = (name: unknown) => ({
+    profiles: { type: 'array', items: { type: 'object', fields: { name } } },
+  })
+
+  expect(
+    accepts(profiles({ type: 'string', enum: ['Eve', 'Sam'], description: 'Display name' })),
+  ).toBe(true)
+
+  expect(
+    accepts({
+      enabled: { type: 'boolean', default: false },
+      count: { type: 'integer', minimum: 0 },
+    }),
+  ).toBe(true)
+
+  expect(accepts(profiles(null))).toBe(false)
+  expect(accepts(profiles({ type: 'string', description: { text: 'Broken label' } }))).toBe(false)
+  expect(accepts(profiles({ type: 'integer', maximum: 'ten' }))).toBe(false)
+  expect(accepts({ profiles: { type: 'array', items: [] } })).toBe(false)
+  expect(accepts({ choice: { type: 'string', enum: 'not a list' } })).toBe(false)
+  expect(accepts([])).toBe(false)
+})

@@ -145,7 +145,7 @@ const snapshotSchema = z.object({
         ready: z.boolean(),
         reason: z.optional(z.string()),
       }),
-      input: z.optional(recordSchema),
+      input: z.optional(recordSchema.check(z.refine(validCommandInput))),
     }),
   ),
   tweaks: z.array(tweakEntrySchema),
@@ -254,6 +254,67 @@ export function parseCommand(value: unknown): Command | undefined {
   const result = commandSchema.safeParse(value)
 
   return result.success ? result.data : undefined
+}
+
+// The editor reads every nested field. Check the wire metadata before replacing a live session.
+function validCommandInput(input: Record<string, unknown>) {
+  if (input.fields === undefined) {
+    return true
+  }
+
+  if (!isRecord(input.fields)) {
+    return false
+  }
+
+  const pending = Object.values(input.fields)
+  // Each field costs at least one byte on the wire. Bound traversal for cyclic in-memory inputs too.
+  let budget = maxFrameSize
+
+  while (pending.length) {
+    if (--budget < 0) {
+      return false
+    }
+
+    const field = pending.pop()
+
+    if (
+      !isRecord(field) ||
+      typeof field.type !== 'string' ||
+      !['string', 'number', 'integer', 'boolean', 'array', 'object'].includes(field.type)
+    ) {
+      return false
+    }
+
+    if (field.description !== undefined && typeof field.description !== 'string') {
+      return false
+    }
+
+    if (field.enum !== undefined && !Array.isArray(field.enum)) {
+      return false
+    }
+
+    for (const name of ['minimum', 'maximum', 'minLength', 'maxLength', 'minItems', 'maxItems']) {
+      if (field[name] !== undefined && !Number.isFinite(field[name])) {
+        return false
+      }
+    }
+
+    if (field.fields !== undefined) {
+      if (!isRecord(field.fields)) {
+        return false
+      }
+
+      for (const child of Object.values(field.fields)) {
+        pending.push(child)
+      }
+    }
+
+    if (field.items !== undefined) {
+      pending.push(field.items)
+    }
+  }
+
+  return true
 }
 
 function isInspectValue(value: unknown, depth: number): boolean {
