@@ -94,7 +94,7 @@ In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next 
 
 In **Filter tweaks** and **Filter actions**, combine words from the group and item name in any order. For example, `radius appearance` finds Corner radius in the sample Appearance group. Actions also match command IDs. Cmd+F or Ctrl+F focuses the field and selects the current query. Rows with a play icon run immediately. Rows with a wrench open a form. These icons stay visible beside drafts and past results.
 
-Use **Back to actions** or Escape to return to the same row with the filter intact. Both the live viewer and sample actions keep drafts. In the sample viewer, switch sessions and return to reopen a draft.
+Use **Back to actions** or Escape to return to the same row with the filter intact. Both the live viewer and sample actions keep drafts. After a failed run, editing the input changes the row from **Failed** to **Draft**. The previous failure stays in **Results**. In the sample viewer, switch sessions and return to reopen a draft.
 
 If the app changes a text, number, switch or menu default while you edit, your form keeps its values. **Discard draft** applies the latest defaults. Changes to field types or available options reset the editor.
 

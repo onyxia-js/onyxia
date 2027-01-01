@@ -20,6 +20,7 @@ import type { Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
 import { Icon } from '../ui/Icon.js'
 
+type ActionDraft = { input: ArgumentsDraft; submitted: boolean }
 type LiveCommand = AppCommandInfo & { editorKey: string }
 
 export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
@@ -27,7 +28,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
   const [runs, setRuns] = useState<{
     pending?: { editorKey: string }
     outcomes: Map<string, Outcome>
-    drafts: Map<string, ArgumentsDraft>
+    drafts: Map<string, ActionDraft>
     showResult?: string
   }>(() => ({ outcomes: new Map(), drafts: new Map() }))
 
@@ -91,6 +92,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
   async function run({ id, editorKey }: LiveCommand, args: Record<string, unknown>) {
     const request = { editorKey }
+    const submittedDraft = drafts.get(editorKey)
 
     setRuns((current) => ({ ...current, pending: request, showResult: undefined }))
 
@@ -110,8 +112,12 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
       const drafts = new Map(current.drafts)
 
-      if (outcome.ok) {
-        drafts.delete(editorKey)
+      if (submittedDraft && drafts.get(editorKey) === submittedDraft) {
+        if (outcome.ok) {
+          drafts.delete(editorKey)
+        } else {
+          drafts.set(editorKey, { ...submittedDraft, submitted: true })
+        }
       }
 
       return {
@@ -125,7 +131,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
   function launch(item: LiveCommand) {
     if (hasFields(item)) {
       setShowResult(undefined)
-      setInput(drafts.get(item.editorKey) ?? initialArguments(item))
+      setInput(drafts.get(item.editorKey)?.input ?? initialArguments(item))
       setError(undefined)
       setOpen(item.editorKey)
     } else {
@@ -138,7 +144,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       const drafts = new Map(current.drafts)
 
       if (value) {
-        drafts.set(item.editorKey, value)
+        drafts.set(item.editorKey, { input: value, submitted: false })
       } else {
         drafts.delete(item.editorKey)
       }
@@ -282,7 +288,7 @@ function ActionList({
   pending: boolean
   running?: string
   outcomes: ReadonlyMap<string, Outcome>
-  drafts: ReadonlyMap<string, ArgumentsDraft>
+  drafts: ReadonlyMap<string, ActionDraft>
   launch(action: LiveCommand): void
 }) {
   return (
@@ -301,7 +307,7 @@ function ActionList({
               status = outcome.ok ? 'Succeeded' : 'Failed'
             }
 
-            if (drafts.has(item.editorKey) && (!outcome || outcome.ok)) {
+            if (drafts.get(item.editorKey)?.submitted === false) {
               status = 'Draft'
             }
 

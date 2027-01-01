@@ -133,6 +133,7 @@ export function ActionsPanel({
               {group.actions.map((item) => {
                 const outcome = results.find((result) => result.action.id === item.id)
 
+                const draft = drafts.get(item.id)
                 const status = outcome ? (outcome.failed ? 'Failed' : 'Succeeded') : undefined
 
                 return (
@@ -141,7 +142,7 @@ export function ActionsPanel({
                     rowRef={filtered.rowRef(item.id)}
                     title={item.title}
                     configure={!!item.fields}
-                    status={drafts.has(item.id) ? 'Draft' : status}
+                    status={draft && draft !== outcome?.input ? 'Draft' : status}
                     onClick={() => {
                       if (item.fields) {
                         setDetail(undefined)
