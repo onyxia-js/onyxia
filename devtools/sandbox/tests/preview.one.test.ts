@@ -1,0 +1,275 @@
+import { expect, open, test } from 'one/test'
+
+const path = '/devtools-preview'
+
+test(
+  'viewer preview filters collapsed tweak groups and reverts all drafts including hidden ones',
+  async () => {
+    const app = await open({ path, width: 380, height: 420, appearance: 'dark' })
+    const filter = app.getByRole('textbox', { name: 'Filter tweaks' })
+    const spacing = app.getByRole('textbox', { name: 'Card spacing' })
+    const appearance = app.getByRole('button', { name: 'Appearance' })
+    const status = app.getByTestId('editor-status')
+
+    await appearance.tap()
+    await expect(spacing).toHaveCount(0)
+    await filter.fill('  APPEARANCE  ')
+    await spacing.fill('20')
+    await app.getByRole('textbox', { name: 'Corner radius' }).fill('16')
+    await app.getByRole('textbox', { name: 'Accent color' }).fill('#112233')
+    await expect(status).toHaveText('3 unsaved changes')
+    await filter.fill('radius')
+    await expect(spacing).toHaveCount(0)
+    await app.getByRole('button', { name: 'Revert Corner radius' }).tap()
+    await expect(status).toHaveText('2 unsaved changes')
+    await filter.fill('nothing here')
+    await expect(app.getByText('No tweaks match your filter.')).toExist()
+    await app.getByRole('button', { name: 'Revert' }).tap()
+    await expect(status).toHaveCount(0)
+    await filter.fill('')
+    await expect(spacing).toHaveCount(0)
+    await appearance.tap()
+    await spacing.fill('12')
+    await expect(status).toHaveCount(0)
+    await app.getByRole('switch', { name: 'Show layout guides' }).tap()
+    await app.getByRole('button', { name: 'Save in preview' }).tap()
+    await expect(status).toHaveText('Saved in this preview')
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'viewer preview recovers from failed navigation and reports the latest route in app state',
+  async () => {
+    const app = await open({ path, width: 520 })
+    const route = app.getByRole('textbox', { name: 'Path' })
+    const run = app.getByRole('button', { name: 'Run action' })
+    const results = app.getByRole('button', { name: 'Results' })
+    const details = app.getByRole('button', { name: 'Details' })
+
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await expect(results).toHaveCount(0)
+    await app.getByText('Navigate to route').tap()
+    await route.fill('')
+    await run.tap()
+    await expect(app.getByRole('region', { name: 'Navigate to route result' })).toHaveCount(0)
+    await route.fill('invalid')
+    await run.tap()
+    await expect(app.getByText('Enter a route starting with /.')).toExist()
+    await expect(app.getByText('Failed')).toExist()
+    await expect(details).toHaveCount(0)
+    await route.fill('/settings')
+    await run.tap()
+    await expect(app.getByText('Enter a route starting with /.')).toHaveCount(0)
+    await expect(app.getByText('Succeeded')).toExist()
+    await app.getByRole('button', { name: 'Back to actions' }).tap()
+    await app.getByText('Inspect app state').tap()
+    await results.tap()
+    await expect(app.getByRole('menuitem', { name: 'Navigate to route' })).toHaveCount(1)
+    await app.getByRole('menuitem', { name: 'Inspect app state' }).tap()
+
+    const state = app.getByRole('region', { name: 'Inspect app state result' })
+
+    await details.tap()
+    expect((await state.text()).includes('"/settings"')).toBe(true)
+    await app.getByRole('button', { name: 'Hide details' }).tap()
+    expect((await state.text()).includes('"/settings"')).toBe(false)
+    await app.getByRole('button', { name: 'Dismiss' }).tap()
+    await expect(state).toHaveCount(0)
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await app.getByRole('textbox', { name: 'Find in logs' }).fill('error [actions]')
+    await expect(app.getByText('[actions] Navigate to route')).toHaveCount(1)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'viewer preview keeps immediate action results scoped to the chosen session',
+  async () => {
+    const app = await open({ path, width: 520 })
+    const results = app.getByRole('button', { name: 'Results' })
+
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    for (const [title, field] of [
+      ['Reload app', 'reloaded'],
+      ['Check readiness', 'ready'],
+    ]) {
+      await app.getByText(title).tap()
+      await results.tap()
+      await app.getByRole('menuitem', { name: title }).tap()
+      await app.getByRole('button', { name: 'Details' }).tap()
+
+      const outcome = app.getByRole('region', { name: `${title} result` })
+
+      expect((await outcome.text()).includes(`"${field}": true`)).toBe(true)
+      await app.getByRole('button', { name: 'Dismiss' }).tap()
+    }
+
+    await app.getByRole('tab', { name: 'Sessions' }).tap()
+
+    const diagnostics = app.getByRole('button', { name: 'Diagnostics' })
+
+    await diagnostics.tap()
+    await expect(app.getByText('Sample backend')).toExist()
+    await diagnostics.tap()
+    await expect(app.getByText('Sample backend')).toHaveCount(0)
+    await app.getByRole('button', { name: 'One Sandbox iOS' }).tap()
+    await expect(app.getByRole('button', { name: 'App session, iOS One Sandbox' })).toExist()
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await expect(results).toHaveCount(0)
+    await app.getByRole('button', { name: 'App session, iOS One Sandbox' }).tap()
+    await app.getByRole('menuitem', { name: 'One Sandbox Web' }).tap()
+    await results.tap()
+    await expect(app.getByRole('menuitem', { name: 'Check readiness' })).toExist()
+    await expect(app.getByRole('menuitem', { name: 'Reload app' })).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'viewer preview copies the project path and selected log and clears selection on search',
+  async () => {
+    const app = await open({ path, width: 400, height: 380, clipboard: '' })
+
+    await expect(app.getByText('Preview')).toExist()
+    await app.getByRole('button', { name: 'Project actions' }).tap()
+    await app.getByRole('menuitem', { name: 'Copy project path' }).tap()
+    await expect(app.getByText('Path copied')).toExist()
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+
+    const search = app.getByRole('textbox', { name: 'Find in logs' })
+    const copy = app.getByRole('button', { name: 'Copy 1 row' })
+
+    await expect(copy).toHaveCount(0)
+    await search.fill(' WARN ')
+    await app.getByText('[sandbox] Using sample data for the activity feed').tap()
+    await copy.tap()
+    await expect(app.getByText('Copied')).toExist()
+    await search.fill('503')
+    await expect(copy).toHaveCount(0)
+    await expect(app.getByText('Copied')).toHaveCount(0)
+    await expect(app.getByText('[app] Ready')).toHaveCount(0)
+    await expect(
+      app.getByText('[sandbox] Example request failed GET /api/activity → 503'),
+    ).toExist()
+
+    await search.fill('no matching text')
+    await expect(app.getByText('No matching log records.')).toExist()
+    await search.fill('')
+    await app.getByText('[app] Ready').tap()
+    await app.getByRole('button', { name: 'Clear logs' }).tap()
+    await expect(copy).toHaveCount(0)
+    await expect(app.getByText('No log records yet.')).toExist()
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await app.getByText('Check readiness').tap()
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await expect(app.getByText('[actions] Check readiness')).toExist()
+    await expect(app.getByText('[app] Ready')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'viewer preview inspects classes, path and props and restores property drafts for each element',
+  async () => {
+    const app = await open({ path, width: 400, height: 440, appearance: 'dark' })
+    const picker = app.getByRole('button', { name: 'Pick element' })
+    const filter = app.getByRole('textbox', { name: 'Filter properties' })
+    const status = app.getByTestId('editor-status')
+
+    await app.getByRole('tab', { name: 'Styles' }).tap()
+    await app.getByText('HomeScreen').tap()
+    await expect(app.getByText('home content')).toExist()
+    await expect(app.getByText('html > body > main#home')).toExist()
+    await expect(app.getByText('No tweaks registered.')).toExist()
+    await expect(app.getByText('"Home"')).toExist()
+    await filter.fill(' GAP ')
+    await app.getByRole('textbox', { name: 'gap' }).fill('24px')
+    await expect(status).toHaveText('1 unsaved change')
+    await filter.fill('missing-prop')
+    await expect(app.getByText('No properties match your filter.')).toExist()
+    await picker.tap()
+    await app.getByRole('menuitem', { name: 'PrimaryButton button#continue' }).tap()
+    await expect(app.getByText('button primary')).toHaveCount(0)
+    await expect(app.getByText('"Continue"')).toExist()
+    await expect(app.getByText('"primary"')).toExist()
+    await expect(app.getByRole('textbox', { name: 'background-color' })).toExist()
+    await expect(status).toHaveCount(0)
+    await picker.tap()
+    await app.getByRole('menuitem', { name: 'HomeScreen main#home' }).tap()
+    await expect(status).toHaveText('1 unsaved change')
+    await app.getByRole('button', { name: 'Revert gap' }).tap()
+    await expect(status).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'viewer preview updates existing styles, reverts additions and scopes saved properties by app',
+  async () => {
+    const app = await open({ path, width: 560 })
+    const add = app.getByRole('button', { name: 'Add property' })
+    const name = app.getByRole('textbox', { name: 'Property name' })
+    const value = app.getByRole('textbox', { name: 'Property value' })
+    const status = app.getByTestId('editor-status')
+    const outline = app.getByRole('textbox', { name: 'outline' })
+
+    await app.getByRole('tab', { name: 'Styles' }).tap()
+    await add.tap()
+    await name.fill(' padding ')
+    await value.fill('10px')
+    await app.getByRole('button', { name: 'Update' }).tap()
+    await expect(app.getByRole('textbox', { name: 'padding' })).toHaveCount(1)
+    await expect(status).toHaveText('1 unsaved change')
+    await add.tap()
+    await name.fill(' outline ')
+    await value.fill(' none ')
+    await app.getByRole('button', { name: 'Add' }).tap()
+    await expect(outline).toExist()
+    await expect(status).toHaveText('2 unsaved changes')
+    await app.getByRole('button', { name: 'Revert outline' }).tap()
+    await expect(outline).toHaveCount(0)
+    await add.tap()
+    await name.fill('outline')
+    await value.fill('none')
+    await app.getByRole('button', { name: 'Add' }).tap()
+    await app.getByRole('button', { name: 'Save in preview' }).tap()
+    await expect(status).toHaveText('Saved in this preview')
+    await add.tap()
+    await name.fill('incomplete')
+    await app.getByRole('button', { name: 'App session, Web One Sandbox' }).tap()
+    await app.getByRole('menuitem', { name: 'One Sandbox iOS' }).tap()
+    await expect(name).toHaveCount(0)
+    await expect(outline).toHaveCount(0)
+    await expect(status).toHaveCount(0)
+    await app.getByRole('button', { name: 'App session, iOS One Sandbox' }).tap()
+    await app.getByRole('menuitem', { name: 'One Sandbox Web' }).tap()
+    await expect(outline).toExist()
+    await outline.fill('solid')
+    await app.getByRole('button', { name: 'Revert' }).tap()
+    await expect(outline).toExist()
+    await expect(status).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'viewer preview replaces a stale result when another action runs',
+  async () => {
+    const app = await open({ path, width: 380, height: 360 })
+    const oldResult = app.getByRole('region', { name: 'Reload app result' })
+    const newResult = app.getByRole('region', { name: 'Check readiness result' })
+
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await app.getByText('Reload app').tap()
+    await app.getByRole('button', { name: 'Results' }).tap()
+    await app.getByRole('menuitem', { name: 'Reload app' }).tap()
+    await expect(oldResult).toExist()
+    await app.getByText('Check readiness').tap()
+    await expect(oldResult).toHaveCount(0)
+    await expect(newResult).toExist()
+    await app.getByRole('button', { name: 'Details' }).tap()
+    expect((await newResult.text()).includes('"ready": true')).toBe(true)
+  },
+  { targets: ['web'] },
+)

@@ -37,6 +37,7 @@ export function ActionsPanel({
         className={styles.tabGrid}
         onSubmit={(event) => {
           event.preventDefault()
+          setDetail(action.id)
           run(action, input)
         }}
         onKeyDown={(event) => {
@@ -113,6 +114,7 @@ export function ActionsPanel({
 
                         setAction(item)
                       } else {
+                        setDetail(item.id)
                         run(item)
                       }
                     }}
@@ -163,9 +165,15 @@ export function ActionsPanel({
 
 function Result({ result, close }: { result: ActionResult; close?: () => void }) {
   const [expanded, setExpanded] = useState(false)
+  const section = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    section.current?.scrollIntoView({ block: 'nearest' })
+  }, [result, expanded])
 
   return (
-    <section className={styles.outcome} aria-label={`${result.action.title} result`}>
+    <section ref={section} className={styles.outcome} aria-label={`${result.action.title} result`}>
+      {close && <p className={styles.meta}>{result.action.title} result</p>}
       <div className={styles.inline}>
         <strong
           className={cx(
