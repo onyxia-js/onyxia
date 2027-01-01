@@ -578,6 +578,23 @@ test(
 )
 
 test(
+  'preview loader failures leave navigation available even without a readable message',
+  async () => {
+    const app = await open({ path: path + '?inputs=broken', width: 840, height: 520 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+    await tap('Examples')
+    await expect(app.getByRole('alert')).toHaveText('Error: Loader unavailable')
+    await tap('Compact')
+    await expect(app.getByRole('alert')).toHaveText('Could not load Compact.')
+    await tap('Working')
+    await expect(app.getByText('Size medium')).toExist()
+    await expect(app.getByRole('alert')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
   'correcting a preview prop recovers a render error without resetting the example',
   async () => {
     const app = await open({ path, width: 840, height: 520 })
@@ -593,7 +610,8 @@ test(
     await expect(app.getByRole('alert')).toHaveText('Error: Unsupported size')
     await size('large')
     await expect(app.getByText('Size large')).toExist()
-    await size('invalid')
+    await size('blank')
+    await expect(app.getByRole('alert')).toHaveText('Could not render this preview.')
     await button('Revert size').tap()
     await expect(app.getByText('Size medium')).toExist()
     await expect(app.getByRole('alert')).toHaveCount(0)

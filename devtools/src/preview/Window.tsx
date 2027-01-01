@@ -60,6 +60,12 @@ type Example = ComponentType & {
 
 type BoundaryProps = { children: ReactNode; inputs: Record<string, unknown> }
 
+function previewError(error: unknown, fallback: string) {
+  const message = error instanceof Error ? String(error) : typeof error === 'string' ? error : ''
+
+  return message.trim() || fallback
+}
+
 class Boundary extends Component<BoundaryProps> {
   state = { message: '', inputs: this.props.inputs }
 
@@ -69,7 +75,7 @@ class Boundary extends Component<BoundaryProps> {
   }
 
   static getDerivedStateFromError(error: unknown) {
-    return { message: String(error) }
+    return { message: previewError(error, 'Could not render this preview.') }
   }
   render() {
     return this.state.message ? <p role="alert">{this.state.message}</p> : this.props.children
@@ -328,9 +334,9 @@ function Card({
   useEffect(() => {
     let active = true
 
-    entry
-      .load()
-      .then((module) => {
+    async function load() {
+      try {
+        const module = await entry.load()
         const item = module[entry.exportName]
 
         if (!item) {
@@ -343,12 +349,14 @@ function Card({
           edit((current) => compatibleEdits(current, Example.preview))
           setLoaded({ Example })
         }
-      })
-      .catch((e) => {
+      } catch (error) {
         if (active) {
-          setLoaded({ error: String(e) || 'Could not load ' + entry.exportName })
+          setLoaded({ error: previewError(error, 'Could not load ' + entry.exportName + '.') })
         }
-      })
+      }
+    }
+
+    void load()
 
     return () => {
       active = false

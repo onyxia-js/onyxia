@@ -16,10 +16,14 @@ const sample = preview(
       throw new Error('Unsupported size')
     }
 
+    if (size === 'blank') {
+      throw ''
+    }
+
     return <span>{`Size ${size}`}</span>
   },
   {
-    size: ['small', 'medium', 'large', 'invalid'],
+    size: ['small', 'medium', 'large', 'invalid', 'blank'],
   },
 )
 
@@ -219,6 +223,25 @@ export default function HostFixture() {
   const [entries, setEntries] = useState(() => {
     if (inputs === 'names') {
       return namedExamples()
+    }
+
+    if (inputs === 'broken') {
+      return createExamples().map((entry) => {
+        if (entry.name === 'Removed') {
+          return {
+            ...entry,
+            load: () => {
+              throw new Error('Loader unavailable')
+            },
+          }
+        }
+
+        if (entry.name === 'Compact') {
+          return { ...entry, load: () => Promise.reject(Object.create(null)) }
+        }
+
+        return entry
+      })
     }
 
     if (inputs === 'long-list') {
