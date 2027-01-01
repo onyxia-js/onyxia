@@ -12,6 +12,14 @@ export default journey(
     ready: actions,
   },
   {
+    tweaks: {
+      title: 'Report defaults',
+      play: [
+        { tap: { testId: 'choice-trigger-Default format' } },
+        { tap: { testId: 'choice-Default format-CSV' } },
+        { wait: { button: 'Revert Default format' } },
+      ],
+    },
     actions: {
       title: 'Actions',
       play: [{ tap: actions }, { wait: { button: 'Configure Export report, Configure' } }],

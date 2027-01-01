@@ -35,6 +35,10 @@ async function review(appearance: 'light' | 'dark') {
     },
     async checkpoint({ id }) {
       await app.clock.settle()
+      if (id === 'inspector.form') {
+        await expect(app.getByTestId('choice-trigger-Format')).toHaveText('CSV')
+      }
+
       if (process.env.ONYXIA_CAPTURE_INSPECTOR === '1') {
         images.set(id, await app.screenshot(id + '-' + appearance))
       }
@@ -49,6 +53,11 @@ async function review(appearance: 'light' | 'dark') {
   const result = { Name: 'Weekly activity', Format: 'Markdown', Charts: true }
 
   await expect(app.getByText(JSON.stringify(result, null, 2))).toExist()
+
+  await app.getByRole('tab', { name: 'Tweaks' }).tap()
+  await app.getByRole('button', { name: 'Revert Default format' }).tap()
+  await expect(app.getByTestId('choice-trigger-Default format')).toHaveText('PDF')
+  await expect(app.getByRole('button', { name: 'Revert Default format' })).toHaveCount(0)
 
   // Keep the last good captures if the replay or result check fails.
   for (const [id, image] of images) {

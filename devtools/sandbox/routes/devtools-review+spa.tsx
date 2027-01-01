@@ -2,15 +2,22 @@ import type { Command, LogRecord } from '@onyxia-js/devtools/protocol'
 import { ProjectBar, WorkspaceTabs } from '@onyxia-js/devtools/ui'
 import { activateScenario, configureScenarios, registerScenarios } from 'onyxia/scenarios'
 import { useEffect, useState } from 'react'
-import { retryExport, send, session } from '../review'
+import { retryExport, send, reviewSession } from '../review'
 
 export default function Review() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
 
+  const [format, setFormat] = useState<string | null>(null)
   const [logs, setLogs] = useState<LogRecord[]>([])
 
   async function dispatch(command: Command) {
     const outcome = await send(command)
+
+    if (outcome.ok && command.type === 'tweak.set' && typeof command.value === 'string') {
+      setFormat(command.value)
+    } else if (outcome.ok && command.type === 'tweak.revert') {
+      setFormat(null)
+    }
 
     if (command.type === 'action.run') {
       // Use a deterministic clock so identical replays produce comparable captures.
@@ -68,7 +75,7 @@ export default function Review() {
       </ProjectBar>
       <WorkspaceTabs
         mode="live"
-        session={session}
+        session={reviewSession(format)}
         send={dispatch}
         logs={logs}
         clearLogs={() => setLogs([])}
