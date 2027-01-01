@@ -1,5 +1,6 @@
 import { focusSearch } from '../src/ui/focusSearch.js'
 import { type } from 'arktype'
+import type { JSX } from 'one/jsx-runtime'
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
 import { Video, VideoControls } from 'onyxia/video'
@@ -48,6 +49,8 @@ export function GalleryCatalog({
   const entries = catalog?.entries ?? []
   const current = entries.find((entry) => entry.id === selection)
 
+  const screenshot = useRef<HTMLDivElement>(null)
+  const restoreScreenshot = useRef(false)
   const back = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const restoreCard = useRef('')
@@ -61,6 +64,16 @@ export function GalleryCatalog({
       back.current?.focus()
     }
   }, [viewing])
+
+  useEffect(() => {
+    if (restoreScreenshot.current) {
+      restoreScreenshot.current = false
+
+      const target = screenshot.current ?? back.current
+
+      target?.focus()
+    }
+  }, [selection])
 
   function returnToGallery() {
     restoreCard.current = selection
@@ -178,13 +191,34 @@ export function GalleryCatalog({
   const index = matches.findIndex((entry) => entry.id === selection)
   const canBrowse = index >= 0 && matches.length > 1
 
+  const navigationEnabled = canBrowse && !exporting && !busy
+
   function move(offset: number) {
-    if (!canBrowse || exporting || busy) {
+    if (!navigationEnabled) {
       return
     }
 
     setExportStatus('')
     select(matches[(index + offset + matches.length) % matches.length].id)
+  }
+
+  const browse: NonNullable<JSX.IntrinsicElements['main']['onKeyDown']> = (event) => {
+    if (
+      !navigationEnabled ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
+      return
+    }
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      restoreScreenshot.current = event.currentTarget === screenshot.current
+      move(event.key === 'ArrowLeft' ? -1 : 1)
+    }
   }
 
   return (
@@ -199,26 +233,7 @@ export function GalleryCatalog({
         }
       }}
     >
-      <header
-        className={styles.bar}
-        onKeyDown={(event) => {
-          if (
-            !canBrowse ||
-            event.defaultPrevented ||
-            event.altKey ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey
-          ) {
-            return
-          }
-
-          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-            event.preventDefault()
-            move(event.key === 'ArrowLeft' ? -1 : 1)
-          }
-        }}
-      >
+      <header className={styles.bar} onKeyDown={browse}>
         <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
         {!current && entries.length > 0 && (
           <>
@@ -353,6 +368,8 @@ export function GalleryCatalog({
                   <CaptureHeading entry={entry} badge={badge} />
                   {viewingShot ? (
                     <div
+                      ref={screenshot}
+                      onKeyDown={browse}
                       className={styles.shotViewport}
                       data-fit-width={fitWidth ? 'true' : undefined}
                       tabIndex={fitWidth ? 0 : undefined}

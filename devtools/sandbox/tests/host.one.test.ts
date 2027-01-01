@@ -537,7 +537,18 @@ test(
         'https://gallery.invalid/': {
           body: JSON.stringify({
             project: 'Studio',
-            entries: [shot, { ...shot, id: 'copy', title: 'Copy' }],
+            entries: [
+              shot,
+              { ...shot, id: 'copy', title: 'Copy' },
+              {
+                ...shot,
+                id: 'pending',
+                title: 'Pending',
+                status: 'missing',
+                media: undefined,
+                output: 'pending.png',
+              },
+            ],
           }),
         },
         'https://gallery.invalid/report.png?v=1': {
@@ -558,11 +569,22 @@ test(
     await app.clock.settle()
     await button('Measure panel').tap()
     await expect(app.getByTestId('panel-metrics')).toHaveText('Full width')
-    await button('Next capture').tap()
+    await app.getByRole('region', { name: 'Screenshot' }).tap()
+    await button('ArrowRight').tap()
     await expect(app.getByText('Copy')).toExist()
     await app.clock.settle()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Screenshot')
     await button('Measure panel').tap()
     await expect(app.getByTestId('panel-metrics')).toHaveText('Full width')
+    await button('ArrowLeft').tap()
+    await expect(app.getByText('Report')).toExist()
+    await button('ArrowLeft').tap()
+    await expect(app.getByText('pending.png')).toExist()
+    await button('Read focus').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Back to gallery')
+    await button('Next capture').tap()
+    await expect(app.getByText('Report')).toExist()
     await button('Fit width').tap()
     await button('Measure panel').tap()
     await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
