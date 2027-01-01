@@ -23,7 +23,7 @@
     "arktype": "3.0.11",
     "zod": "^4"
   },
-  "version": "1.0.0-beta.10",
+  "version": "1.0.0-beta.11",
   "license": "MIT",
   "repository": {
     "type": "git",
