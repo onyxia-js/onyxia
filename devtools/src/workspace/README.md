@@ -31,9 +31,44 @@ const disconnect = connectDevtoolsBridge({ ...options, captureConsole: true })
 console.warn('Refresh took longer than expected')
 ```
 
+### ![](../../../assets/readme-icons/player-play.svg)Run an action with arguments
+
+Register a command in the inspected app. In **Actions**, choose **Set label**. DevTools fills in the default for `uppercase` and shows `null` for the required `label`. Replace `null` with `"Draft"` and choose **Run action**. Open **Details** to inspect the returned label. After returning to the list, use **Results** to reopen the latest outcome for a command.
+
+```tsx
+import { useState } from 'react'
+import { useAppCommand } from 'onyxia/app-commands'
+
+export function Label() {
+  const [label, setLabel] = useState('New')
+
+  useAppCommand({
+    id: 'demo.set-label',
+    title: 'Set label',
+    effects: { summary: 'Changes the label', appState: true },
+    input: {
+      fields: {
+        label: { type: 'string', description: 'Text to display' },
+        uppercase: { type: 'boolean', default: false },
+      },
+    },
+    result: { fields: { label: { type: 'string' } } },
+    run(input) {
+      const text = String(input.label)
+      const next = input.uppercase ? text.toUpperCase() : text
+
+      setLabel(next)
+      return { label: next }
+    },
+  })
+
+  return <span>{label}</span>
+}
+```
+
 ### Choose an editor for a tweak
 
-Use `useTweak` inside the app’s [tweak scope](https://github.com/onyxia-js/onyxia/blob/main/src/tweaks/README.md) to choose an editor. A number with both bounds gets a slider alongside the exact-value input. A hex color opens a picker with hue, opacity, and text entry. A boolean uses a switch. Sliders and color pickers send the new value when you release the pointer or commit a keyboard edit. Each control keeps its reset button.
+Use `useTweak` inside the app’s [tweak scope](https://github.com/onyxia-js/onyxia/blob/main/src/tweaks/README.md) to choose an editor. A number with both bounds gets a slider alongside the exact-value input. In a text or number field, press **Enter** to apply your edit or **Escape** to discard the draft. A hex color opens a picker with hue, opacity, and text entry. A boolean uses a switch. Sliders and color pickers send the new value when you release the pointer or commit a keyboard edit. Each control keeps its reset button.
 
 ```tsx
 import { useTweak } from 'onyxia/tweaks'
