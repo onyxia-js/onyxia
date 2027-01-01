@@ -319,6 +319,7 @@ export function TweakEditor({
           <div className={cx(styles.editorValue, styles.liveValue)}>
             {input.type === 'select' ? (
               <Choice
+                focusableWhenDisabled
                 label={name}
                 disabled={pending}
                 value={
@@ -397,7 +398,7 @@ export function TweakEditor({
         <EasingEditor
           renderReplay={renderReplay}
           className={styles.tweakEasing}
-          renderPreset={(field) => <Choice {...field} />}
+          renderPreset={(field) => <Choice {...field} focusableWhenDisabled />}
           label={name}
           value={current}
           disabled={pending}

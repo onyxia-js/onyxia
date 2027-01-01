@@ -15,6 +15,7 @@ export function Choice<V extends Scalar>({
   value,
   onChange,
   disabled,
+  focusableWhenDisabled,
   invalid,
   required,
   describedBy,
@@ -25,6 +26,7 @@ export function Choice<V extends Scalar>({
   value: V | undefined
   onChange(value: NoInfer<V>): void
   disabled?: boolean
+  focusableWhenDisabled?: boolean
   invalid?: boolean
   required?: boolean
   describedBy?: string
@@ -51,6 +53,8 @@ export function Choice<V extends Scalar>({
     },
   })
 
+  // useSelect blocks interaction. Keep the active trigger focused during a live update.
+  const retainFocus = disabled && focusableWhenDisabled && options.length > 0
   const trigger = field.triggerProps.ref
 
   function position() {
@@ -87,6 +91,9 @@ export function Choice<V extends Scalar>({
         {...composeProps(field.triggerProps, { ref })}
         aria-labelledby={undefined}
         aria-label={label}
+        disabled={retainFocus ? false : field.triggerProps.disabled}
+        aria-disabled={retainFocus || undefined}
+        tabIndex={retainFocus ? -1 : field.triggerProps.tabIndex}
         data-testid={`choice-trigger-${label}`}
         aria-invalid={invalid}
         aria-required={required}

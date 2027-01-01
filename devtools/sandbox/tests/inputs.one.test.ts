@@ -429,6 +429,30 @@ test(
 )
 
 test(
+  'a pending choice keeps focus and blocks further changes until the app replies',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const size = app.getByRole('combobox', { name: 'Size' })
+    const focus = app.getByTestId('focus')
+
+    await tab('Tweaks')
+    await tap('Hold next update')
+    await size.tap()
+    await app.getByRole('option', { name: 'auto' }).tap()
+    await expect(app.getByText('Updating Size…')).toExist()
+    await tap('Read focus')
+    await expect(focus).toHaveText('Size')
+    await tap('Enter')
+    await expect(app.getByRole('option', { name: 'auto' })).toHaveCount(0)
+    await tap('ArrowDown')
+    await expect(app.getByRole('option', { name: 'auto' })).toHaveCount(0)
+    await tap('Accept update')
+    await expect(app.getByTestId('overrides')).toHaveText('{"size":"auto"}')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'choice keyboard navigation cancels or commits a highlighted option',
   async () => {
     const { app, tap, tab } = await workspace()
