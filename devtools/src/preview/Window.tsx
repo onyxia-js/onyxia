@@ -377,6 +377,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const [focused, focus] = useState('')
   const [notice, notify] = useState('')
   const [query, search] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const [selection, select] = useState('')
   const [revisions, setRevisions] = useState(() => new Map<string, number>())
   const [dark, theme] = useState(false)
@@ -403,8 +404,14 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
 
   const groups = new Map<string, Entry[]>()
 
+  const needle = query.trim().toLowerCase()
+
   for (const item of previews) {
-    if (!(item.groupId + ' ' + item.name).toLowerCase().includes(query.trim().toLowerCase())) {
+    if (
+      ![item.groupId, item.group].some((group) =>
+        (group + ' ' + item.name).toLowerCase().includes(needle),
+      )
+    ) {
       continue
     }
 
@@ -469,13 +476,36 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
       </ProjectBar>
       <div className={styles.previewBody}>
         <nav className={styles.previewNav}>
-          <input
-            className={styles.input}
-            aria-label="Search"
-            placeholder="Search components"
-            value={query}
-            onChange={(e) => search(e.currentTarget.value)}
-          />
+          {previews.length > 0 && (
+            <div className={styles.inline}>
+              <input
+                ref={searchInput}
+                className={cx(styles.input, styles.fill)}
+                aria-label="Search"
+                placeholder="Search components"
+                value={query}
+                onChange={(event) => search(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && query) {
+                    event.preventDefault()
+                    search('')
+                  }
+                }}
+              />
+              {query && (
+                <button
+                  className={cx(styles.button, styles.iconButton)}
+                  aria-label="Clear search"
+                  onClick={() => {
+                    search('')
+                    searchInput.current?.focus()
+                  }}
+                >
+                  <Icon name="clear" />
+                </button>
+              )}
+            </div>
+          )}
           <h2 className={styles.heading}>Components</h2>
           {[...groups].map(([id, list]) => (
             <section key={id} className={styles.previewGroup}>
@@ -507,7 +537,11 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               ))}
             </section>
           ))}
-          {!groups.size && <span className={styles.empty}>No matching previews</span>}
+          {previews.length > 0 && !groups.size && (
+            <span role="status" className={styles.empty}>
+              No matching previews
+            </span>
+          )}
         </nav>
         <div className={styles.previewStage} ref={stage}>
           {visible.map((entry) => (

@@ -56,6 +56,9 @@ test(
     await app.getByText('Empty previews').tap()
     await expect(app.getByText('Add a .preview.tsx file to get started.')).toExist()
 
+    await expect(app.getByText('No matching previews')).toHaveCount(0)
+    await expect(app.getByRole('textbox', { name: 'Search' })).toHaveCount(0)
+
     const pin = app.getByRole('button', { name: 'Keep on top' })
 
     await pin.tap()
@@ -272,6 +275,29 @@ test(
     await width.fill('')
     await button('Enter').tap()
     await read('345')
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'clearing component search returns focus and Escape restores all preview names',
+  async () => {
+    const app = await open({ path: path + '?inputs', width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const search = app.getByRole('textbox', { name: 'Search' })
+
+    await button('Examples').tap()
+    await button('Working').tap()
+    await search.fill('no-match')
+    await button('Clear search').tap()
+    await button('Home').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Search')
+    await search.fill('Removed')
+    await expect(button('Working')).toHaveCount(0)
+    await button('Escape').tap()
+    await expect(button('Working')).toExist()
+    await expect(button('Clear search')).toHaveCount(0)
+    await expect(app.getByText('Size medium')).toExist()
   },
   { targets: ['web'] },
 )
