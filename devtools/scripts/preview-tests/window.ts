@@ -31,7 +31,7 @@ test(
     await app.clock.settle()
     await expect(app.getByText('Counter / Primary')).toHaveCount(1)
     await app.getByRole('button', { name: 'Revert start' }).tap()
-    await app.getByText('Dark').tap()
+    await app.getByRole('button', { name: 'Dark' }).tap()
     await app.clock.settle()
     await expect(app.getByText('Count 3')).toHaveCount(1)
     await expect(app.getByText('Count 45')).toHaveCount(1)

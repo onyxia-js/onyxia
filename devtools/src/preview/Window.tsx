@@ -519,7 +519,8 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                   focus(active?.groupId === id ? active.id : list[0].id)
                 }}
               >
-                {list[0].group} · Compare
+                <Icon name="compare" />
+                <span>{list[0].group} · Compare</span>
               </button>
               {id.includes('/') && (
                 <small className={styles.meta}>{id.slice(0, id.lastIndexOf('/'))}</small>
@@ -580,11 +581,16 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
         {['Light', 'Dark'].map((name) => (
           <button
             key={name}
-            className={cx(styles.button, dark === (name === 'Dark') && styles.projectPinned)}
+            aria-label={name}
+            className={cx(
+              styles.button,
+              styles.iconButton,
+              dark === (name === 'Dark') && styles.projectPinned,
+            )}
             aria-pressed={dark === (name === 'Dark')}
             onClick={() => theme(name === 'Dark')}
           >
-            {name}
+            <Icon name={name === 'Dark' ? 'moon' : 'sun'} size={16} />
           </button>
         ))}
         <NumberField
@@ -604,7 +610,8 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
           disabled={!active}
           onClick={() => setFit(!fit)}
         >
-          Fit width
+          <Icon name="fitWidth" />
+          <span>Fit width</span>
         </button>
         <span className={cx(styles.meta, styles.fill, styles.previewPath)}>
           {active && active.source + ':' + active.line}

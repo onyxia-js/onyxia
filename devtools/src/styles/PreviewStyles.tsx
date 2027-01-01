@@ -254,10 +254,12 @@ function AddProperty({
         type="submit"
         disabled={!name || !value}
       >
+        <Icon name={exists ? 'check' : 'plus'} />
         {exists ? 'Update' : 'Add'}
       </button>
       <button className={styles.button} type="button" onClick={() => setDraft()}>
-        Cancel
+        <Icon name="close" />
+        <span>Cancel</span>
       </button>
     </form>
   )

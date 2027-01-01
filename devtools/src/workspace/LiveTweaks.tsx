@@ -280,7 +280,7 @@ function TweakEditor({
                 }}
               />
               <button
-                className={cx(styles.button, number && styles.iconButton)}
+                className={cx(styles.button, styles.iconButton)}
                 type="button"
                 disabled={pending || draft === undefined}
                 aria-label={`Apply ${name}`}
@@ -290,7 +290,7 @@ function TweakEditor({
                   }
                 }}
               >
-                {number ? <Icon name="check" /> : 'Apply'}
+                <Icon name="check" />
               </button>
             </>
           )}
@@ -481,7 +481,8 @@ function ColorEditor({ name, value, disabled, commit, close }: ColorProps & { cl
         <ColorField />
         {close && (
           <button type="button" className={styles.button} onClick={close}>
-            Done
+            <Icon name="check" />
+            <span>Done</span>
           </button>
         )}
       </div>

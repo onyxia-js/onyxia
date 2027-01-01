@@ -192,10 +192,12 @@ export function EditorFooter({
       {dirty.length > 0 && (
         <>
           <button className={styles.button} type="button" onClick={revert}>
-            Revert
+            <Icon name="revert" />
+            <span>Revert</span>
           </button>
           <button className={cx(styles.button, styles.primary)} type="button" onClick={save}>
-            Save in preview
+            <Icon name="save" />
+            <span>Save in preview</span>
           </button>
         </>
       )}

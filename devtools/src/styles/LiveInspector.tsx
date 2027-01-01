@@ -113,7 +113,8 @@ function PickerToolbar({
       </button>
       {selected && (
         <button type="button" className={styles.button} disabled={pending} onClick={clear}>
-          Clear selection
+          <Icon name="close" />
+          <span>Clear selection</span>
         </button>
       )}
     </div>
