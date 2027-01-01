@@ -7,7 +7,7 @@ import { Fragment, useState } from 'react'
 import { preview } from '@onyxia-js/devtools/preview'
 import { PreviewWindow } from '@onyxia-js/devtools/preview/window'
 import { GalleryCatalog } from '../../components/GalleryCatalog'
-import { SandboxCommand } from '../../src/ui/Chrome'
+import { SandboxCommand } from '../../dist/ui/Chrome'
 
 const sample = preview(({ size }: { size: string }) => <span>{`Size ${size}`}</span>, {
   size: ['small', 'medium', 'large'],
