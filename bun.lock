@@ -81,6 +81,7 @@
         "onyxia-preview": "dist/preview/cli.js",
       },
       "dependencies": {
+        "arktype": "3.0.11",
         "zod": "^4",
       },
       "devDependencies": {

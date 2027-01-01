@@ -379,3 +379,30 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Gallery gives recovery instructions when a server returns an incomplete capture',
+  async () => {
+    const app = await open({
+      path,
+      fetch: {
+        'https://gallery.invalid/': {
+          body: JSON.stringify({
+            project: 'Store',
+            entries: [{ id: 'cart.empty', title: 'Empty' }],
+          }),
+        },
+      },
+    })
+
+    await app.getByRole('button', { name: 'Catalog' }).tap()
+    await app.clock.settle()
+    await expect(
+      app.getByText('Invalid catalog. Restart onyxia-gallery serve and reload.'),
+    ).toExist()
+
+    await expect(app.getByRole('button', { name: 'Reload' })).toExist()
+    await expect(app.getByRole('textbox', { name: 'Search captures' })).toHaveCount(0)
+  },
+  { targets: ['headless', 'web'] },
+)

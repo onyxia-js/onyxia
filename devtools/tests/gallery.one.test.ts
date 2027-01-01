@@ -125,6 +125,15 @@ test(
       await expect(button('Empty basket')).toExist()
       await button('Home').tap()
       await button('Home view').tap()
+      entries = [missing, missing]
+      await button('Reload').tap()
+      await waitFor(
+        app.getByText('Invalid catalog. Restart onyxia-gallery serve and reload.'),
+        'duplicate capture error',
+      )
+
+      await expect(button('Back to gallery')).toExist()
+      await expect(app.getByText('home.png')).toExist()
       entries = [missing]
       await button('Reload').tap()
       await waitFor(button('Empty basket'), 'updated captures after selected group disappears')

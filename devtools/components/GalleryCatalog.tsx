@@ -1,24 +1,29 @@
+import { type } from 'arktype'
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
 import { Video } from 'onyxia/video'
 import { useEffect, useRef, useState } from 'react'
 import styles from './gallery.module.css'
 
-type Entry = {
-  id: string
-  group: string
-  title: string
-  source: string
-  appearance: string
-  status: string
-  updated: number
-  media?: string
-  platform: string
-  output: string
-  kind: 'shot' | 'video'
-}
+const entrySchema = type({
+  id: 'string>0',
+  group: 'string>0',
+  title: 'string>0',
+  source: 'string',
+  appearance: 'string',
+  status: "'missing' | 'ready' | 'stale'",
+  updated: 'number',
+  'media?': /^[\w.-]+\.(png|mp4)$/,
+  platform: 'string',
+  output: 'string',
+  kind: "'shot' | 'video'",
+})
 
-type Catalog = { project: string; entries: Entry[] }
+const catalogSchema = type({ project: 'string', entries: entrySchema.array() }).narrow(
+  ({ entries }) => new Set(entries.map((entry) => entry.id)).size === entries.length,
+)
+
+type Catalog = typeof catalogSchema.infer
 
 const kindLabel = { shot: 'Screenshot', video: 'Video' }
 
@@ -72,7 +77,12 @@ export function GalleryCatalog({
         throw Error('Gallery unavailable')
       }
 
-      const next = (await response.json()) as Catalog
+      const next: unknown = await response.json()
+
+      if (!catalogSchema.allows(next)) {
+        setMessage('Invalid catalog. Restart onyxia-gallery serve and reload.')
+        return
+      }
 
       // Recipe IDs are only unique within the project that served them.
       if (catalog && catalog.project !== next.project) {
