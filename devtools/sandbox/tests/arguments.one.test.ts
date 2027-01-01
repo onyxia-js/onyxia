@@ -200,3 +200,46 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'unfinished property and list types follow the action draft and reset on discard',
+  async () => {
+    const { app, button, field, run } = await openProfileAction(
+      'Set metadata',
+      '/devtools-live?inputs',
+    )
+
+    const choose = async (name: string, item: string) => {
+      await app.getByRole('combobox', { name }).tap()
+      await app.getByRole('option', { name: item }).tap()
+    }
+
+    const resume = async () => {
+      await button('Back to actions').tap()
+      await button('Configure Set metadata, Draft').tap()
+    }
+
+    await field('Properties property name').fill('amounts')
+    await choose('Properties type', 'List')
+    await resume()
+    await button('Add Properties').tap()
+    await expect(app.getByRole('combobox', { name: 'Properties.amounts type' })).toExist()
+    await choose('Properties.amounts type', 'Number')
+    await resume()
+    await button('Add Properties.amounts').tap()
+    await field('Properties.amounts 1').fill('12')
+    await choose('Audience', 'Team')
+    await run.tap()
+    await button('Details').tap()
+    await expect(
+      app.getByText(JSON.stringify({ Properties: { amounts: [12] }, Audience: 'Team' }, null, 2)),
+    ).toExist()
+
+    await choose('Properties type', 'Switch')
+    await button('Discard draft').tap()
+    await field('Properties property name').fill('label')
+    await button('Add Properties').tap()
+    await expect(field('Properties.label')).toExist()
+  },
+  { targets: ['web'] },
+)

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef } from 'react'
 import type { AppCommandInfo, AppCommandField } from 'onyxia/app-commands'
 import { Switch } from 'onyxia/controls'
 import { Choice } from '../ui/Choice.js'
@@ -7,6 +7,8 @@ import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import {
   actionFields,
+  valueTypes,
+  type ValueType,
   newArgument,
   type ArgumentsDraft,
   type Argument,
@@ -209,6 +211,8 @@ function Field(props: FieldProps) {
           {draft.items.length < (field?.maxItems ?? Infinity) && (
             <AddItem
               path={path}
+              kind={draft.nextType}
+              setKind={(nextType) => change({ ...draft, nextType })}
               field={field?.items}
               disabled={disabled}
               add={(value) => change({ ...draft, items: [...draft.items, value] })}
@@ -243,6 +247,8 @@ function Field(props: FieldProps) {
           {!field?.fields && (
             <AddItem
               path={path}
+              kind={draft.nextType}
+              setKind={(nextType) => change({ ...draft, nextType })}
               property={{
                 name: draft.propertyName ?? '',
                 exists: (key) => Object.hasOwn(draft.fields, key),
@@ -250,7 +256,11 @@ function Field(props: FieldProps) {
               }}
               disabled={disabled}
               add={(value, key) =>
-                change({ kind: 'group', fields: { ...draft.fields, [key]: value } })
+                change({
+                  ...draft,
+                  propertyName: undefined,
+                  fields: { ...draft.fields, [key]: value },
+                })
               }
             />
           )}
@@ -265,18 +275,10 @@ function Field(props: FieldProps) {
   )
 }
 
-const valueTypes = {
-  Text: 'string',
-  Number: 'number',
-  Switch: 'boolean',
-  Group: 'object',
-  List: 'array',
-} as const
-
-type ValueType = keyof typeof valueTypes
-
 // An unconstrained object or array needs an explicit type for each new value.
 function AddItem({
+  kind = 'Text',
+  setKind,
   path,
   field,
   property,
@@ -285,11 +287,12 @@ function AddItem({
 }: {
   path: string
   field?: AppCommandField
+  kind?: ValueType
+  setKind(value: ValueType): void
   property?: { name: string; exists(key: string): boolean; edit(name: string): void }
   disabled: boolean
   add(value: Argument, key: string): void
 }) {
-  const [kind, setKind] = useState<ValueType>('Text')
   const key = property?.name.trim() ?? ''
   const duplicate = property?.exists(key)
 

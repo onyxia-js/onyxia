@@ -4,13 +4,23 @@ import { isRecord } from '../protocol.js'
 type Action = Pick<AppCommandInfo, 'input'>
 type Scalar = string | number | boolean
 
+export const valueTypes = {
+  Text: 'string',
+  Number: 'number',
+  Switch: 'boolean',
+  Group: 'object',
+  List: 'array',
+} as const
+
+export type ValueType = keyof typeof valueTypes
+
 export type ArgumentsDraft = Record<string, Argument>
 export type Argument =
   | { kind: 'text'; numeric: boolean; text?: string }
   | { kind: 'switch'; checked: boolean }
   | { kind: 'choice'; options: Scalar[]; value?: Scalar }
-  | { kind: 'group'; fields: ArgumentsDraft; propertyName?: string }
-  | { kind: 'list'; items: Argument[] }
+  | { kind: 'group'; fields: ArgumentsDraft; nextType?: ValueType; propertyName?: string }
+  | { kind: 'list'; items: Argument[]; nextType?: ValueType }
   | { kind: 'null' }
 
 export type FieldIssue = { path: string; message: string }
