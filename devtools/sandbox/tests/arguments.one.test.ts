@@ -62,7 +62,7 @@ test(
     await expect(field('Tags 2')).toHaveCount(0)
     await button('Hold next update').tap()
     await run.tap()
-    await expect(app.getByText('Running Create profiles…')).toExist()
+    await expect(app.getByRole('status', { name: 'Running Create profiles…' })).toExist()
     await button('Accept update').tap()
     await button('Details').tap()
 
@@ -326,6 +326,37 @@ test(
     await expect(app.getByText('Enter a value for Format.suffixes 2.')).toExist()
     await field('Format.suffixes 2').fill('Jr.')
     await checkResult(['', 'Jr.'])
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'long command names fit the narrow action list, editor, running footer and result',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=layout', width: 380, height: 642 })
+    const title = 'RebuildDevelopmentWorkspaceSearchIndexForAllConnectedProjects'
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const sizes: string[] = []
+    async function measure() {
+      await app.clock.settle()
+      await tap('Measure panel')
+      sizes.push(await app.getByTestId('panel-metrics').text())
+    }
+
+    await tap('Show argument example')
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await measure()
+    await tap('Configure ' + title + ', Configure')
+    await measure()
+    await tap('Hold next update')
+    await tap('Run ' + title)
+    await expect(app.getByRole('status', { name: 'Running ' + title + '…' })).toExist()
+    await measure()
+    await tap('Accept update')
+    await tap('Back to actions')
+    await expect(app.getByText(title + ' · Succeeded')).toExist()
+    await measure()
+    expect(sizes.join(' / ')).toBe('Fits / Fits / Fits / Fits')
   },
   { targets: ['web'] },
 )

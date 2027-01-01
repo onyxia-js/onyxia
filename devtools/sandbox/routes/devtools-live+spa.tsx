@@ -146,6 +146,13 @@ const expandedActions: Snapshot['actions'] = [
   metadata,
   {
     ...action,
+    id: 'profiles.rebuild',
+    title: 'RebuildDevelopmentWorkspaceSearchIndexForAllConnectedProjects',
+    group: 'WorkspaceDevelopmentAutomationAndSearchIndexMaintenance',
+    input: { fields: { Force: { type: 'boolean' } } },
+  },
+  {
+    ...action,
     id: 'profiles.format',
     title: 'Format names',
     input: {

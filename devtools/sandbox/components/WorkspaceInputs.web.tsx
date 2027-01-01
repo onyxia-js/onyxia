@@ -88,6 +88,22 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'layout') {
+      const panel = document.querySelector('[role="tabpanel"]:not([hidden])')
+
+      if (!panel) {
+        setMetrics('No active panel')
+        return
+      }
+
+      const overflow = [panel, ...panel.querySelectorAll('*')].filter(
+        (element) => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1,
+      )
+
+      setMetrics(overflow.length ? overflow.map((el) => el.localName).join(', ') : 'Fits')
+      return
+    }
+
     const video = document.querySelector('video')
     const mute = document.querySelector('[data-video-control="mute"]')
 

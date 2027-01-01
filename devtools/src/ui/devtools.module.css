@@ -546,6 +546,16 @@ input.input,
   padding: 6px 10px;
 }
 
+.actionList,
+.form,
+.outcome {
+  overflow-wrap: anywhere;
+}
+
+.actionFooter > .inline {
+  min-height: 24px;
+}
+
 .actionList {
   display: flex;
   flex-direction: column;

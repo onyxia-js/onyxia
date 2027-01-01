@@ -194,16 +194,21 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
               <span>Discard draft</span>
             </button>
           )}
-          {busy && <span role="status">Running {action.title}…</span>}
-          <button
-            type="button"
-            className={cx(styles.button, styles.primary)}
-            aria-label={`Run ${action.title}`}
-            disabled={busy || !action.availability.ready}
-            onClick={submitAction}
-          >
-            <Icon name="play" /> Run action
-          </button>
+          {busy ? (
+            <span role="status" aria-label={`Running ${action.title}…`} className={styles.inline}>
+              <Icon name="clock" /> Running…
+            </span>
+          ) : (
+            <button
+              type="button"
+              className={cx(styles.button, styles.primary)}
+              aria-label={`Run ${action.title}`}
+              disabled={!action.availability.ready}
+              onClick={submitAction}
+            >
+              <Icon name="play" /> Run action
+            </button>
+          )}
         </footer>
       ) : (
         results.length > 0 && (
