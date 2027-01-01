@@ -10,12 +10,11 @@ import {
 
 import { createTweakStore, TweakProvider } from 'onyxia/tweaks'
 import { PreviewContext } from './index.js'
-import type { PreviewWindow } from './Window.js'
+import type { Catalog } from './types.js'
 import type { resolveTarget } from './open.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
 
-type Catalog = Pick<Parameters<typeof PreviewWindow>[0], 'Setup' | 'previews'>
 type Props = { load: () => Promise<Catalog>; endpoint: string }
 type Target = ReturnType<typeof resolveTarget> & { id: string }
 type Details = { actions: string[]; logs: string[]; parts: string[] }

@@ -31,23 +31,11 @@ import styles from '../ui/devtools.module.css'
 import { displayCommands } from '../workspace/action-input.js'
 import { PreviewCommand } from './PreviewCommand.js'
 import { PreviewContext } from './index.js'
+import type { Catalog, Entry } from './types.js'
 
-type Entry = {
-  id: string
-  groupId: string
-  group: string
-  name: string
-  source: string
-  line: number
-  exportName: string
-  load: () => Promise<Record<string, unknown>>
-}
-
-type Props = {
+type Props = Catalog & {
   onKeepOnTopChange?: (pinned: boolean) => void
-  Setup: ComponentType<{ children?: ReactNode }>
   endpoint: string
-  previews: Entry[]
 }
 
 type Example = ComponentType & {
