@@ -1,5 +1,5 @@
-import { PanelSearch } from '../ui/panel-search.js'
-import { useContext, useState } from 'react'
+import { PanelFilter } from '../ui/Editors.js'
+import { useState } from 'react'
 import { cx } from 'onyxia/cx'
 import type { InspectedElement } from '../protocol.js'
 import type { StyleCall } from '../style-calls.js'
@@ -68,17 +68,18 @@ export function LiveInspector({ session, send }: LivePanelProps) {
           )}
         </div>
       )}
-      <div className={styles.bodyCell}>
+      <div className={styles.bodyCell} data-choice-boundary="">
         {element ? (
           <ElementInspector
             key={element.id}
+            picking={picking}
             element={element}
             tweaks={tweaks.filter(({ id }) => element.tweakIds.includes(id))}
             calls={calls}
             send={send}
           />
         ) : (
-          <StyleCalls calls={calls} />
+          <StyleCalls calls={calls} picking={picking} />
         )}
       </div>
     </div>
@@ -120,18 +121,19 @@ function PickerToolbar({
 }
 
 function ElementInspector({
+  picking,
   element,
   tweaks,
   calls,
   send,
 }: {
+  picking?: boolean
   element: InspectedElement
   tweaks: LivePanelProps['session']['snapshot']['tweaks']
   calls: readonly StyleCall[]
   send: LivePanelProps['send']
 }) {
   const edit = useTweakCommands(send, tweaks)
-  const search = useContext(PanelSearch)
   const [query, setQuery] = useState('')
   const filter = query.trim().toLowerCase()
   const computed = Object.entries(element.styles).filter(
@@ -173,13 +175,11 @@ function ElementInspector({
         styles={
           <>
             {sources.length > 0 && <StyleCalls calls={sources} embedded />}
-            <input
-              ref={search}
-              className={cx(styles.input, styles.styleFilter)}
-              aria-label="Filter computed styles"
-              placeholder="Filter computed styles"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
+            <PanelFilter
+              clearOnEscape={!picking}
+              label="Filter computed styles"
+              query={query}
+              setQuery={setQuery}
             />
             {computed.length ? (
               <dl className={styles.inspectFields}>

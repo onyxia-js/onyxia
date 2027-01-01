@@ -1,5 +1,5 @@
-import { PanelSearch } from '../ui/panel-search.js'
-import { useContext, useState } from 'react'
+import { PanelFilter } from '../ui/Editors.js'
+import { useState } from 'react'
 import { cx } from 'onyxia/cx'
 import type { StyleCall } from '../style-calls.js'
 import styles from '../ui/devtools.module.css'
@@ -7,11 +7,12 @@ import styles from '../ui/devtools.module.css'
 export function StyleCalls({
   calls,
   embedded = false,
+  picking,
 }: {
   calls: readonly StyleCall[]
   embedded?: boolean
+  picking?: boolean
 }) {
-  const search = useContext(PanelSearch)
   const [query, setQuery] = useState('')
   const filter = query.trim().toLowerCase()
   const visible = calls.filter((call) =>
@@ -27,13 +28,11 @@ export function StyleCalls({
       {embedded ? (
         <h3 className={styles.editorHeading}>Panda CSS calls</h3>
       ) : (
-        <input
-          ref={search}
-          className={cx(styles.input, styles.styleFilter)}
-          aria-label="Filter CSS calls"
-          placeholder="Filter CSS calls"
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
+        <PanelFilter
+          clearOnEscape={!picking}
+          label="Filter CSS calls"
+          query={query}
+          setQuery={setQuery}
         />
       )}
       {visible.map(({ location, source, className }) => (

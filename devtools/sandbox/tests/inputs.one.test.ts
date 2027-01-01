@@ -317,3 +317,40 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'live filters clear by Escape or button without losing the tweak draft or inspected element',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const field = (name: string) => app.getByRole('textbox', { name })
+    const focus = app.getByTestId('focus')
+
+    await tab('Tweaks')
+    await field('Title').fill('Keep this')
+    await field('Filter tweaks').fill('missing')
+    await expect(field('Title')).toHaveCount(0)
+    await tap('Clear filter')
+    await tap('Home')
+    await expect(focus).toHaveText('Filter tweaks')
+    await tap('Apply Title')
+    await expect(app.getByTestId('overrides')).toHaveText('{"title":"Keep this"}')
+    await tab('Styles')
+    await field('Filter CSS calls').fill('unknown')
+    await tap('Pick element')
+    await field('Filter CSS calls').tap()
+    await tap('Escape')
+    await expect(app.getByText('No CSS calls match your filter.')).toExist()
+    await expect(app.getByRole('button', { name: 'Pick element' })).toExist()
+    await tap('Escape')
+    await expect(app.getByText('Header.tsx:2')).toExist()
+    await tap('Pick element')
+    await tap('Select badge in app')
+    await field('Filter computed styles').fill('unknown')
+    await tap('Clear filter')
+    await tap('Home')
+    await expect(focus).toHaveText('Filter computed styles')
+    await expect(app.getByText('ScoreBadge')).toExist()
+    await expect(app.getByText('inline-block')).toExist()
+  },
+  { targets: ['web'] },
+)

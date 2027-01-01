@@ -328,6 +328,8 @@ test(
       await field('Scale').fill('1.9')
       await app.getByRole('button', { name: 'Increase Scale' }).tap()
       await waitFor(app.getByText('Scale set to 2'), 'step from the visible draft')
+      await app.getByRole('button', { name: 'Clear filter' }).tap()
+      await waitFor(field('Title'), 'all tweaks after clearing the filter')
     })
   },
   { targets: ['macos'] },

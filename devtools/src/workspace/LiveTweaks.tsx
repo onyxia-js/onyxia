@@ -1,7 +1,7 @@
-import { PanelSearch } from '../ui/panel-search.js'
+import { PanelFilter } from '../ui/Editors.js'
 import { Popover as PopoverParts } from 'one/ui'
 import { One } from 'one'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ColorArea,
   ColorField,
@@ -27,21 +27,13 @@ import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
 
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
-  const search = useContext(PanelSearch)
   const [query, setQuery] = useState('')
   const { feedback, pending, submit } = useTweakCommands(send, session.snapshot.tweaks)
 
   return (
     <div className={styles.tabGrid}>
       <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
-        <input
-          ref={search}
-          className={cx(styles.input, styles.fill)}
-          aria-label="Filter tweaks"
-          placeholder="Filter tweaks"
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-        />
+        <PanelFilter label="Filter tweaks" query={query} setQuery={setQuery} />
       </div>
       <div className={styles.bodyCell} data-choice-boundary="">
         <LiveTweaks

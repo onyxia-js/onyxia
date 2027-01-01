@@ -47,6 +47,52 @@ export function useEdits<T extends Record<string, Value>>(initial: T, sessionId:
   return { values, saved, dirty, status, change, remove, revert, save }
 }
 
+export function PanelFilter({
+  clearOnEscape = true,
+  label,
+  query,
+  setQuery,
+}: {
+  label: string
+  query: string
+  clearOnEscape?: boolean
+  setQuery(value: string): void
+}) {
+  const search = useContext(PanelSearch)
+
+  return (
+    <div className={cx(styles.inline, styles.fill)}>
+      <input
+        ref={search}
+        className={cx(styles.input, styles.fill)}
+        aria-label={label}
+        placeholder={label}
+        value={query}
+        onChange={(event) => setQuery(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (clearOnEscape && event.key === 'Escape' && query && !event.nativeEvent.isComposing) {
+            event.preventDefault()
+            setQuery('')
+          }
+        }}
+      />
+      {query && (
+        <button
+          type="button"
+          aria-label="Clear filter"
+          className={cx(styles.button, styles.iconButton)}
+          onClick={() => {
+            setQuery('')
+            search?.current?.focus()
+          }}
+        >
+          <Icon name="clear" />
+        </button>
+      )}
+    </div>
+  )
+}
+
 export function EditorToolbar({
   label,
   query,
@@ -60,18 +106,9 @@ export function EditorToolbar({
   session: { icon: Parameters<typeof Icon>[0]['name']; platform: string }
   children?: ReactNode
 }) {
-  const search = useContext(PanelSearch)
-
   return (
     <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
-      <input
-        ref={search}
-        className={cx(styles.input, styles.fill)}
-        aria-label={label}
-        placeholder={label}
-        value={query}
-        onChange={(event) => setQuery(event.currentTarget.value)}
-      />
+      <PanelFilter label={label} query={query} setQuery={setQuery} />
       <span className={cx(styles.inline, styles.meta)}>
         <Icon name={session.icon} /> {session.platform}
       </span>

@@ -950,10 +950,6 @@ input.input,
   visibility: hidden;
 }
 
-.styleFilter {
-  width: 100%;
-}
-
 .styleCall {
   overflow-wrap: anywhere;
 }
