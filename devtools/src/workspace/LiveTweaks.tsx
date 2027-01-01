@@ -43,7 +43,7 @@ export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { m
           onChange={(event) => setQuery(event.currentTarget.value)}
         />
       </div>
-      <div className={styles.bodyCell}>
+      <div className={styles.bodyCell} data-choice-boundary="">
         <LiveTweaks
           entries={session.snapshot.tweaks}
           query={query}

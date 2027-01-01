@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // one/test's Chromium driver exposes tap and fill. Forward the other inputs to the
 // focused control in the sandbox, leaving shortcut handling to the real panel.
@@ -6,7 +6,32 @@ export function WorkspaceInputs() {
   const [focus, setFocus] = useState('')
   const [metrics, setMetrics] = useState('')
 
-  if (!new URLSearchParams(window.location.search).has('inputs')) {
+  const inputs = new URLSearchParams(window.location.search).get('inputs')
+
+  useEffect(() => {
+    if (inputs !== 'menu') {
+      return
+    }
+
+    // A tap can scroll an offscreen option into view. Check the popup before picking one.
+    function checkPopup(event: MouseEvent) {
+      const trigger = event.target instanceof Element && event.target.closest('[role="combobox"]')
+
+      if (trigger) {
+        requestAnimationFrame(() => {
+          measureVisibility(
+            document.getElementById(trigger.getAttribute('aria-controls') ?? ''),
+            'Menu',
+          )
+        })
+      }
+    }
+
+    document.addEventListener('click', checkPopup, true)
+    return () => document.removeEventListener('click', checkPopup, true)
+  }, [inputs])
+
+  if (inputs === null) {
     return null
   }
 
@@ -70,19 +95,21 @@ export function WorkspaceInputs() {
     setMetrics([...sizes].sort().join(', '))
   }
 
-  function measureStatus() {
-    const status = document.querySelector('[role="tabpanel"] [role="status"]')
-
-    if (!status) {
+  function measureVisibility(element: Element | null, label: string) {
+    if (!element) {
       return
     }
 
     const observer = new IntersectionObserver(([entry]) => {
       observer.disconnect()
-      setMetrics(entry.intersectionRatio >= 0.99 ? 'Status visible' : 'Status clipped')
+      setMetrics(label + (entry.intersectionRatio >= 0.99 ? ' visible' : ' clipped'))
     })
 
-    observer.observe(status)
+    observer.observe(element)
+  }
+
+  function measureStatus() {
+    measureVisibility(document.querySelector('[role="tabpanel"] [role="status"]'), 'Status')
   }
 
   // Separate toolbar taps would dismiss the open list on outside pointer down.

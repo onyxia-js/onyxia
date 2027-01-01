@@ -274,7 +274,7 @@ function Card({
     const calls = single ? styleCalls(4096) : []
 
     inspect(
-      <div key={entry.id} className={styles.previewControls}>
+      <div key={entry.id} className={styles.previewControls} data-choice-boundary="">
         {meta && <h2 className={styles.heading}>Props</h2>}
         {Object.entries(props).map(([key, value]) => (
           <Field

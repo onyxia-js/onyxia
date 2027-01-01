@@ -153,7 +153,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
           {action.availability.reason ?? 'Action unavailable.'}
         </p>
       )}
-      <div className={styles.bodyCell}>
+      <div className={styles.bodyCell} data-choice-boundary="">
         {action ? (
           <ActionEditor
             key={action.editorKey}

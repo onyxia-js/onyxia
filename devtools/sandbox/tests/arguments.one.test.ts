@@ -163,11 +163,19 @@ test(
 test(
   'long choices with a shared prefix show the full selection and send the right value',
   async () => {
-    const { app, run, button } = await openProfileAction('Set metadata', '/devtools-live?inputs')
+    const { app, run, button } = await openProfileAction(
+      'Set metadata',
+      '/devtools-live?inputs=menu',
+      464,
+    )
+
     const audience = app.getByRole('combobox', { name: 'Audience' })
     const name = 'Everyone with access to the shared workspace including external collaborators'
 
     await audience.tap()
+    await app.clock.settle()
+    await app.clock.advance(100)
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Menu visible')
     await app.getByRole('option', { name }).tap()
     await button('Measure panel').tap()
 

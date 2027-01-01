@@ -27,7 +27,7 @@ export function Choice<V extends Scalar>({
   describedBy?: string
 }) {
   const { height } = useWindowSize()
-  const [above, setAbove] = useState(false)
+  const [placement, setPlacement] = useState<{ above: boolean; maxHeight: number }>()
   const values = new Map([...new Set(options)].map((item) => [JSON.stringify(item), item]))
   const field = useSelect({
     label,
@@ -57,14 +57,23 @@ export function Choice<V extends Scalar>({
   }, [trigger, invalid])
 
   function position() {
-    const rect = field.triggerProps.ref.current?.getBoundingClientRect()
+    const button = trigger.current
 
-    if (rect) {
-      setAbove(
-        rect.top > height - rect.bottom &&
-          height - rect.bottom < Math.min(240, values.size * 24 + 12),
-      )
+    if (!button) {
+      return
     }
+
+    const rect = button.getBoundingClientRect()
+    const bounds = button.closest?.('[data-choice-boundary]')?.getBoundingClientRect()
+    const top = rect.top - Math.max(0, bounds?.top ?? 0)
+    const bottom = Math.min(height, bounds?.bottom ?? height) - rect.bottom
+    const above = top > bottom && bottom < Math.min(240, values.size * 24 + 12)
+
+    // Keep the list scrollable inside the inspector, clear of its fixed footer.
+    setPlacement({
+      above,
+      maxHeight: Math.max(36, Math.min(240, height * 0.4, (above ? top : bottom) - 4)),
+    })
   }
 
   return (
@@ -102,7 +111,8 @@ export function Choice<V extends Scalar>({
           {...field.listProps}
           aria-labelledby={undefined}
           aria-label={label}
-          className={cx(styles.menu, styles.choiceList, above && styles.choiceAbove)}
+          style={{ maxHeight: placement?.maxHeight }}
+          className={cx(styles.menu, styles.choiceList, placement?.above && styles.choiceAbove)}
         >
           {field.rows.map((row) => (
             <button
