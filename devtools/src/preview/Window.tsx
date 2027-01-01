@@ -563,7 +563,12 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
           <Icon name="revert" />
           {visible.length > 1 ? 'Reset all' : 'Reset'}
         </button>
-        <button className={styles.button} disabled={busy} onClick={() => void request('reload')}>
+        <button
+          className={styles.button}
+          disabled={opening}
+          aria-disabled={reloading || undefined}
+          onClick={busy ? undefined : () => void request('reload')}
+        >
           <Icon name={reloading ? 'clock' : 'refresh'} />
           <span>{reloading ? 'Reloading…' : 'Reload'}</span>
         </button>
@@ -682,8 +687,9 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
         </span>
         <button
           className={styles.button}
-          disabled={!source || busy}
-          onClick={() => source && void request(source)}
+          disabled={!source || reloading}
+          aria-disabled={opening || undefined}
+          onClick={busy || !source ? undefined : () => void request(source)}
         >
           <Icon name={opening ? 'clock' : 'code'} />
           <span>{opening ? 'Opening…' : 'Open source'}</span>
