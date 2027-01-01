@@ -499,3 +499,21 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'the log toolbar keeps room for search when a selection adds the copy button',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=log-tools', width: 328, height: 890 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await tap('10:15:01 warn: Slow refresh')
+    await tap('Ctrl+a')
+    await expect(app.getByRole('button', { name: 'Copy 3 rows' })).toExist()
+    await tap('Measure panel')
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
+    await tap('Clear logs')
+    await expect(app.getByText('No log records yet.')).toExist()
+  },
+  { targets: ['web'] },
+)

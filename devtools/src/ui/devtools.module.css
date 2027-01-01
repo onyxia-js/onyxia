@@ -727,6 +727,20 @@ input.input,
   font-size: 11px;
 }
 
+@media (max-width: 400px) {
+  .button.clearLogs {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .clearLogs span {
+    display: none;
+  }
+}
+
 .log {
   border-radius: 0;
   display: flex;

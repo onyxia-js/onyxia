@@ -239,6 +239,16 @@ export function WorkspaceInputs() {
       }
     }
 
+    if (inputs === 'log-tools') {
+      const search = document.querySelector<HTMLInputElement>('input[aria-label="Find in logs"]')
+
+      const clear = document.querySelector('button[aria-label="Clear logs"]')
+      const compact = clear && clear.clientWidth === clear.clientHeight
+
+      setMetrics(compact && search && search.clientWidth >= 100 ? 'Fits' : 'Clipped')
+      return
+    }
+
     const video = document.querySelector('video')
     const mute = document.querySelector('[data-video-control="mute"]')
 

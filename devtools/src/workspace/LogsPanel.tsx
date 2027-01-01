@@ -311,7 +311,7 @@ function LogToolbar({
       )}
       {!query.trim() && (
         <button
-          className={cx(styles.button, styles.copyHint)}
+          className={cx(styles.button, styles.copyHint, styles.clearLogs)}
           type="button"
           aria-label="Clear logs"
           disabled={!clear}
