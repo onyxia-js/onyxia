@@ -1,4 +1,5 @@
 import { expect, open, test } from 'one/test'
+import type { Command, Outcome, Session } from '@onyxia-js/devtools/protocol'
 
 test('actions use the current step and unregister on unmount', async () => {
   const app = await open('/devtools-api')
@@ -54,3 +55,123 @@ test('actions use the current step and unregister on unmount', async () => {
   await expect(count).toHaveText('Count 1')
   await expect(status).toHaveText('succeeded')
 })
+
+// The shipped web build strips live edits. test:paired provides a development server.
+const origin = process.env.ONYXIA_TEST_ORIGIN
+
+if (origin) {
+  test(
+    'paired sandbox exchanges live steps, actions and inspected props with the relay',
+    async () => {
+      const { startDevtoolsRelay } = await import('@onyxia-js/devtools/relay')
+      const { encodeFrame, isOutcome, isSession, parseFrame } =
+        await import('@onyxia-js/devtools/protocol')
+
+      const relay = startDevtoolsRelay(origin)
+      const panel = new WebSocket(relay.endpoint + '/panel')
+      let session: Session | undefined
+      const outcomes = new Map<string, Outcome>()
+
+      panel.onopen = () => panel.send(encodeFrame('hello', { grant: relay.panelGrant }))
+      panel.onmessage = ({ data }) => {
+        const frame = parseFrame(data)
+
+        if (frame?.type === 'session' && isSession(frame.session)) {
+          session = frame.session
+        }
+
+        if (
+          frame?.type === 'outcome' &&
+          typeof frame.requestId === 'string' &&
+          isOutcome(frame.outcome)
+        ) {
+          outcomes.set(frame.requestId, frame.outcome)
+        }
+      }
+
+      async function waitFor(label: string, ready: () => boolean) {
+        for (let attempt = 0; attempt < 200; attempt++) {
+          if (ready()) {
+            return
+          }
+
+          await Bun.sleep(25)
+        }
+
+        throw Error('Missing ' + label)
+      }
+
+      async function request(command: Command) {
+        const requestId = crypto.randomUUID()
+
+        panel.send(encodeFrame('request', { requestId, sessionId: session?.id, command }))
+        await waitFor(command.type, () => outcomes.has(requestId))
+        expect(outcomes.get(requestId)?.ok).toBe(true)
+      }
+
+      try {
+        const fragment = new URLSearchParams({
+          onyxiaEndpoint: relay.endpoint,
+          onyxiaTicket: relay.createTicket(),
+        })
+
+        const app = await open({ path: '/devtools-api#' + fragment }).catch(() => {
+          // A navigation error may include the temporary pairing URL.
+          throw Error('Could not open the paired sandbox.')
+        })
+
+        await waitFor(
+          'paired counter',
+          () => session?.snapshot.actions.some(({ id }) => id === 'demo.increment') ?? false,
+        )
+
+        await request({ type: 'tweak.set', id: 'demo.counter.step', value: 4 })
+        await app.clock.settle()
+        await expect(app.getByTestId('step-size')).toHaveText('4')
+        await request({ type: 'action.run', id: 'demo.increment', input: {} })
+        await app.clock.settle()
+
+        const count = app.getByTestId('api-count')
+
+        await expect(count).toHaveText('Count 4')
+        await expect(app.getByTestId('api-status')).toHaveText('succeeded')
+        await request({ type: 'inspect.start' })
+        await count.tap()
+        await waitFor(
+          'counter inspection',
+          () => session?.snapshot.inspection?.element?.name === 'Counter',
+        )
+
+        expect(session?.snapshot.inspection?.element?.props?.count).toBe(4)
+        await request({ type: 'inspect.clear' })
+        await request({ type: 'tweak.set', id: 'demo.counter.emphasis', value: true })
+        await app.clock.settle()
+
+        const emphasis = app.getByRole('button', { name: 'Emphasize count' })
+
+        await expect(emphasis).toHaveText('On')
+        await app.getByRole('button', { name: 'Revert step' }).tap()
+        await waitFor(
+          'step reset',
+          () =>
+            session?.snapshot.tweaks.find(({ id }) => id === 'demo.counter.step')?.override ===
+            null,
+        )
+
+        await expect(emphasis).toHaveText('On')
+        await request({ type: 'tweak.revert', id: 'demo.counter.emphasis' })
+        await app.clock.settle()
+        await expect(emphasis).toHaveText('Off')
+        await app.getByRole('button', { name: 'Unmount counter' }).tap()
+        await waitFor(
+          'unregistered controls',
+          () => session?.snapshot.tweaks.length === 0 && session.snapshot.actions.length === 0,
+        )
+      } finally {
+        panel.close()
+        await relay.stop()
+      }
+    },
+    { targets: ['web'] },
+  )
+}

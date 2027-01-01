@@ -164,16 +164,7 @@ async function main() {
 
     try {
       await runCommand(
-        [
-          'one',
-          'test',
-          'tests/devtools-api.one.test.ts',
-          'tests/paired.one.test.ts',
-          '--target',
-          'web',
-          '--url',
-          url.origin,
-        ],
+        ['one', 'test', 'tests/devtools-api.one.test.ts', '--target', 'web', '--url', url.origin],
         { ...process.env, ONYXIA_TEST_ORIGIN: url.origin },
       )
     } finally {
