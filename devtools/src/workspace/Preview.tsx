@@ -128,14 +128,14 @@ export function DevtoolsPreview({
           label={`App session, ${session.platform} ${session.name}`}
           align="start"
           actions={sessions.map((item) => ({
-            label: item.name + ' ' + item.platform,
+            label: item.platform,
+            ariaLabel: item.name + ' ' + item.platform,
             current: item.id === session.id,
             run: () => setSession(item),
             content: (
               <>
                 <Icon name={item.icon} />
-                {item.name}
-                <span className={styles.meta}>{item.platform}</span>
+                {item.platform}
               </>
             ),
           }))}
@@ -143,7 +143,9 @@ export function DevtoolsPreview({
           <span className={styles.sessionPlatformIcon}>
             <Icon name={session.icon} />
           </span>
-          <span className={styles.projectName}>{session.name}</span>
+          <span className={styles.projectName}>
+            {session.name} · {session.platform}
+          </span>
           <Icon name="down" />
         </Menu>
         <span className={styles.badge}>Preview</span>

@@ -97,21 +97,16 @@ export function EditorToolbar({
   label,
   query,
   setQuery,
-  session,
   children,
 }: {
   label: string
   query: string
   setQuery: (query: string) => void
-  session: { icon: Parameters<typeof Icon>[0]['name']; platform: string }
   children?: ReactNode
 }) {
   return (
     <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
       <PanelFilter label={label} query={query} setQuery={setQuery} />
-      <span className={cx(styles.inline, styles.meta)}>
-        <Icon name={session.icon} /> {session.platform}
-      </span>
       {children}
     </div>
   )

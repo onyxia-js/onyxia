@@ -36,7 +36,7 @@ export function TweaksPanel({ session }: { session: Session }) {
 
   return (
     <div className={styles.tabGrid}>
-      <EditorToolbar label="Filter tweaks" query={query} setQuery={setQuery} session={session} />
+      <EditorToolbar label="Filter tweaks" query={query} setQuery={setQuery} />
       <div className={cx(styles.bodyCell, styles.editorContent)}>
         {groups.map(({ title, keys }) => {
           const open = Boolean(filter) || !collapsed.includes(title)

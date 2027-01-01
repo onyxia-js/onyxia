@@ -15,11 +15,15 @@ test('editing a tweak can be reverted or saved for the preview', async () => {
 test(
   'preview sessions keep independent tweak drafts and saved values',
   async () => {
-    const app = await open({ path: '/devtools-preview', width: 600 })
+    const app = await open({ path: '/devtools-preview', width: 328, height: 520 })
+    const session = (platform: string) =>
+      app.getByRole('button', { name: 'App session, ' + platform + ' One Sandbox' })
 
+    await expect(session('Web')).toHaveText('One Sandbox · Web')
     await app.getByRole('switch', { name: 'Slow animations' }).tap()
     await app.getByRole('button', { name: 'App session, Web One Sandbox' }).tap()
     await app.getByRole('menuitem', { name: 'One Sandbox iOS' }).tap()
+    await expect(session('iOS')).toHaveText('One Sandbox · iOS')
     await expect(app.getByTestId('editor-status')).toHaveCount(0)
     await app.getByRole('switch', { name: 'Slow animations' }).tap()
     await app.getByRole('button', { name: 'Save in preview' }).tap()

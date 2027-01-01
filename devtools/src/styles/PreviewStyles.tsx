@@ -16,7 +16,7 @@ export function PreviewStyles({ session }: { session: Session }) {
 
   return (
     <div className={styles.tabGrid}>
-      <EditorToolbar label="Filter properties" query={query} setQuery={setQuery} session={session}>
+      <EditorToolbar label="Filter properties" query={query} setQuery={setQuery}>
         <Menu
           label="Pick element"
           compact
