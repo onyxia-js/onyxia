@@ -1,0 +1,229 @@
+import { expect, open, test } from 'one/test'
+
+async function live(tab: string) {
+  const app = await open({ path: '/devtools-live', width: 420, height: 740 })
+  const select = (name: string) => app.getByRole('tab', { name }).tap()
+  const button = (name: string) => app.getByRole('button', { name })
+  const field = (name: string) => app.getByRole('textbox', { name })
+
+  await select(tab)
+  return {
+    app,
+    select,
+    button,
+    field,
+    overrides: (values: Record<string, unknown>) =>
+      expect(app.getByTestId('overrides')).toHaveText(JSON.stringify(values)),
+  }
+}
+
+test(
+  'live panels validate, apply and revert number edits across tabs',
+  async () => {
+    const { app, select, field, button, overrides } = await live('Tweaks')
+    const query = field('Filter tweaks')
+
+    await query.fill('unknown')
+    await expect(app.getByText('No tweaks match your filter.')).toExist()
+    await query.fill('COUNTER')
+    await expect(field('Title')).toHaveCount(0)
+    await field('Step').fill('6')
+    await button('Apply Step').tap()
+    await expect(app.getByRole('alert')).toHaveText('Enter a number no greater than 5.')
+    await field('Step').fill('3')
+    await button('Apply Step').tap()
+    await expect(app.getByRole('alert')).toHaveCount(0)
+    await expect(app.getByText('Done')).toExist()
+    await overrides({ step: 3 })
+    await button('Increase Step').tap()
+    await overrides({ step: 4 })
+    await button('Decrease Step').tap()
+    await overrides({ step: 3 })
+    await expect(field('Title')).toHaveCount(0)
+    await select('Logs')
+    await select('Tweaks')
+    await expect(field('Title')).toHaveCount(0)
+    await button('Revert Step').tap()
+    await overrides({})
+    await expect(app.getByRole('slider', { name: 'Adjust Step' })).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live panels report rejected edits and show structured tweak editors',
+  async () => {
+    const { app, field, button, overrides } = await live('Tweaks')
+
+    await field('Title').fill('')
+    await button('Apply Title').tap()
+    await expect(app.getByText('Title cannot be empty.')).toExist()
+    await field('Title').fill('Leaderboard')
+    await button('Apply Title').tap()
+    await overrides({ title: 'Leaderboard' })
+    await button('Revert Title').tap()
+    await app.getByRole('switch', { name: 'Bold' }).tap()
+    await overrides({ bold: true })
+    await button('Revert Bold').tap()
+    await expect(app.getByRole('combobox', { name: 'Size' })).toExist()
+    await expect(app.getByRole('group', { name: 'Offset' })).toExist()
+    await field('X').fill('4')
+    await field('Y').tap()
+    await overrides({ offset: { x: 4, y: 0 } })
+    await button('Revert Offset').tap()
+    await field('X1').fill('0.7')
+    await field('Y1').tap()
+    await overrides({ curve: [0.7, 0.1, 0.25, 1] })
+    await button('Revert Curve').tap()
+    await field('Damping').fill('27')
+    await field('Stiffness').tap()
+    await overrides({ bounce: { stiffness: 170, damping: 27 } })
+    await button('Revert Bounce').tap()
+    await overrides({})
+    await button('Replay Curve').tap()
+    await button('Replay Bounce').tap()
+    await button('Edit Accent, #2563eb').tap()
+    await field('Color value').fill('#123456')
+    await field('Filter tweaks').tap()
+    await overrides({ accent: '#123456' })
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live panels validate action arguments, reveal results and surface failures',
+  async () => {
+    const { app, button, field } = await live('Actions')
+    const run = button('Run Save')
+
+    await expect(button('Run Publish, Sign in first')).toExist()
+    await button('Run Refresh, Run').tap()
+    await expect(button('Run Refresh, Failed')).toExist()
+    await expect(app.getByText('Network offline')).toExist()
+    await button('Dismiss').tap()
+    await button('Configure Save, Configure').tap()
+    await run.tap()
+    await expect(app.getByRole('alert')).toHaveText('Enter a value for title (string).')
+
+    const args = field('Save arguments (JSON)')
+
+    await args.fill('{')
+    await run.tap()
+    await expect(app.getByRole('alert')).toHaveText('Check the JSON syntax.')
+    await args.fill('[]')
+    await run.tap()
+    await expect(app.getByRole('alert')).toHaveText('Enter a JSON object.')
+    await args.fill('{"title":"High score"}')
+    await run.tap()
+    await button('Details').tap()
+    await expect(app.getByText('{\n  "title": "High score"\n}')).toExist()
+    await button('Hide details').tap()
+    await button('Back to actions Esc').tap()
+    await expect(button('Configure Save, Succeeded')).toExist()
+    await button('Results').tap()
+    await app.getByRole('menuitem', { name: 'Refresh' }).tap()
+    await expect(app.getByText('Network offline')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live panels inspect selected tweaks, nested props and matching style calls',
+  async () => {
+    const { app, button, field, overrides } = await live('Styles')
+    const css = field('Filter CSS calls')
+
+    await css.fill('BANNER')
+    await expect(app.getByText('Header.tsx:2')).toExist()
+    await expect(app.getByText('Counter.tsx:4')).toHaveCount(0)
+    await css.fill('missing')
+    await expect(app.getByText('No CSS calls match your filter.')).toExist()
+    await button('Pick element').tap()
+    await button('Cancel pick').tap()
+    await button('Pick element').tap()
+    await button('Select badge in app').tap()
+    await expect(app.getByText('ScoreBadge')).toExist()
+    await expect(app.getByText('Counter.tsx:4')).toExist()
+    await expect(app.getByText('Header.tsx:2')).toHaveCount(0)
+    await button('Increase Step').tap()
+    await overrides({ step: 3 })
+    await button('Revert Step').tap()
+    await overrides({})
+    await button('theme Object (1)').tap()
+    await expect(app.getByText('"warm"')).toExist()
+    await button('counts Array (2)').tap()
+    await expect(app.getByText('17')).toExist()
+    await field('Filter computed styles').fill('INLINE')
+    await expect(app.getByText('inline-block')).toExist()
+    await expect(app.getByText('16px')).toHaveCount(0)
+    await field('Filter computed styles').fill('missing')
+    await expect(app.getByText('No computed styles match your filter.')).toExist()
+    await button('Pick element').tap()
+    await button('Cancel pick').tap()
+    await expect(app.getByText('ScoreBadge')).toExist()
+    await button('Clear selection').tap()
+    await expect(css).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live panels filter, select and clear logs',
+  async () => {
+    const { app, button, field } = await live('Logs')
+    const search = field('Find in logs')
+
+    await search.fill('WARN')
+    await expect(button('10:15:00 info: Counter mounted')).toHaveCount(0)
+    await button('10:15:01 warn: Slow refresh').tap()
+    await button('Copy 1 row').tap()
+    await expect(app.getByText('Copied')).toExist()
+    await search.fill('missing')
+    await expect(button('Copy 1 row')).toHaveCount(0)
+    await expect(app.getByText('No matching log records.')).toExist()
+    await search.fill('')
+    await button('Clear logs').tap()
+    await expect(app.getByText('No log records yet.')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live panels capture a browser element without activating it and release the picker',
+  async () => {
+    const { app, button, field } = await live('Styles')
+
+    await button('Pick element').tap()
+    await button('Start browser pick').tap()
+    await button('Clicked 0').tap()
+    await expect(app.getByText('button#target')).toExist()
+    await field('Filter computed styles').fill('font-size')
+    await expect(app.getByText('font-size')).toExist()
+    await button('Clear selection').tap()
+    await button('Clicked 0').tap()
+    await expect(button('Clicked 1')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live panels reflect unmounted controls and recover after a rejected pick',
+  async () => {
+    const { app, select, button } = await live('Tweaks')
+
+    await button('Unmount example').tap()
+    await expect(app.getByText('No mounted tweaks.')).toExist()
+    await select('Actions')
+    await expect(app.getByText('No registered actions.')).toExist()
+    await select('Styles')
+    await button('Pick element').tap()
+    await expect(app.getByText('Element picking is unavailable.')).toExist()
+    await button('Mount example').tap()
+    await button('Pick element').tap()
+    await expect(app.getByText('Element picking is unavailable.')).toHaveCount(0)
+    await button('Cancel pick').tap()
+    await select('Tweaks')
+    await expect(button('Increase Step')).toExist()
+  },
+  { targets: ['web'] },
+)

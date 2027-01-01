@@ -1,0 +1,175 @@
+import type {
+  Command,
+  Inspection,
+  LogRecord,
+  Outcome,
+  Snapshot,
+} from '@onyxia-js/devtools/protocol'
+
+import { WorkspaceTabs } from '@onyxia-js/devtools/ui'
+import { useState } from 'react'
+import { BrowserPick } from '../components/BrowserPick'
+
+const action = {
+  input: undefined,
+  execution: undefined,
+  result: undefined,
+  availability: { ready: true },
+} as const
+
+const axis = { min: -10, max: 10, step: 1 }
+const snapshot: Snapshot = {
+  actions: [
+    { ...action, id: 'refresh', title: 'Refresh' },
+    { ...action, id: 'save', title: 'Save', input: { fields: { title: { type: 'string' } } } },
+    {
+      ...action,
+      id: 'publish',
+      title: 'Publish',
+      availability: { ready: false, reason: 'Sign in first' },
+    },
+  ],
+  tweaks: [
+    {
+      id: 'step',
+      name: 'Step',
+      group: 'Counter',
+      value: 2,
+      override: null,
+      input: { type: 'number', min: 1, max: 5 },
+    },
+    { id: 'title', name: 'Title', value: 'Score', override: null, input: { type: 'string' } },
+    { id: 'bold', name: 'Bold', value: false, override: null, input: { type: 'boolean' } },
+    {
+      id: 'size',
+      name: 'Size',
+      value: 1,
+      override: null,
+      input: { type: 'select', options: [1, 2, 'auto'] },
+    },
+    { id: 'accent', name: 'Accent', value: '#2563eb', override: null, input: { type: 'color' } },
+    {
+      id: 'offset',
+      name: 'Offset',
+      value: { x: 0, y: 0 },
+      override: null,
+      input: { type: 'xy', xAxis: axis, yAxis: axis },
+    },
+    {
+      id: 'curve',
+      name: 'Curve',
+      value: [0.25, 0.1, 0.25, 1],
+      override: null,
+      input: { type: 'easing' },
+    },
+    {
+      id: 'bounce',
+      name: 'Bounce',
+      value: { stiffness: 170, damping: 18 },
+      override: null,
+      input: { type: 'spring' },
+    },
+  ],
+  styles: [
+    { location: 'Counter.tsx:4', className: 'score', source: 'css({ padding: "4" })' },
+    { location: 'Header.tsx:2', className: 'banner', source: 'css({ display: "flex" })' },
+  ],
+}
+
+const records: LogRecord[] = [
+  { id: 1, at: '10:15:00', level: 'info', line: 'Counter mounted' },
+  { id: 2, at: '10:15:01', level: 'warn', line: 'Slow refresh' },
+  { id: 3, at: '10:15:02', level: 'error', line: 'Request failed' },
+]
+
+// Exercise real live panels against deterministic replies without a desktop relay.
+export default function LiveWorkspaceFixture() {
+  const [mounted, setMounted] = useState(true)
+  const [logs, setLogs] = useState(records)
+  const [tweaks, setTweaks] = useState(snapshot.tweaks)
+  const [inspection, setInspection] = useState<Inspection>({ picking: false })
+
+  async function send(command: Command): Promise<Outcome> {
+    switch (command.type) {
+      case 'action.run':
+        return command.id === 'refresh'
+          ? { ok: false, message: 'Network offline' }
+          : { ok: true, result: command.input }
+      case 'inspect.start':
+      case 'inspect.cancel':
+        if (!mounted) {
+          return { ok: false, message: 'Element picking is unavailable.' }
+        }
+
+        setInspection({ ...inspection, picking: command.type === 'inspect.start' })
+        break
+      case 'inspect.clear':
+        setInspection({ picking: false })
+        break
+      case 'tweak.set':
+      case 'tweak.revert': {
+        const override = command.type === 'tweak.set' ? command.value : null
+
+        if (override === '') {
+          return { ok: false, message: 'Title cannot be empty.' }
+        }
+
+        setTweaks(tweaks.map((entry) => (entry.id === command.id ? { ...entry, override } : entry)))
+      }
+    }
+
+    return { ok: true }
+  }
+
+  return (
+    <main className="devtools">
+      <output data-testid="overrides">
+        {JSON.stringify(
+          Object.fromEntries(
+            tweaks
+              .filter((entry) => entry.override !== null)
+              .map((entry) => [entry.id, entry.override]),
+          ),
+        )}
+      </output>
+      <button type="button" onClick={() => setMounted(!mounted)}>
+        {mounted ? 'Unmount example' : 'Mount example'}
+      </button>
+      <BrowserPick onPick={setInspection} />
+      {inspection.picking && (
+        <button
+          type="button"
+          onClick={() =>
+            setInspection({
+              picking: false,
+              element: {
+                id: 1,
+                name: 'ScoreBadge',
+                selector: 'span.score',
+                classes: ['score'],
+                tweakIds: ['step'],
+                props: { theme: { tone: 'warm' }, counts: [17, 22] },
+                styles: { padding: '16px', display: 'inline-block' },
+              },
+            })
+          }
+        >
+          Select badge in app
+        </button>
+      )}
+      <WorkspaceTabs
+        mode="live"
+        session={{
+          id: 'demo',
+          label: 'Web',
+          snapshot: mounted
+            ? { ...snapshot, tweaks, inspection }
+            : { actions: [], tweaks: [], inspection: { picking: false } },
+        }}
+        logs={logs}
+        clearLogs={() => setLogs([])}
+        send={send}
+      />
+    </main>
+  )
+}
