@@ -16,28 +16,26 @@ export function PreviewStyles({ session }: { session: Session }) {
   return (
     <div className={styles.tabGrid}>
       <EditorToolbar label="Filter properties" query={query} setQuery={setQuery} session={session}>
-        <Menu.Root>
-          <Menu.Trigger className={cx(styles.button, styles.iconButton)} aria-label="Pick element">
-            <Icon name="pick" />
-          </Menu.Trigger>
-          <Menu.Popup className={styles.menu} align="end">
-            {sampleElements.map((item, index) => (
-              <Menu.Item
-                className={styles.menuItem}
-                key={item.selector}
-                aria-current={index === element}
-                onClick={() => {
-                  setElement(index)
-                  setQuery('')
-                  setExpanded(false)
-                }}
-              >
+        <Menu
+          label="Pick element"
+          compact
+          actions={sampleElements.map((item, index) => ({
+            label: item.name + ' ' + item.selector,
+            current: index === element,
+            content: (
+              <>
                 {item.name} <code>{item.selector}</code>
-                {index === element && <Icon name="check" />}
-              </Menu.Item>
-            ))}
-          </Menu.Popup>
-        </Menu.Root>
+              </>
+            ),
+            run: () => {
+              setElement(index)
+              setQuery('')
+              setExpanded(false)
+            },
+          }))}
+        >
+          <Icon name="pick" />
+        </Menu>
       </EditorToolbar>
       {sampleElements.map((item, index) => (
         <StyleProperties

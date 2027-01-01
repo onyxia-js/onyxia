@@ -261,11 +261,10 @@ test(
       await tab('Logs').tap()
       await waitFor(app.getByText('iOS record'), 'iOS log')
       await expect(app.getByText('Web record')).toHaveCount(0)
-      // Native menu items enter the accessibility tree before the popup finishes opening.
       await app.getByText('App session').tap()
-      await app.clock.advance(300)
+      await app.clock.settle()
       await app.getByRole('menuitem', { name: 'Relay Test · Web' }).tap()
-      await app.clock.advance(300)
+      await app.clock.settle()
       await waitFor(app.getByText('Relay Test · Web'), 'active session name')
       await tab('Logs').tap()
       await waitFor(app.getByText('Web record'), 'log restored after menu switch')

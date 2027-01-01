@@ -299,3 +299,21 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'keyboard users can dismiss the session menu or switch to its last entry',
+  async () => {
+    const { app, tap } = await workspace('/devtools-preview')
+    const current = 'App session, Web One Sandbox'
+
+    await tap(current)
+    await tap(current)
+    await tap('ArrowDown, End, Escape')
+    await expect(app.getByRole('menu')).toHaveCount(0)
+    await expect(app.getByTestId('focus')).toHaveText(current)
+    await tap('ArrowDown, End, Enter')
+    await expect(app.getByRole('button', { name: 'App session, iOS One Sandbox' })).toExist()
+    await expect(app.getByRole('menu')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)

@@ -1,4 +1,3 @@
-import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
 import { useWindow } from 'one/desktop'
 import { Menu } from './menu.js'
@@ -57,29 +56,25 @@ export function LiveDevtools({
         }
       >
         {current && sessions.length > 1 ? (
-          <Menu.Root>
-            <Menu.Trigger
-              className={cx(styles.button, styles.sessionTrigger)}
-              aria-label="App session"
-            >
-              <SessionIcon label={current.label} />
-              <span className={styles.projectName}>{sessionName(current)}</span>
-              <Icon name="down" />
-            </Menu.Trigger>
-            <Menu.Popup className={cx(styles.menu, styles.sessionMenu)} align="start">
-              {sessions.map((session) => (
-                <Menu.Item
-                  className={styles.menuItem}
-                  key={sessionKey(session)}
-                  onClick={() => setSelected(sessionKey(session))}
-                >
-                  <span className={styles.fill}>{sessionName(session)}</span>
+          <Menu
+            label="App session"
+            align="start"
+            actions={sessions.map((session) => ({
+              label: sessionName(session),
+              current: session === current,
+              run: () => setSelected(sessionKey(session)),
+              content: (
+                <>
                   <SessionIcon label={session.label} />
-                  {current === session && <Icon name="check" />}
-                </Menu.Item>
-              ))}
-            </Menu.Popup>
-          </Menu.Root>
+                  <span className={styles.fill}>{sessionName(session)}</span>
+                </>
+              ),
+            }))}
+          >
+            <SessionIcon label={current.label} />
+            <span className={styles.projectName}>{sessionName(current)}</span>
+            <Icon name="down" />
+          </Menu>
         ) : (
           <div className={styles.sessionHeading}>
             {current && <SessionIcon label={current.label} />}

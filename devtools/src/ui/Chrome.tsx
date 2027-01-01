@@ -73,19 +73,24 @@ export function ProjectBar({
     <header className={styles.projectBar}>
       {children}
       {path && (
-        <Menu.Root>
-          <Menu.Trigger
-            className={cx(styles.button, styles.iconButton)}
-            aria-label="Project actions"
-          >
-            <Icon name="dots" />
-          </Menu.Trigger>
-          <Menu.Popup className={styles.menu} align="start">
-            <Menu.Item className={styles.menuItem} onClick={() => copy(path)}>
-              <Icon name="copy" /> Copy project path
-            </Menu.Item>
-          </Menu.Popup>
-        </Menu.Root>
+        <Menu
+          label="Project actions"
+          compact
+          actions={[
+            {
+              label: 'Copy project path',
+              run: () => copy(path),
+              content: (
+                <>
+                  <Icon name="copy" />
+                  Copy project path
+                </>
+              ),
+            },
+          ]}
+        >
+          <Icon name="dots" />
+        </Menu>
       )}
       <span className={styles.projectFeedback} role="status">
         {copied === undefined ? '' : copied ? 'Path copied' : 'Could not copy path'}

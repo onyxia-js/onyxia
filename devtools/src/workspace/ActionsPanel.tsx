@@ -141,22 +141,16 @@ export function ActionsPanel({
       </div>
       {results.length > 0 && (
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
-          <Menu.Root>
-            <Menu.Trigger className={styles.button}>
-              Results <Icon name="down" />
-            </Menu.Trigger>
-            <Menu.Popup className={styles.menu} side="top" align="end">
-              {results.map(({ action }) => (
-                <Menu.Item
-                  className={styles.menuItem}
-                  key={action.id}
-                  onClick={() => setDetail(action.id)}
-                >
-                  {action.title}
-                </Menu.Item>
-              ))}
-            </Menu.Popup>
-          </Menu.Root>
+          <Menu
+            label="Results"
+            above
+            actions={results.map(({ action }) => ({
+              label: action.title,
+              run: () => setDetail(action.id),
+            }))}
+          >
+            Results <Icon name="down" />
+          </Menu>
         </footer>
       )}
     </div>

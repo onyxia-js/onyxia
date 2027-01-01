@@ -97,27 +97,28 @@ export function DevtoolsPreview({
   return (
     <main className={styles.devtools}>
       <ProjectBar path={projectPath} onKeepOnTopChange={onKeepOnTopChange}>
-        <Menu.Root>
-          <Menu.Trigger
-            className={cx(styles.button, styles.sessionTrigger)}
-            aria-label={`App session, ${session.platform} ${session.name}`}
-          >
-            <span className={styles.sessionPlatformIcon}>
-              <Icon name={session.icon} />
-            </span>
-            <span className={styles.projectName}>{session.name}</span>
-            <Icon name="down" />
-          </Menu.Trigger>
-          <Menu.Popup className={cx(styles.menu, styles.sessionMenu)} align="start">
-            {sessions.map((item) => (
-              <Menu.Item className={styles.menuItem} key={item.id} onClick={() => setSession(item)}>
+        <Menu
+          label={`App session, ${session.platform} ${session.name}`}
+          align="start"
+          actions={sessions.map((item) => ({
+            label: item.name + ' ' + item.platform,
+            current: item.id === session.id,
+            run: () => setSession(item),
+            content: (
+              <>
                 <Icon name={item.icon} />
-                {item.name} <span className={styles.meta}>{item.platform}</span>
-                {item.id === session.id && <Icon name="check" />}
-              </Menu.Item>
-            ))}
-          </Menu.Popup>
-        </Menu.Root>
+                {item.name}
+                <span className={styles.meta}>{item.platform}</span>
+              </>
+            ),
+          }))}
+        >
+          <span className={styles.sessionPlatformIcon}>
+            <Icon name={session.icon} />
+          </span>
+          <span className={styles.projectName}>{session.name}</span>
+          <Icon name="down" />
+        </Menu>
         <span className={styles.badge}>Preview</span>
       </ProjectBar>
 

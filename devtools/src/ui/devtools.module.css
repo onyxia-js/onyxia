@@ -168,7 +168,6 @@
   color: var(--dt-color-text-muted);
 }
 
-.sessionTrigger,
 .sessionHeading {
   min-width: 0;
   flex-shrink: 1;
@@ -336,26 +335,27 @@ input.input,
   line-height: 16px;
 }
 
-.sessionMenu {
-  max-width: 94vw;
-  overflow-wrap: anywhere;
-  max-height: 280px;
-  overflow-y: auto;
+.choice.commandMenu {
+  flex: 0 1 auto;
 }
 
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.commandMenu > .button {
+  max-width: 100%;
+}
+
+.choiceList.menuStart {
+  left: 0;
+  right: auto;
+}
+
+.button.menuItem {
+  justify-content: flex-start;
   min-height: 24px;
   padding: 4px 7px;
   border-radius: 4px;
-  cursor: pointer;
-}
-
-.menuItem[data-highlighted],
-.menuItem:hover {
-  background-color: var(--dt-color-surface-hover);
+  text-align: left;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
 }
 
 .tabs,
@@ -1230,6 +1230,7 @@ input.input,
   width: 100%;
   height: 2em;
   font-size: 12px;
+  line-height: 1.3333;
   text-align: left;
 }
 
@@ -1269,6 +1270,8 @@ input.input,
   color: var(--dt-color-chip-text);
 }
 
+.button.menuItem[data-active],
+.button.menuItem:hover,
 .choiceItem[data-active],
 .button.choiceItem:hover {
   color: var(--dt-color-chip-text);

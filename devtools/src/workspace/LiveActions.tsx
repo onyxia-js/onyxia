@@ -153,18 +153,16 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       ) : (
         results.length > 0 && (
           <footer className={cx(styles.footerCell, styles.actionFooter)}>
-            <Menu.Root>
-              <Menu.Trigger className={styles.button}>
-                Results <Icon name="down" />
-              </Menu.Trigger>
-              <Menu.Popup className={styles.menu} side="top" align="end">
-                {results.map(({ id, title }) => (
-                  <Menu.Item key={id} className={styles.menuItem} onClick={() => setShowResult(id)}>
-                    {title}
-                  </Menu.Item>
-                ))}
-              </Menu.Popup>
-            </Menu.Root>
+            <Menu
+              label="Results"
+              above
+              actions={results.map(({ id, title }) => ({
+                label: title,
+                run: () => setShowResult(id),
+              }))}
+            >
+              Results <Icon name="down" />
+            </Menu>
           </footer>
         )
       )}
