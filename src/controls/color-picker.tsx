@@ -255,6 +255,10 @@ export function useColorField({
     },
     onBlur: finish,
     onKeyDown: (event) => {
+      if (event.defaultPrevented || event.nativeEvent.isComposing) {
+        return
+      }
+
       if (event.key === 'Enter') {
         event.preventDefault()
         finish()

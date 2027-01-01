@@ -11,6 +11,35 @@ export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
   const denyCopy = useRef<(() => void) | null>(null)
   const pendingRequests = useRef<((status: number) => void)[]>([])
 
+  // An outside toolbar tap dismisses the color popup and commits on blur.
+  useEffect(() => {
+    if (inputs !== 'color-ime') {
+      return
+    }
+
+    function compose(event: Event) {
+      const input = event.target
+
+      if (input instanceof HTMLInputElement && input.getAttribute('aria-label') === 'Color value') {
+        queueMicrotask(() => {
+          const allowed = input.dispatchEvent(
+            new KeyboardEvent('keydown', {
+              key: 'Enter',
+              isComposing: true,
+              bubbles: true,
+              cancelable: true,
+            }),
+          )
+
+          setMetrics(allowed ? 'Composing' : 'Prevented')
+        })
+      }
+    }
+
+    document.addEventListener('input', compose)
+    return () => document.removeEventListener('input', compose)
+  }, [inputs])
+
   useEffect(() => {
     if (inputs !== 'requests') {
       return

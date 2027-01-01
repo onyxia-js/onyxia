@@ -715,6 +715,25 @@ test(
 )
 
 test(
+  'color input leaves Enter to the input method until composition finishes',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=color-ime', width: 580, height: 820 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const values = app.getByTestId('overrides')
+
+    await app.getByRole('tab', { name: 'Tweaks' }).tap()
+    await app.getByRole('textbox', { name: 'Filter tweaks' }).fill('accent')
+    await button('Edit Accent, #2563eb').tap()
+    await app.getByRole('textbox', { name: 'Color value' }).fill('#123456')
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Composing')
+    await expect(values).toHaveText('{}')
+    await button('Close color picker').tap()
+    await expect(values).toHaveText('{"accent":"#123456"}')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'the color area and sliders commit consecutive edits without closing the picker',
   async () => {
     const app = await open({ path: '/devtools-live', width: 380, height: 500, appearance: 'dark' })

@@ -457,6 +457,15 @@ test('custom color controls discard drafts and commit keyboard edits', async () 
     },
     async (read) => {
       await act(() => read().field.onChange({ currentTarget: { value: '#000' } } as any))
+      for (const key of ['Enter', 'Escape']) {
+        const event = press(key)
+
+        event.nativeEvent.isComposing = true
+        await act(() => read().field.onKeyDown(event))
+        expect(read().field.value).toBe('#000')
+        expect(commits).toEqual([])
+      }
+
       await act(() => read().field.onKeyDown(press('Escape')))
       expect(read().field.value).toBe('#ff0000')
       await act(() => read().area.onKeyDown(press('ArrowDown')))
