@@ -31,7 +31,7 @@ Choose `web` (default), `ios`, `android`, `macos` or `linux`, with `light` (defa
 
 One read-only server listens on 127.0.0.1:47831. Restart it after changing recipes or switching projects or variants. Use **Reload** after saving files. Choose a group and use **Search captures** to match a title, recipe ID, source or output path, status, media kind, platform or appearance. For example, type `missing` to find captures that still need media. When titles repeat, check the recipe ID under the title. **Back to gallery** keeps your group and query. **Clear search** keeps the group. If the server switches to a different project name, **Reload** opens that project’s full catalog and clears the previous search and selection.
 
-Select an entry for its source and output path. **Export** saves a copy. Stale means a project source file is newer than the media, a conservative hint that can include unrelated changes.
+Click a screenshot, a missing-file card or the heading above a video to see its source and output path. Video playback controls work directly in the grid. **Export** saves a copy. Stale means a project source file is newer than the media, a conservative hint that can include unrelated changes.
 
 ## Agent capture workflow
 

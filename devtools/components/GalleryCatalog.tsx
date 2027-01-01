@@ -1,3 +1,4 @@
+import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
 import { Video } from 'onyxia/video'
 import { useEffect, useState } from 'react'
@@ -189,48 +190,63 @@ export function GalleryCatalog({
         {visible.map((entry) => {
           const url = host + '/' + entry.media + '?v=' + entry.updated
 
+          const summary = (
+            <span className={styles.summary}>
+              <span className={styles.metadata}>
+                {kindLabel[entry.kind]} · {entry.platform} · {entry.appearance}
+              </span>
+              <span className={styles.status} data-status={entry.status}>
+                {entry.status}
+              </span>
+            </span>
+          )
+
+          const shot = entry.kind === 'shot' && entry.media && (
+            <img className={styles.media} src={url} alt={entry.title} />
+          )
+
           return (
             <article className={current ? styles.preview : styles.card} key={entry.id}>
               {current ? (
-                <strong>{entry.title}</strong>
+                <>
+                  <strong>{entry.title}</strong>
+                  {summary}
+                  {shot}
+                </>
               ) : (
                 <button
+                  type="button"
+                  className={styles.openCapture}
                   aria-label={
                     titles.get(entry.title) === 1 ? entry.title : entry.title + ', ' + entry.id
                   }
                   onClick={() => select(entry.id)}
                 >
-                  {entry.title}
+                  <span className={styles.cardTitle}>
+                    <strong>{entry.title}</strong>
+                    <Icon name="right" />
+                  </span>
+                  <code className={styles.identifier}>{entry.id}</code>
+                  {summary}
+                  {shot}
+                  {!entry.media && (
+                    <span className={styles.missing}>
+                      <strong>Expected file</strong>
+                      <code>{entry.output}</code>
+                    </span>
+                  )}
                 </button>
               )}
-              {!current && <code className={styles.identifier}>{entry.id}</code>}
-              <div className={styles.summary}>
-                <span className={styles.metadata}>
-                  {kindLabel[entry.kind]} · {entry.platform} · {entry.appearance}
-                </span>
-                <span className={styles.status} data-status={entry.status}>
-                  {entry.status}
-                </span>
-              </div>
-              {!entry.media && !current && (
-                <div className={styles.missing}>
-                  <strong>Expected file</strong>
-                  <code>{entry.output}</code>
-                </div>
+              {entry.media && entry.kind === 'video' && (
+                <Video
+                  key={url}
+                  label={entry.title}
+                  muted
+                  src={url}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+                  surfaceStyle={{ width: '100%', aspectRatio: 1.5, maxHeight: 360 }}
+                />
               )}
-              {entry.media &&
-                (entry.kind === 'video' ? (
-                  <Video
-                    key={url}
-                    label={entry.title}
-                    muted
-                    src={url}
-                    style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-                    surfaceStyle={{ width: '100%', aspectRatio: 1.5, maxHeight: 360 }}
-                  />
-                ) : (
-                  <img className={styles.media} src={url} alt={entry.title} />
-                ))}
               {current && (
                 <p>
                   {entry.source} · {entry.id}
