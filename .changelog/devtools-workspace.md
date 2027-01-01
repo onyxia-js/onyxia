@@ -38,7 +38,7 @@ Run a [component preview test](https://github.com/onyxia-js/onyxia/blob/main/dev
 bun run onyxia-preview --test tests/window.one.test.ts --target macos
 ```
 
-In [Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md), search within a group by title, recipe ID, source, status or media kind. Recipe IDs distinguish captures with the same title. Open a video by its title above the playback controls. Reloading a catalog that no longer contains the selected group returns you to all captures.
+In [Gallery](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md), search within a group by title, recipe ID, path, status, media kind, platform or appearance. Missing captures show the expected file path. Recipe IDs distinguish captures with the same title. Open a video by its title above the playback controls. Reloading a different project clears the previous selection and filters.
 
 ```sh
 onyxia-gallery serve

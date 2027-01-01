@@ -19,6 +19,8 @@ type Entry = {
 
 type Catalog = { project: string; entries: Entry[] }
 
+const kindLabel = { shot: 'Screenshot', video: 'Video' }
+
 export function GalleryCatalog({
   host,
   save,
@@ -50,8 +52,15 @@ export function GalleryCatalog({
 
       const next = (await response.json()) as Catalog
 
-      setFilter((group) => (next.entries.some((entry) => entry.group === group) ? group : ''))
-      select((id) => (next.entries.some((entry) => entry.id === id) ? id : ''))
+      // Recipe IDs are only unique within the project that served them.
+      if (catalog && catalog.project !== next.project) {
+        setFilter('')
+        select('')
+        setQuery('')
+      } else {
+        setFilter((group) => (next.entries.some((entry) => entry.group === group) ? group : ''))
+        select((id) => (next.entries.some((entry) => entry.id === id) ? id : ''))
+      }
 
       setCatalog(next)
     } catch {
@@ -107,9 +116,16 @@ export function GalleryCatalog({
 
         return (
           !search ||
-          [entry.title, entry.id, entry.source, entry.status, entry.kind].some((field) =>
-            field.toLowerCase().includes(search),
-          )
+          [
+            entry.title,
+            entry.id,
+            entry.source,
+            entry.output,
+            entry.status,
+            kindLabel[entry.kind],
+            entry.platform,
+            entry.appearance,
+          ].some((field) => field.toLowerCase().includes(search))
         )
       })
 
@@ -119,6 +135,13 @@ export function GalleryCatalog({
         <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
         {!current && entries.length > 0 && (
           <>
+            <span className={styles.metadata} role="status">
+              {visible.length === entries.length
+                ? entries.length === 1
+                  ? '1 capture'
+                  : entries.length + ' captures'
+                : visible.length + ' of ' + entries.length}
+            </span>
             <input
               className={styles.search}
               aria-label="Search captures"
@@ -162,7 +185,7 @@ export function GalleryCatalog({
         </nav>
       )}
       {!busy && entries.length > 0 && !visible.length && <p role="status">No matching captures.</p>}
-      <section className={styles.grid}>
+      <section className={styles.grid} key={catalog?.project}>
         {visible.map((entry) => {
           const url = host + '/' + entry.media + '?v=' + entry.updated
 
@@ -181,9 +204,20 @@ export function GalleryCatalog({
                 </button>
               )}
               {!current && <code className={styles.identifier}>{entry.id}</code>}
-              <span className={styles.metadata}>
-                {entry.kind} · {entry.platform} · {entry.appearance} · {entry.status}
-              </span>
+              <div className={styles.summary}>
+                <span className={styles.metadata}>
+                  {kindLabel[entry.kind]} · {entry.platform} · {entry.appearance}
+                </span>
+                <span className={styles.status} data-status={entry.status}>
+                  {entry.status}
+                </span>
+              </div>
+              {!entry.media && !current && (
+                <div className={styles.missing}>
+                  <strong>Expected file</strong>
+                  <code>{entry.output}</code>
+                </div>
+              )}
               {entry.media &&
                 (entry.kind === 'video' ? (
                   <Video

@@ -43,6 +43,7 @@ test(
     }
 
     let entries = [shot, missing, video]
+    let project = 'Gallery fixture'
     let online = false
     let exported = false
     const server = Bun.serve({
@@ -65,9 +66,7 @@ test(
           return new Response(Bun.file('../sandbox/public/video/clip.mp4'))
         }
 
-        return online
-          ? Response.json({ project: 'Gallery fixture', entries })
-          : new Response(null, { status: 503 })
+        return online ? Response.json({ project, entries }) : new Response(null, { status: 503 })
       },
     })
 
@@ -85,6 +84,9 @@ test(
       await button('Reload').tap()
       await waitFor(button('Home view'), 'reloaded catalog')
 
+      await app.clock.settle()
+      await expect(app.getByText('3 captures')).toExist()
+      await expect(app.getByText('Expected file')).toExist()
       await button('Checkout').tap()
       await expect(button('Home view')).toHaveCount(0)
       await app.getByRole('textbox', { name: 'Search captures' }).fill('missing')
@@ -108,10 +110,20 @@ test(
       await button('Back to gallery').tap()
       await button('All captures').tap()
       await button('Home').tap()
+      await app.getByRole('textbox', { name: 'Search captures' }).fill('home')
+      await waitFor(button('Clear search'), 'filtered home')
       await button('Home view').tap()
       await button('Export').tap()
       await waitFor(app.getByText('Unable to export media.'), 'export failure')
       expect(exported).toBe(true)
+      project = 'Second project'
+      await button('Reload').tap()
+      await waitFor(app.getByText('Second project'), 'replacement catalog')
+      await expect(button('Clear search')).toHaveCount(0)
+      await expect(button('Back to gallery')).toHaveCount(0)
+      await expect(button('Empty basket')).toExist()
+      await button('Home').tap()
+      await button('Home view').tap()
       entries = [missing]
       await button('Reload').tap()
       await waitFor(button('Empty basket'), 'updated captures after selected group disappears')
