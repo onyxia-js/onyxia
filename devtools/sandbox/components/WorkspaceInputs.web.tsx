@@ -310,7 +310,7 @@ export function WorkspaceInputs() {
     }
 
     const fields = document.querySelectorAll(
-      '[role="tabpanel"] input:not([type="range"], [type="checkbox"]), [role="tabpanel"] button[role="combobox"]',
+      '[role="tabpanel"] textarea, [role="tabpanel"] input:not([type="range"], [type="checkbox"]), [role="tabpanel"] button[role="combobox"]',
     )
 
     const sizes = new Set<string>()

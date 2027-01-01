@@ -1,6 +1,6 @@
 import { type ReactNode, type Ref, type RefObject, useEffect, useId, useRef } from 'react'
 import type { AppCommandInfo, AppCommandField } from 'onyxia/app-commands'
-import { Switch } from 'onyxia/controls'
+import { Switch, TextArea } from 'onyxia/controls'
 import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
 import { cx } from 'onyxia/cx'
@@ -109,6 +109,7 @@ function Field(props: FieldProps) {
   const { name, path, field, draft, disabled, error, change, remove, added } = props
   const invalid = error?.path === path
   const input = useRef<HTMLInputElement>(null)
+  const text = useRef<HTMLTextAreaElement>(null)
   const hint =
     !field && draft.kind === 'text' ? (draft.numeric ? 'Number' : 'Text') : fieldHint(field)
 
@@ -121,6 +122,14 @@ function Field(props: FieldProps) {
       .filter(Boolean)
       .join(' ') || undefined
 
+  const controlProps = {
+    'aria-label': path,
+    disabled,
+    'aria-invalid': invalid,
+    'aria-required': required,
+    'aria-describedby': describedBy,
+  }
+
   const row = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const addedChild = useRef<Argument | null>(null)
@@ -131,7 +140,7 @@ function Field(props: FieldProps) {
     if (focusAfterRender.current) {
       focusAfterRender.current = false
 
-      const control = input.current ?? button.current
+      const control = input.current ?? text.current ?? button.current
 
       control?.focus()
     }
@@ -150,7 +159,7 @@ function Field(props: FieldProps) {
       added.current = null
     }
 
-    const control = input.current ?? button.current
+    const control = input.current ?? text.current ?? button.current
 
     control?.focus()
 
@@ -197,23 +206,28 @@ function Field(props: FieldProps) {
           {field.description}
         </p>
       )}
-      {draft.kind === 'text' && (
-        <input
-          ref={input}
-          className={styles.input}
-          aria-label={path}
-          disabled={disabled}
-          aria-invalid={invalid}
-          aria-required={required}
-          aria-describedby={describedBy}
-          value={draft.text ?? ''}
-          inputMode={draft.numeric ? 'decimal' : 'text'}
-          placeholder={
-            field?.type === 'integer' ? 'Whole number' : draft.numeric ? 'Number' : undefined
-          }
-          onInput={(event) => change({ ...draft, text: event.currentTarget.value })}
-        />
-      )}
+      {draft.kind === 'text' &&
+        (draft.numeric ? (
+          <input
+            ref={input}
+            className={styles.input}
+            {...controlProps}
+            value={draft.text ?? ''}
+            inputMode="decimal"
+            placeholder={field?.type === 'integer' ? 'Whole number' : 'Number'}
+            onInput={(event) => change({ ...draft, text: event.currentTarget.value })}
+          />
+        ) : (
+          <TextArea
+            ref={text}
+            rows={1}
+            style={{ height: 'auto' }}
+            className={cx(styles.input, styles.growingText)}
+            {...controlProps}
+            value={draft.text ?? ''}
+            onValueChange={(value) => change({ ...draft, text: value })}
+          />
+        ))}
       {draft.kind === 'choice' && (
         <Choice
           ref={button}

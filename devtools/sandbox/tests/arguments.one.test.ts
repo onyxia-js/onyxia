@@ -410,3 +410,40 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'multiline action text keeps line breaks through draft recovery and submission',
+  async () => {
+    const { app, button, field, run } = await openProfileAction(
+      'Set metadata',
+      '/devtools-live?inputs',
+    )
+
+    const note = 'First paragraph.\n\nSecond paragraph.'
+
+    await field('Properties property name').fill('note')
+    await button('Add Properties').tap()
+
+    const checkHeight = async (height: number) => {
+      await button('Measure panel').tap()
+
+      const metrics = await app.getByTestId('panel-metrics').text()
+
+      expect(metrics.includes('textarea ' + height + '/12px')).toBe(true)
+    }
+
+    await checkHeight(24)
+    await field('Properties.note').fill(note)
+    await checkHeight(54)
+    await button('Back to actions').tap()
+    await button('Configure Set metadata, Draft').tap()
+    await app.getByRole('combobox', { name: 'Audience' }).tap()
+    await app.getByRole('option', { name: 'Team' }).tap()
+    await run.tap()
+    await button('Details').tap()
+    await expect(
+      app.getByText(JSON.stringify({ Properties: { note }, Audience: 'Team' }, null, 2)),
+    ).toExist()
+  },
+  { targets: ['web'] },
+)

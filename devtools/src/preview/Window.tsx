@@ -118,7 +118,7 @@ function Field({
           <Choice label={name} value={value} options={options} onChange={change} />
         ) : typeof value === 'string' ? (
           <TextArea
-            className={cx(styles.input, styles.previewText)}
+            className={cx(styles.input, styles.growingText)}
             classNames={{ field: styles.fill }}
             style={{ height: 'auto' }}
             aria-label={name}

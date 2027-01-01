@@ -1373,7 +1373,7 @@ input.input,
   background-color: var(--dt-color-chip-surface);
 }
 
-.previewText {
+.growingText {
   min-height: 24px;
   max-height: 104px;
   width: 100%;
