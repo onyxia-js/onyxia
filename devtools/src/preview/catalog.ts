@@ -99,6 +99,7 @@ export function generateCatalog(root: string, include: readonly string[] = ['**/
 
   const sources = new Map<string, string>()
   const entries = []
+  const targets = new Map<string, string[]>()
 
   for (const path of [...paths].sort()) {
     const source = relative(root, path)
@@ -106,6 +107,11 @@ export function generateCatalog(root: string, include: readonly string[] = ['**/
 
     for (const [exportName, line] of discover(path)) {
       sources.set(source, path)
+
+      const names = targets.get(source) ?? []
+
+      names.push(exportName)
+      targets.set(source, names)
 
       const entry = {
         id: groupId + '#' + exportName,
@@ -132,5 +138,5 @@ export function generateCatalog(root: string, include: readonly string[] = ['**/
     entries.join(',\n') +
     ']\n'
 
-  return { contents, sources }
+  return { contents, sources, targets }
 }

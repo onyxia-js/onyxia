@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { devtoolsPlugin } from '@onyxia-js/devtools'
+import { devtoolsPlugin, previewPlugins } from '@onyxia-js/devtools'
 import { preview } from '@onyxia-js/devtools/preview'
 
 test('static catalog, lazy evaluation, stable names, external includes and production exclusion', async () => {
@@ -174,6 +174,41 @@ test('preview help and malformed test invocations never load the app or launch O
       )
 
       expect(await Bun.file(join(root, 'loaded')).exists()).toBe(false)
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('service substitution applies to transitive preview imports only', async () => {
+  const root = await mkdtemp(join(import.meta.dir, '.services-'))
+
+  try {
+    await mkdir(join(root, 'ui'))
+    await writeFile(join(root, 'app.ts'), "export const checkout='live checkout'")
+    await writeFile(join(root, 'mock.ts'), "export const checkout='fake checkout'")
+    await writeFile(join(root, 'ui/summary.ts'), "export {checkout} from '../app'")
+
+    const main = join(root, 'main.ts')
+
+    await writeFile(main, "import {checkout} from './ui/summary'; console.log(checkout)")
+
+    const plugin = devtoolsPlugin({
+      root,
+      modules: ['@onyxia-js/devtools/preview'],
+      previews: { mocks: { './app': './mock.ts' } },
+    })
+
+    for (const preview of [true, false]) {
+      const build = await Bun.build({
+        entrypoints: [main],
+        plugins: preview ? previewPlugins([plugin]) : [plugin],
+      })
+
+      const result = await build.outputs[0].text()
+
+      expect(result).toContain(preview ? 'fake checkout' : 'live checkout')
+      expect(result).not.toContain(preview ? 'live checkout' : 'fake checkout')
     }
   } finally {
     await rm(root, { recursive: true, force: true })

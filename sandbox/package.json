@@ -6,6 +6,7 @@
     "dev": "panda build && one dev",
     "preview": "bun ../devtools/dist/preview/cli.js",
     "test:preview": "bun ../devtools/dist/preview/cli.js --test scripts/preview-test.ts",
+    "test:mockups": "node scripts/mockup-browser.mjs",
     "panda:dev": "panda dev",
     "panda:build": "panda build",
     "iroh:desktop": "bun scripts/iroh-desktop.ts",

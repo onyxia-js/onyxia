@@ -11,7 +11,9 @@
     ]
   },
   "files": [
+    "src/css-modules.d.ts",
     "src/bridge/web/index.web.ts",
+    "src/preview/Review.web.tsx",
     "src/relay.ts"
   ],
   "include": [],

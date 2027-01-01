@@ -5,6 +5,7 @@ export default {
     plugins: [
       devtoolsPlugin({
         root: import.meta.dir,
+        previews: { mocks: { './app/checkout': './mocks/checkout.ts' } },
         modules: [
           '@onyxia-js/devtools/preview',
           '@onyxia-js/devtools/workspace',

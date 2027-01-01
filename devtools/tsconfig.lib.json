@@ -29,6 +29,7 @@
   ],
   "exclude": [
     "src/bridge/web",
+    "src/preview/Review.web.tsx",
     "src/relay.ts"
   ]
 }

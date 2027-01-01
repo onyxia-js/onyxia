@@ -161,6 +161,128 @@ bun run sandbox --target android
 
 Both targets launch native apps. `ios-simulator` uses the configured iPhone 18 Pro simulator and supports live reload. `android` builds a debug APK, installs it with ADB, and launches it on a single USB-connected Android device. The Android build requires an Android-capable One CLI on x86_64 Linux with the Android SDK, NDK, and Java installed.
 
+## Review a mockup in a browser
+
+Create a draft in `temp/mockups/` under the One app root. Ignore `/temp/mockups/` in Git. Keep reusable examples near their components and keep both kinds of preview outside routes and production imports. The default scan discovers both. Apps with custom preview globs must include `temp/mockups/**/*.preview.tsx`.
+
+### Substitute application services
+
+Enable previews in `one.config.ts`. Map an extensionless app-relative module path or exact package specifier to a replacement file. The standalone preview plugin redirects imports before module evaluation, including imports from nested components. Ordinary app builds keep the original module.
+
+```ts
+import { devtoolsPlugin } from '@onyxia-js/devtools'
+
+export default {
+  bun: {
+    plugins: [
+      devtoolsPlugin({
+        root: import.meta.dir,
+        modules: ['@onyxia-js/devtools/preview'],
+        previews: { mocks: { './app/checkout': './mocks/checkout.ts' } },
+      }),
+    ],
+  },
+}
+```
+
+Keep the public contract in the app. Use a type-only import in the mock so it cannot start the real service. The [checkout fixture](sandbox/mocks/checkout.ts) uses this pattern with a reactive singleton.
+
+```ts
+// app/checkout.ts
+export interface Checkout {
+  placeOrder(): Promise<string>
+}
+
+export const checkout: Checkout = {
+  async placeOrder() {
+    return (await fetch('/orders', { method: 'POST' })).text()
+  },
+}
+```
+
+```ts
+// mocks/checkout.ts
+import type { Checkout } from '../app/checkout'
+
+let count = 0
+export const checkout: Checkout = {
+  async placeOrder() {
+    return 'Simulated order ' + ++count
+  },
+}
+```
+
+Use consistent imports. A mapping for `./app/checkout` matches relative imports of that path with or without a JS or TS extension. Package aliases, directory index imports and platform-specific paths may need separate mappings. Restart after changing plugin options. A missing configured replacement fails the preview build. Unmapped imports, setup files and effects can still run real code. Share only trusted drafts and isolate storage, credentials and external traffic separately.
+
+### Compose real components
+
+The app component imports its usual singleton. In this example the preview supplies a callback to receive the order number.
+
+```tsx
+// components/Buy.tsx
+import { checkout } from '../app/checkout'
+
+export function Buy({ onOrder }: { onOrder: (receipt: string) => void }) {
+  return <button onClick={async () => onOrder(await checkout.placeOrder())}>Order</button>
+}
+```
+
+Export one named component per variant. Use `data-preview-component` on existing markup to label app components in **Inspect**. Register local actions in an effect and log simulated events with `usePreview()`. Return the cleanup from `register`.
+
+```tsx
+// temp/mockups/Checkout.preview.tsx
+import { useEffect, useState } from 'react'
+import { usePreview } from '@onyxia-js/devtools/preview'
+import { Buy } from '../../components/Buy'
+
+function Draft({ review }: { review: boolean }) {
+  const scope = usePreview()
+  const [message, set] = useState('')
+  const [ready, confirm] = useState(!review)
+  useEffect(() => scope.register('Decline', () => set('Payment declined')), [scope])
+  return (
+    <section>
+      {ready ? (
+        <div data-preview-component="Buy">
+          <Buy onOrder={receipt => { set(receipt); scope.log(receipt) }} />
+        </div>
+      ) : <button onClick={() => confirm(true)}>Review total</button>}
+      <p>{message}</p>
+    </section>
+  )
+}
+
+export function Direct() { return <Draft review={false} /> }
+export function WithReview() { return <Draft review /> }
+```
+
+### Open and revise the draft
+
+Run the first command to compare both variants or the second to open just one. The CLI opens the default browser or updates a connected review tab and prints its URL after the requested examples mount. A missing export, render failure or timeout returns an error.
+
+```sh
+bun run onyxia-preview open temp/mockups/Checkout.preview.tsx
+bun run onyxia-preview open temp/mockups/Checkout.preview.tsx --export WithReview
+```
+
+Each browser canvas has its own iframe, React tree, CSS, preview setup and module instances. Click **Order** in both variants. Each starts with simulated order 1. Select a canvas and use **Inspect → Decline** to change just that example. Click **Buy** in the component list to highlight it in the canvas. Change width, height or appearance in the footer. Reset one example or all to recreate their frames. Same-origin cookies and persistent storage remain shared. Browser previews use One web rendering.
+
+The local server stays available for edits in this app directory. Closing a tab leaves the server running. Stop it from the same directory. Use `serve` for a foreground host when debugging startup.
+
+```sh
+bun run onyxia-preview stop
+bun run onyxia-preview serve
+```
+
+In this repository, build both packages and run the [checkout comparison](sandbox/examples/Checkout.preview.tsx) from the root. Run the browser test with the sandbox dependencies and Playwright Chromium installed, or set `CHROME_PATH` to a local Chrome executable.
+
+```sh
+bun run build
+bun run --cwd devtools build
+(cd devtools/sandbox && bun ../dist/preview/cli.js open examples/Checkout.preview.tsx)
+bun run --cwd sandbox test:mockups
+```
+
 ## Component previews on macOS
 
 Run `bun run preview` in `devtools/` to open the sandbox examples in a separate One window. You can leave the sandbox and DevTools viewer running. The preview process needs no relay or pairing.

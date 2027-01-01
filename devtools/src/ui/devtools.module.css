@@ -1443,3 +1443,58 @@ input.input,
   width: 100%;
   field-sizing: content;
 }
+
+.mockupBar,
+.mockupTitle,
+.mockupModes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mockupBar {
+  padding: 10px 16px;
+  border-block: 1px solid var(--dt-color-border);
+}
+.mockupBar code {
+  font: 12px var(--mono);
+  color: var(--dt-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.mockupModes {
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--dt-color-surface-raised);
+}
+.mockupStage {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  overflow: auto;
+  justify-content: safe center;
+  align-content: safe center;
+  padding: 24px;
+  gap: 32px;
+  background: radial-gradient(var(--dt-color-border) 0.9px, transparent 1px) 0 0 / 15px 15px
+    var(--dt-color-surface-raised);
+}
+.mockupTitle {
+  margin-bottom: 10px;
+}
+.mockupTitle button:first-child {
+  font-size: 14px;
+  font-weight: 600;
+}
+.mockupFrame {
+  display: block;
+  border: 1px solid var(--dt-color-border-control);
+  border-radius: 12px;
+  background-color: light-dark(white, #17191f);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+.mockupHighlight {
+  outline: 2px solid #3b82f6 !important;
+  outline-offset: 3px;
+}

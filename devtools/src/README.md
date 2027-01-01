@@ -43,6 +43,20 @@ const plugin = devtoolsPlugin({
 })
 ```
 
+### Replace app services for standalone previews
+
+Set `previews.mocks` to redirect an app module during previews. Ordinary builds keep the real implementation. See the [browser mockup guide](../README.md#review-a-mockup-in-a-browser) for typed mocks, independent canvases and agent commands.
+
+```ts
+import { devtoolsPlugin } from '@onyxia-js/devtools'
+
+const plugin = devtoolsPlugin({
+  root: import.meta.dir,
+  modules: ['@onyxia-js/devtools/preview'],
+  previews: { mocks: { './app/checkout': './mocks/checkout.ts' } },
+})
+```
+
 ## API reference
 
 ```ts
@@ -57,6 +71,7 @@ Resolve DevTools modules, register their build hooks, and supply their tabs to t
 
 ```ts
 export function devtoolsPlugin({
+  previews,
   modules,
   panels,
   instrumentation,
@@ -95,6 +110,10 @@ export interface DevtoolsPluginOptions {
   panels?: readonly string[]
   instrumentation?: readonly string[]
   root?: string
+  previews?: {
+    include?: readonly string[]
+    mocks?: Readonly<Record<string, string>>
+  }
 }
 ```
 
@@ -111,3 +130,6 @@ export interface DevtoolsPluginOptions {
 
 - `root`
   Directory used to resolve module specifiers. Defaults to the working directory.
+
+- `previews`
+  Override discovery globs with `include` and map app-relative service imports or package names to replacement files with `mocks`.

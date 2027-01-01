@@ -1,7 +1,7 @@
 import { generateCatalog } from './preview/catalog.js'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { BunPlugin } from 'bun'
 
@@ -15,8 +15,13 @@ export interface DevtoolsPluginOptions {
   instrumentation?: readonly string[]
   /** Directory used to resolve module specifiers. Defaults to the working directory. */
   root?: string
-  /** Project-relative preview globs, replacing conventional discovery. */
-  previews?: { include?: readonly string[] }
+  /** Configure discovery and module replacements in standalone previews. */
+  previews?: {
+    /** App-relative patterns for named examples. */
+    include?: readonly string[]
+    /** App-relative import paths or package names mapped to preview-only replacement files. */
+    mocks?: Readonly<Record<string, string>>
+  }
 }
 
 /** A build-time contribution exported as `devtoolsModule` by a configured module. */
@@ -41,10 +46,10 @@ export function devtoolsPlugin({
   modules = [],
   panels = [],
   instrumentation = [],
-  root = process.cwd(),
+  root,
 }: DevtoolsPluginOptions): DevtoolsPlugin {
   let enabled = false
-  const projectRoot = resolve(root)
+  const projectRoot = resolve(root ?? process.cwd())
   const require = createRequire(resolve(projectRoot, 'package.json'))
   const panelIds = new Set(panels)
   const hookIds = new Set(instrumentation)
@@ -96,7 +101,30 @@ export function devtoolsPlugin({
 
   const registry = fileURLToPath(new URL('./ui/registry.js', import.meta.url))
 
-  function setup(build: Parameters<BunPlugin['setup']>[0], preview = false) {
+  function setup(build: Parameters<BunPlugin['setup']>[0], preview = false, appRoot = projectRoot) {
+    if (preview && previews?.mocks) {
+      const mocks = new Map<string, string>()
+
+      for (const [key, file] of Object.entries(previews.mocks)) {
+        const path = resolve(appRoot, file)
+
+        if (!existsSync(path)) {
+          throw Error('Missing preview mock: ' + file)
+        }
+
+        mocks.set(key.startsWith('.') ? resolve(appRoot, key) : key, path)
+      }
+
+      build.onResolve({ filter: /.*/ }, ({ path, importer }) => {
+        const key = path.startsWith('.') ? resolve(dirname(importer), path) : path
+        const replacement = mocks.get(key) ?? mocks.get(key.replace(/\.[jt]sx?$/, ''))
+
+        if (replacement) {
+          return { path: replacement }
+        }
+      })
+    }
+
     for (const contribution of contributions) {
       if (!preview || !contribution.productionOnly) {
         contribution.setup?.(build, projectRoot, preview)
@@ -118,17 +146,17 @@ export function devtoolsPlugin({
     name: 'onyxia-devtools',
     previewCatalog: enabled ? () => generateCatalog(projectRoot, previews?.include) : undefined,
     setup: (build) => setup(build),
-    setupPreview: (build) => setup(build, true),
+    setupPreview: (build, appRoot) => setup(build, true, root ? projectRoot : appRoot),
   }
 }
 
 type DevtoolsPlugin = BunPlugin & {
   previewCatalog?: () => ReturnType<typeof generateCatalog>
-  setupPreview: BunPlugin['setup']
+  setupPreview: (builder: Parameters<BunPlugin['setup']>[0], appRoot?: string) => void
 }
 
 /** Configure the dedicated One development host. */
-export function previewPlugins(plugins: BunPlugin[]): BunPlugin[] {
+export function previewPlugins(plugins: BunPlugin[], appRoot?: string): BunPlugin[] {
   // One may rebuild the previous graph before the next catalog scan.
   const removed: BunPlugin = {
     name: 'removed-preview',
@@ -145,7 +173,11 @@ export function previewPlugins(plugins: BunPlugin[]): BunPlugin[] {
     removed,
     ...plugins.map((plugin) =>
       plugin.name === 'onyxia-devtools' && 'setupPreview' in plugin
-        ? { name: plugin.name, setup: (plugin as DevtoolsPlugin).setupPreview }
+        ? {
+            name: plugin.name,
+            setup: (build: Parameters<BunPlugin['setup']>[0]) =>
+              (plugin as DevtoolsPlugin).setupPreview(build, appRoot),
+          }
         : plugin,
     ),
   ]

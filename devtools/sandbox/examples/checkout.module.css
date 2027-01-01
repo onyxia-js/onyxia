@@ -1,0 +1,77 @@
+.order,
+.choices,
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.order {
+  font: 14px/1.4 system-ui;
+  color: light-dark(#24241e, #f4f2e9);
+  min-height: 518px;
+}
+.order h1 {
+  font:
+    30px Georgia,
+    serif;
+  margin: 0;
+}
+.product {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #94948455;
+}
+.product p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.art {
+  width: 84px;
+  height: 108px;
+  background:
+    radial-gradient(circle at 65% 25%, #ef603b 12px, transparent 13px),
+    linear-gradient(150deg, #f2e4cb 48%, #638595 48% 60%, #18394f 60%);
+  border: 6px solid #fff6e5;
+  box-shadow: 0 2px 6px #33221144;
+}
+.order button {
+  font: inherit;
+  cursor: pointer;
+}
+.order > button,
+.choices button,
+.sheet > button {
+  padding: 16px;
+  border-radius: 10px;
+  background-color: transparent;
+  color: inherit;
+  border: 1px solid #94948488;
+  text-align: left;
+}
+.choices button[aria-pressed='true'] {
+  background-color: light-dark(#f0f5f0, #2b3b34);
+  border-color: light-dark(#214e43, #a4dbbe);
+}
+.summary {
+  margin-top: auto;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: #12191855;
+  display: flex;
+  align-items: flex-end;
+}
+.sheet {
+  flex: 1;
+  padding: 20px;
+  border-radius: 18px 18px 0 0;
+  background-color: light-dark(#fffefa, #1e2422);
+}
+.sheet > button:first-of-type {
+  text-align: center;
+  background-color: #214e43;
+  color: white;
+}

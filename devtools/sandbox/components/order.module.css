@@ -1,0 +1,19 @@
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 16px;
+}
+.total button {
+  padding: 14px;
+  background-color: #214e43;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.total span {
+  color: light-dark(#a13921, #ffbaa8);
+  font-size: 13px;
+}
