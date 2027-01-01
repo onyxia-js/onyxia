@@ -332,7 +332,7 @@ function Field(props: FieldProps) {
               setKind={(nextType) => change({ ...draft, nextType })}
               property={{
                 input,
-                errorId: invalid ? id + '-error' : undefined,
+                error: invalid ? error.message : undefined,
                 name: draft.propertyName ?? '',
                 exists: (key) => Object.hasOwn(draft.fields, key),
                 edit: (propertyName) => change({ ...draft, propertyName }),
@@ -350,7 +350,7 @@ function Field(props: FieldProps) {
           )}
         </div>
       )}
-      {invalid && (
+      {invalid && draft.kind !== 'group' && (
         <p id={id + '-error'} className={styles.error} role="alert">
           {error.message}
         </p>
@@ -379,7 +379,7 @@ function AddItem({
   describedBy?: string
   property?: {
     input: Ref<HTMLInputElement>
-    errorId?: string
+    error?: string
     name: string
     exists(key: string): boolean
     edit(name: string): void
@@ -389,7 +389,8 @@ function AddItem({
 }) {
   const key = property?.name.trim() ?? ''
   const duplicate = property?.exists(key)
-  const duplicateId = useId()
+  const issue = duplicate ? 'This name is already in use.' : property?.error
+  const issueId = useId()
   const canAdd = !disabled && (!property || (key !== '' && !duplicate))
 
   function submit() {
@@ -406,8 +407,8 @@ function AddItem({
           disabled={disabled}
           ref={property.input}
           aria-label={path + ' property name'}
-          aria-invalid={duplicate || Boolean(property.errorId)}
-          aria-describedby={duplicate ? duplicateId : property.errorId}
+          aria-invalid={Boolean(issue)}
+          aria-describedby={issue ? issueId : undefined}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
               event.preventDefault()
@@ -419,9 +420,9 @@ function AddItem({
           onInput={(event) => property.edit(event.currentTarget.value)}
         />
       )}
-      {duplicate && (
-        <span id={duplicateId} className={styles.error}>
-          This name is already in use.
+      {issue && (
+        <span id={issueId} className={styles.error} role="alert">
+          {issue}
         </span>
       )}
       <div className={cx(styles.inline, styles.addArgument)}>
