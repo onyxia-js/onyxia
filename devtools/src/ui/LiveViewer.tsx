@@ -20,6 +20,16 @@ export function LiveDevtools({
   const { sessions, relayReady, send } = useConnection()
   const [selected, setSelected] = useState<string>()
   const current = sessions.find((session) => sessionKey(session) === selected)
+  function sessionName(session: LiveSession) {
+    const name = `${session.project} · ${session.label}`
+    const duplicate = sessions.some(
+      (other) =>
+        other !== session && other.project === session.project && other.label === session.label,
+    )
+
+    return duplicate ? `${name} · ${session.id.slice(0, 6)}` : name
+  }
+
   const title = current ? `DevTools — ${current.project}` : 'DevTools'
 
   useEffect(() => {
@@ -52,7 +62,7 @@ export function LiveDevtools({
               aria-label="App session"
             >
               <SessionIcon label={current.label} />
-              <span className={styles.projectName}>{current.project}</span>
+              <span className={styles.projectName}>{sessionName(current)}</span>
               <Icon name="down" />
             </Menu.Trigger>
             <Menu.Popup className={cx(styles.menu, styles.sessionMenu)} align="start">
@@ -62,9 +72,7 @@ export function LiveDevtools({
                   key={sessionKey(session)}
                   onClick={() => setSelected(sessionKey(session))}
                 >
-                  <span className={styles.fill}>
-                    {session.project} · {session.label} · {session.id.slice(0, 6)}
-                  </span>
+                  <span className={styles.fill}>{sessionName(session)}</span>
                   <SessionIcon label={session.label} />
                   {current === session && <Icon name="check" />}
                 </Menu.Item>

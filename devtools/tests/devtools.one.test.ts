@@ -1,4 +1,5 @@
 import { expect, open, test } from 'one/test'
+import { waitFor } from './wait'
 
 test(
   'the app opens the DevTools panel',
@@ -17,7 +18,12 @@ test(
     const app = await open('/')
 
     await expect(app.getByRole('window', { name: 'DevTools' })).toExist()
-    await expect(app.getByRole('button', { name: 'Keep on top' })).toExist()
+
+    const pin = app.getByRole('button', { name: 'Keep on top' })
+
+    await expect(app.getByTestId('window-unpinned')).toExist()
+    await pin.tap()
+    await expect(app.getByTestId('window-pinned')).toExist()
   },
   { targets: ['macos'] },
 )
@@ -36,134 +42,178 @@ test(
   { targets: ['linux'] },
 )
 
-test(
-  'the desktop viewer discovers and opens a live session',
-  async () => {
-    const { mkdir, unlink, writeFile } = await import('node:fs/promises')
-    const { homedir } = await import('node:os')
-    const { join } = await import('node:path')
-    const { startDevtoolsRelay } = await import('@onyxia-js/devtools/relay')
-    const { encodeFrame, protocolVersion } = await import('@onyxia-js/devtools/protocol')
-    const origin = 'http://127.0.0.1:54321'
-    const relay = startDevtoolsRelay(origin)
-    const id = crypto.randomUUID()
-    const directory =
-      process.platform === 'linux'
-        ? (await import('../src/ui/discovery.linux.ts')).linuxDiscoveryDirectory()
-        : join(homedir(), 'Library', 'Caches', 'onyxia-devtools', `v${protocolVersion}`)
+async function withRelay(
+  run: (
+    connect: (
+      label: string,
+      grant?: string,
+    ) => Promise<{
+      socket: WebSocket
+      resumeGrant: string
+      invocation: Promise<unknown>
+    }>,
+  ) => Promise<void>,
+) {
+  const { mkdir, unlink, writeFile } = await import('node:fs/promises')
+  const { homedir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { startDevtoolsRelay } = await import('@onyxia-js/devtools/relay')
+  const { encodeFrame, protocolVersion } = await import('@onyxia-js/devtools/protocol')
+  const origin = 'http://127.0.0.1:54321'
+  const relay = startDevtoolsRelay(origin)
+  const id = crypto.randomUUID()
+  const directory =
+    process.platform === 'linux'
+      ? (await import('../src/ui/discovery.linux.ts')).linuxDiscoveryDirectory()
+      : join(homedir(), 'Library', 'Caches', 'onyxia-devtools', `v${protocolVersion}`)
 
-    const path = join(directory, `${id}.json`)
-    let socket: WebSocket | undefined
+  const path = join(directory, `${id}.json`)
+  const sockets = new Set<WebSocket>()
 
-    try {
-      await mkdir(directory, { recursive: true, mode: 0o700 })
-      await writeFile(
-        path,
-        JSON.stringify({
-          v: protocolVersion,
-          instanceId: id,
-          project: 'Relay Test',
-          endpoint: relay.endpoint,
-          panelGrant: relay.panelGrant,
-        }),
-        { mode: 0o600, flag: 'wx' },
+  try {
+    await mkdir(directory, { recursive: true, mode: 0o700 })
+    await writeFile(
+      path,
+      JSON.stringify({
+        v: protocolVersion,
+        instanceId: id,
+        project: 'Relay Test',
+        endpoint: relay.endpoint,
+        panelGrant: relay.panelGrant,
+      }),
+      { mode: 0o600, flag: 'wx' },
+    )
+
+    const BunWebSocket = WebSocket as unknown as new (
+      url: string,
+      options: { headers: Record<string, string> },
+    ) => WebSocket
+
+    async function connect(label: string, grant = relay.createTicket()) {
+      const socket = new BunWebSocket(`${relay.endpoint}/app`, { headers: { Origin: origin } })
+
+      sockets.add(socket)
+
+      const invocation = Promise.withResolvers<unknown>()
+      const connected = Promise.withResolvers<string>()
+      const timer = setTimeout(
+        () => connected.reject(new Error('Relay did not accept the test app')),
+        5000,
       )
 
-      const BunWebSocket = WebSocket as unknown as new (
-        url: string,
-        options: { headers: Record<string, string> },
-      ) => WebSocket
+      socket.onopen = () => socket.send(encodeFrame('hello', { grant, label }))
+      socket.onmessage = ({ data }) => {
+        const frame = JSON.parse(String(data))
 
-      socket = new BunWebSocket(`${relay.endpoint}/app`, { headers: { Origin: origin } })
+        if (frame.type === 'ready') {
+          socket.send(
+            encodeFrame('snapshot', {
+              snapshot: {
+                actions: [
+                  { id: 'test.action', title: `Test ${label}`, availability: { ready: true } },
+                ],
+                tweaks: [],
+              },
+            }),
+          )
 
-      const connected = socket
-      const invocation = Promise.withResolvers<unknown>()
-
-      await new Promise<void>((resolve, reject) => {
-        connected.onopen = () => {
-          connected.send(encodeFrame('hello', { grant: relay.createTicket(), label: 'Web' }))
+          connected.resolve(frame.resumeGrant)
+        } else if (frame.type === 'invoke') {
+          invocation.resolve(frame.command)
+          socket.send(encodeFrame('outcome', { requestId: frame.requestId, outcome: { ok: true } }))
         }
+      }
 
-        connected.onmessage = ({ data }) => {
-          const frame = JSON.parse(String(data))
+      socket.onerror = () => connected.reject(new Error('Could not connect test app'))
 
-          if (frame.type === 'ready') {
-            connected.send(
-              encodeFrame('snapshot', {
-                snapshot: {
-                  actions: [
-                    { id: 'test.action', title: 'Test action', availability: { ready: true } },
-                  ],
-                  tweaks: [],
-                },
-              }),
-            )
+      const resumeGrant = await connected.promise.finally(() => clearTimeout(timer))
 
-            resolve()
-          } else if (frame.type === 'invoke') {
-            invocation.resolve(frame.command)
-            connected.send(
-              encodeFrame('outcome', { requestId: frame.requestId, outcome: { ok: true } }),
-            )
-          }
-        }
+      return { socket, resumeGrant, invocation: invocation.promise }
+    }
 
-        connected.onerror = () => reject(new Error('Could not connect test app'))
-      })
+    await run(connect)
+  } finally {
+    for (const socket of sockets) {
+      socket.close()
+    }
 
+    await unlink(path).catch(() => {})
+    await relay.stop()
+  }
+}
+
+test(
+  'the desktop viewer discovers a session, dispatches an action and resumes after reload',
+  async () => {
+    await withRelay(async (connect) => {
       const app = await open('/')
 
-      for (let attempt = 0; attempt < 50; attempt++) {
-        if (await app.getByText('Relay Test').count()) {
-          break
-        }
+      await waitFor(app.getByText('Open or reload the paired app to connect.'), 'relay ready')
 
-        await Bun.sleep(100)
-      }
+      const web = await connect('Web')
+      const tab = (name: string) =>
+        app.getByRole(process.platform === 'linux' ? 'tab' : 'radio', { name })
 
-      expect((await app.getByText('Relay Test').count()) > 0).toEqual(true)
+      await waitFor(tab('Tweaks'), 'auto-selected session')
+      await tab('Actions').tap()
+      await app.getByRole('button', { name: 'Run Test Web, Run' }).tap()
+      await waitFor(
+        app.getByRole('button', { name: 'Run Test Web, Succeeded' }),
+        'successful action',
+      )
 
-      const panelRole = process.platform === 'linux' ? 'tab' : 'radio'
-
-      await expect(app.getByRole(panelRole, { name: 'Tweaks' })).toExist()
-      await app.getByRole(panelRole, { name: 'Actions' }).tap()
-      await app.getByRole('button', { name: 'Run Test action, Run' }).tap()
-
-      const received = await Promise.race([
-        invocation.promise,
-        Bun.sleep(5000).then(() => {
-          throw new Error('Action was not delivered to the app')
-        }),
-      ])
-
-      expect(received).toEqual({ type: 'action.run', id: 'test.action', input: {} })
-      for (let attempt = 0; attempt < 50; attempt++) {
-        if (await app.getByRole('button', { name: 'Run Test action, Succeeded' }).count()) {
-          break
-        }
-
-        await Bun.sleep(100)
-      }
-
-      await expect(app.getByRole('button', { name: 'Run Test action, Succeeded' })).toExist()
-
-      connected.close()
-      for (let attempt = 0; attempt < 50; attempt++) {
-        if (await app.getByText('App disconnected').count()) {
-          break
-        }
-
-        await Bun.sleep(100)
-      }
-
-      expect((await app.getByText('App disconnected').count()) > 0).toEqual(true)
-    } finally {
-      socket?.close()
-      await unlink(path).catch(() => {})
-      await relay.stop()
-    }
+      expect(await web.invocation).toEqual({ type: 'action.run', id: 'test.action', input: {} })
+      web.socket.close()
+      await waitFor(app.getByText('App disconnected'), 'disconnect')
+      await connect('Reloaded', web.resumeGrant)
+      await waitFor(tab('Tweaks'), 'resumed session')
+      await tab('Actions').tap()
+      await expect(app.getByRole('button', { name: 'Run Test Reloaded, Run' })).toExist()
+    })
   },
   { targets: ['macos', 'linux'] },
+)
+
+test(
+  'desktop viewer chooses among sessions and routes logs to the selected app',
+  async () => {
+    await withRelay(async (connect) => {
+      const first = await connect('Web')
+      const second = await connect('iOS')
+      const app = await open({ path: '/', appearance: 'light' })
+
+      await waitFor(app.getByText('Choose an app session'), 'session choices')
+      await app.getByText('Web').tap()
+
+      const tab = (name: string) => app.getByRole('radio', { name })
+
+      await waitFor(tab('Logs'), 'selected app')
+
+      const { encodeFrame } = await import('@onyxia-js/devtools/protocol')
+      const log = (socket: WebSocket, line: string) =>
+        socket.send(encodeFrame('log', { entry: { level: 'info', at: '10:11:12', line } }))
+
+      log(first.socket, 'Web record')
+      log(second.socket, 'iOS record')
+      await tab('Logs').tap()
+      await waitFor(app.getByText('Web record'), 'web log')
+      await expect(app.getByText('iOS record')).toHaveCount(0)
+      await tab('Sessions').tap()
+      await app.getByText('iOS').tap()
+      await tab('Logs').tap()
+      await waitFor(app.getByText('iOS record'), 'iOS log')
+      await expect(app.getByText('Web record')).toHaveCount(0)
+      // Native menu items enter the accessibility tree before the popup finishes opening.
+      await app.getByText('App session').tap()
+      await app.clock.advance(300)
+      await app.getByRole('menuitem', { name: 'Relay Test · Web' }).tap()
+      await app.clock.advance(300)
+      await waitFor(app.getByText('Relay Test · Web'), 'active session name')
+      await tab('Logs').tap()
+      await waitFor(app.getByText('Web record'), 'log restored after menu switch')
+    })
+  },
+  { targets: ['macos'] },
 )
 
 test(
@@ -172,7 +222,8 @@ test(
     const app = await open('/gallery')
 
     await expect(app.getByRole('heading', { name: 'Gallery' })).toExist()
-    await expect(app.getByRole('link', { name: 'Back to the DevTools preview' })).toExist()
+    await app.getByRole('link', { name: 'Back to the DevTools preview' }).tap()
+    await expect(app.getByRole('tab', { name: 'Tweaks' })).toExist()
   },
   { targets: ['web'] },
 )

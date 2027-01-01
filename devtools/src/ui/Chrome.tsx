@@ -63,6 +63,7 @@ export function ProjectBar({
           type="button"
           aria-label="Keep on top"
           aria-pressed={pinned}
+          data-testid={pinned ? 'window-pinned' : 'window-unpinned'}
           onClick={() => {
             onKeepOnTopChange(!pinned)
             setPinned(!pinned)
