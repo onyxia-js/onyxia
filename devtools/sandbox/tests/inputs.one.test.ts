@@ -129,7 +129,7 @@ test(
     await find('Styles', 'Filter computed styles')
     await tap('Clear selection')
     await find('Styles', 'Filter CSS calls')
-    await find('Actions', 'Actions')
+    await find('Actions', 'Filter actions')
     await find('Sessions', 'Sessions')
     await find('Logs', 'Find in logs')
   },

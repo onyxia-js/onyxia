@@ -354,3 +354,20 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'sample actions filter by group and command ID',
+  async () => {
+    const app = await open({ path, width: 380, height: 480 })
+    const filter = app.getByRole('textbox', { name: 'Filter actions' })
+
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await filter.fill('diagnostics')
+    await expect(app.getByText('Check readiness')).toExist()
+    await expect(app.getByText('Reload app')).toHaveCount(0)
+    await filter.fill('ready')
+    await expect(app.getByText('Check readiness')).toExist()
+    await expect(app.getByText('Emit log message')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)

@@ -1,3 +1,4 @@
+import { useActionFilter } from './useActionFilter.js'
 import { ResultDetails } from './ResultDetails.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
@@ -22,6 +23,7 @@ export function ActionsPanel({
   const [action, setAction] = useState<Action>()
   const [detail, setDetail] = useState<string>()
   const [input, setInput] = useState<Record<string, string>>({})
+  const filtered = useActionFilter(actionGroups)
   const firstField = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -94,9 +96,11 @@ export function ActionsPanel({
 
   return (
     <div className={styles.tabGrid}>
+      {filtered.toolbar}
       <div className={styles.bodyCell}>
         <div className={cx(styles.content, styles.actionList)}>
-          {actionGroups.map((group) => (
+          {filtered.empty}
+          {filtered.groups.map((group) => (
             <section key={group.title}>
               <h2 className={styles.actionGroupTitle}>{group.title}</h2>
               {group.actions.map((item) => {

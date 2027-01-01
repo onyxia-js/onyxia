@@ -92,6 +92,8 @@ The window opens a single connected session automatically. If several apps are c
 
 In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next to **Increment**. The sandbox should show `Count 2`. Its step size follows the live tweak. Turn on **Emphasize count**, then choose **Revert step** to reset only the step size. **Unmount counter** removes the live controls and the Increment command. **Mount counter** registers them again with a fresh count.
 
+When multiple commands are available, use **Filter actions** to find one by title, group or ID. Cmd+F or Ctrl+F focuses the field. Going back from an editor keeps the filter and draft.
+
 If the app changes a text, number, switch or menu default while you edit, your form keeps its values. **Discard draft** applies the latest defaults. Changes to field types or available options reset the editor.
 
 When an action returns data, open **Details** and choose **Copy result**. This copies just the returned data. Open **Results** to revisit the latest result for an action.

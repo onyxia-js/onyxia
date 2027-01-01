@@ -1,3 +1,4 @@
+import { useActionFilter } from './useActionFilter.js'
 import { ResultDetails } from './ResultDetails.js'
 import { ActionArguments } from './ActionArguments.js'
 import { cx } from 'onyxia/cx'
@@ -37,6 +38,13 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
     () => session.snapshot.actions.map((item) => ({ ...item, editorKey: actionEditorKey(item) })),
     [session.snapshot.actions],
   )
+
+  const groups = Map.groupBy(
+    actions,
+    ({ group }) => (typeof group === 'string' && group.trim()) || 'General',
+  )
+
+  const filtered = useActionFilter(Array.from(groups, ([title, actions]) => ({ title, actions })))
 
   const action = actions.find(({ editorKey }) => editorKey === open)
   const results = actions.filter((item) => outcomes.has(item.editorKey))
@@ -149,6 +157,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
   return (
     <div className={styles.tabGrid}>
+      {!action && filtered.toolbar}
       {action && !action.availability.ready && (
         <p role="status" className={cx(styles.noticeCell, styles.status)}>
           {action.availability.reason ?? 'Action unavailable.'}
@@ -177,13 +186,14 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
               />
             )}
             <ActionList
-              actions={actions}
+              groups={filtered.groups}
               pending={busy}
               running={running}
               outcomes={outcomes}
               drafts={drafts}
               launch={launch}
             />
+            {filtered.empty}
           </div>
         )}
       </div>
@@ -236,30 +246,27 @@ function hasFields(action: AppCommandInfo) {
 }
 
 function ActionList({
-  actions,
+  groups,
   pending,
   running,
   outcomes,
   drafts,
   launch,
 }: {
-  actions: LiveCommand[]
+  groups: { title: string; actions: LiveCommand[] }[]
   pending: boolean
   running?: string
   outcomes: ReadonlyMap<string, Outcome>
   drafts: ReadonlyMap<string, ArgumentsDraft>
   launch(action: LiveCommand): void
 }) {
-  const groups = Map.groupBy(
-    actions,
-    ({ group }) => (typeof group === 'string' && group.trim()) || 'General',
-  )
-
   return (
     <>
-      {Array.from(groups).map(([group, items]) => (
+      {groups.map(({ title: group, actions: items }) => (
         <section key={group}>
-          <h2 className={styles.actionGroupTitle}>{group}</h2>
+          {(group !== 'General' || groups.length > 1) && (
+            <h2 className={styles.actionGroupTitle}>{group}</h2>
+          )}
           {items.map((item) => {
             const config = hasFields(item)
             const outcome = outcomes.get(item.editorKey)
@@ -303,7 +310,6 @@ function ActionList({
           })}
         </section>
       ))}
-      {actions.length === 0 && <p className={styles.empty}>No registered actions.</p>}
     </>
   )
 }

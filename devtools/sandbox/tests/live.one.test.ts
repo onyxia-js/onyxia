@@ -585,3 +585,30 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'action search retains the query and draft across editors and tabs',
+  async () => {
+    const { app, button, field } = await live('Actions')
+    const filter = field('Filter actions')
+
+    await expect(app.getByRole('heading', { name: 'General' })).toHaveCount(0)
+    await filter.fill('  SAVE ')
+    await expect(button('Run Refresh, Run')).toHaveCount(0)
+    await button('Configure Save, Configure').tap()
+    await field('title').fill('Untouched')
+    await button('Back to actions').tap()
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await expect(button('Run Refresh, Run')).toHaveCount(0)
+    await filter.fill('missing')
+    await expect(app.getByText('No actions match your filter.')).toExist()
+    await button('Clear filter').tap()
+    await expect(button('Run Refresh, Run')).toExist()
+    await button('Configure Save, Draft').tap()
+    await button('Run Save').tap()
+    await button('Details').tap()
+    await expect(app.getByText('{\n  "title": "Untouched"\n}')).toExist()
+  },
+  { targets: ['web'] },
+)
