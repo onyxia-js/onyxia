@@ -1,3 +1,5 @@
+import { useContext } from 'react'
+import { SessionFocus } from '../ui/session-focus.js'
 import { Icon } from '../ui/Icon.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
@@ -46,6 +48,8 @@ function LiveLogs({ active, logs = [], clearLogs }: Extract<DevtoolsTabProps, { 
 }
 
 function WorkspaceSessions(props: DevtoolsTabProps) {
+  const focusRow = useContext(SessionFocus)
+
   if (props.mode === 'preview') {
     return <SessionsPanel />
   }
@@ -62,7 +66,19 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
             type="button"
             aria-label={project + ' · ' + label}
             aria-pressed={selected}
-            onClick={select}
+            ref={(row) => {
+              if (row && selected && focusRow?.current === key) {
+                focusRow.current = null
+                row.focus()
+              }
+            }}
+            onClick={() => {
+              if (focusRow && !selected) {
+                focusRow.current = key
+              }
+
+              select()
+            }}
           >
             <span className={styles.fill}>{sharedProject ? label : project + ' · ' + label}</span>
             {selected && <Icon name="check" />}

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { DevtoolsTab, DevtoolsTabProps } from './contributions.js'
 import styles from './devtools.module.css'
 import { Icon } from './Icon.js'
+import { SessionFocus } from './session-focus.js'
 import { PanelSearch } from './panel-search.js'
 import { tabs } from './registry.js'
 
@@ -79,6 +80,7 @@ export function WorkspacePanels({
   const available = tabs.filter(({ modes }) => !modes || modes.includes(context.mode))
 
   const search = useRef<HTMLInputElement>(null)
+  const focusRow = useRef<string | null>(null)
   const selected = available.find(({ id }) => id === selection)?.id ?? available[0]?.id
 
   if (selected === undefined) {
@@ -113,7 +115,9 @@ export function WorkspacePanels({
         <TabParts.Panel key={id} value={id} className={styles.panel} keepMounted>
           <h2 className={styles.panelTitle}>{label}</h2>
           <PanelSearch.Provider value={selected === id ? search : null}>
-            <Panel {...context} active={selected === id} />
+            <SessionFocus.Provider value={selected === id ? focusRow : null}>
+              <Panel {...context} active={selected === id} />
+            </SessionFocus.Provider>
           </PanelSearch.Provider>
         </TabParts.Panel>
       ))}

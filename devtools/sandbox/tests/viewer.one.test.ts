@@ -134,3 +134,25 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Sessions keeps focus on the selected row or the header menu that switched apps',
+  async () => {
+    const app = await open({ path: path + '?inputs', width: 560, height: 740 })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const name = 'StudioMobileApplicationDevelopment · Web · '
+
+    await tap('Viewer')
+    await tap('Connect both')
+    await tap(name + '111111')
+    await app.getByRole('tab', { name: 'Sessions' }).tap()
+    await tap(name + '222222')
+    await tap('Read focus')
+    await expect(app.getByTestId('focus')).toHaveText(name + '222222')
+    await tap('App session')
+    await app.getByRole('menuitem', { name: name + '111111' }).tap()
+    await tap('Read focus')
+    await expect(app.getByTestId('focus')).toHaveText('App session')
+  },
+  { targets: ['web'] },
+)
