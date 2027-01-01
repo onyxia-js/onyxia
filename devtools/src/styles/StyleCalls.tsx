@@ -1,6 +1,6 @@
 import { PanelFilter } from '../ui/Editors.js'
 import { useState } from 'react'
-import { cx } from 'onyxia/cx'
+import { StyleCallDetails } from '../ui/StyleCallDetails.js'
 import type { StyleCall } from '../style-calls.js'
 import styles from '../ui/devtools.module.css'
 
@@ -21,8 +21,6 @@ export function StyleCalls({
     ),
   )
 
-  const Heading = embedded ? 'h3' : 'h2'
-
   return (
     <div className={embedded ? undefined : styles.content}>
       {embedded ? (
@@ -35,15 +33,18 @@ export function StyleCalls({
           setQuery={setQuery}
         />
       )}
-      {visible.map(({ location, source, className }) => (
-        <section className={cx(styles.editorGroup, styles.styleCall)} key={location}>
-          <Heading className={styles.heading}>{location}</Heading>
-          <pre>{source}</pre>
-          <div>
-            Classes <code>{className || 'None'}</code>
-          </div>
-        </section>
-      ))}
+      {visible.map((call) => {
+        const match = !!filter && call.className.toLowerCase().includes(filter)
+
+        return (
+          <StyleCallDetails
+            key={call.location + ':' + match}
+            call={call}
+            showClasses={match}
+            heading={embedded ? 'h3' : 'h2'}
+          />
+        )
+      })}
       {!visible.length && (
         <p className={styles.empty} role="status">
           {calls.length

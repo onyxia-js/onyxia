@@ -14,6 +14,7 @@ import { createTweakStore, TweakProvider, type TweakStore } from 'onyxia/tweaks'
 import { TextInput } from 'onyxia/controls'
 import { listAppCommands } from 'onyxia/app-commands'
 import { subscribeConsole } from '../bridge/console.js'
+import { StyleCallDetails } from '../ui/StyleCallDetails.js'
 import { styleCalls } from '../style-calls.js'
 import { cx } from 'onyxia/cx'
 import { ProjectBar } from '../ui/Chrome.js'
@@ -345,10 +346,8 @@ function Card({
           </code>
         ))}
         {calls.length > 0 && <h2 className={styles.heading}>Styles · window</h2>}
-        {calls.map((c) => (
-          <code className={styles.previewLog} key={c.location} data-testid="preview-style-call">
-            {c.location} {c.source} {c.className}
-          </code>
+        {calls.map((call) => (
+          <StyleCallDetails key={call.location} call={call} testId="preview-style-call" />
         ))}
       </div>,
     )

@@ -6,7 +6,7 @@ Element and Panda CSS inspection for running apps (tweaks, props, computed style
 
 <!-- markdown-lint: context -->
 
-Inspect Panda CSS `css()` calls from a connected development app. The Styles tab shows the source location, authored call, and most recent class string for each captured call site.
+Inspect Panda CSS `css()` calls from a connected development app. The Styles tab shows the source location and authored call. Choose **Classes** to see the latest generated names. Searching for a class reveals matching names automatically.
 
 ## Usage
 

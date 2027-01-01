@@ -145,7 +145,14 @@ test(
 
     const styleCall = app.getByTestId('preview-style-call')
 
-    expect((await styleCall.text()).includes('styles.blue')).toBe(true)
+    const classes = app.getByRole('button', { name: 'Classes at Counter.preview.tsx' })
+    const collapsed = await styleCall.text()
+
+    expect(collapsed.includes('styles.blue')).toBe(true)
+    await classes.tap()
+    expect((await styleCall.text()).length > collapsed.length).toBe(true)
+    await classes.tap()
+    expect(await styleCall.text()).toBe(collapsed)
     await app.getByRole('button', { name: 'tone red' }).tap()
     await app.clock.settle()
     expect((await styleCall.text()).includes('styles.red')).toBe(true)

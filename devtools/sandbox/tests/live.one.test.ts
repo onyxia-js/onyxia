@@ -238,7 +238,16 @@ test(
     const { app, button, field, overrides } = await live('Styles')
     const css = field('Filter CSS calls')
 
+    const classes = button('Classes at Header.tsx:2')
+    const banner = app.getByText('banner')
+
+    await expect(banner).toHaveCount(0)
+    await classes.tap()
+    await expect(banner).toExist()
+    await classes.tap()
+    await expect(banner).toHaveCount(0)
     await css.fill('BANNER')
+    await expect(banner).toExist()
     await expect(app.getByText('Header.tsx:2')).toExist()
     await expect(app.getByText('Counter.tsx:4')).toHaveCount(0)
     await css.fill('missing')

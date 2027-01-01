@@ -973,11 +973,30 @@ input.input,
 }
 
 .styleCall {
+  flex-shrink: 0;
+  min-width: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--dt-color-border-row);
   overflow-wrap: anywhere;
 }
 
-.styleCall pre {
+.styleCall .fill {
+  margin: 0;
+  font: 600 11px / 16px var(--mono);
+  color: var(--dt-color-text-subtle);
+}
+
+.styleCall pre,
+.styleCall code {
+  display: block;
+  margin: 3px 0 0;
   white-space: pre-wrap;
+  font: 11px / 16px var(--mono);
+  color: var(--dt-color-text-code);
+}
+
+.styleCall code {
+  color: var(--dt-color-text-subtle);
 }
 
 .element {
