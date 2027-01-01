@@ -104,6 +104,8 @@ When an action returns data, open **Details** and choose **Copy result**. This c
 
 In **Sessions**, confirm the paired sandbox is listed. Open **Logs**, then run `console.warn('DevTools log check')` in the paired browser tab's console and search for `check warn DevTools`. Each word can match the time, level or message in any order. Reload the paired tab to reconnect to its session with fresh app state.
 
+Tab enters the list at the latest record or the first search result. Tab again to leave the list. Returning restores the last focused row until you change the search. **Jump to latest logs** focuses the newest record and keeps your selection.
+
 With a log row focused, use Up and Down to move between visible records, or Home and End to reach the first and last. Hold Shift to extend the selection. Escape deselects the rows. In the search field, Up and Down cycle through matches and Enter shows the selected record in context.
 
 ## Preview and test

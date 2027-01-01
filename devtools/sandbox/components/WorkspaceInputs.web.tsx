@@ -295,6 +295,21 @@ export function WorkspaceInputs() {
       }
     }
 
+    if (inputs === 'log-keys') {
+      const rows = document.querySelectorAll<HTMLButtonElement>(
+        '[aria-label="Log viewer"] button[aria-pressed]',
+      )
+
+      setMetrics(
+        Array.from(rows)
+          .filter((row) => row.tabIndex === 0)
+          .map((row) => row.getAttribute('aria-label'))
+          .join(', '),
+      )
+
+      return
+    }
+
     if (inputs === 'log-tools') {
       const search = document.querySelector<HTMLInputElement>('input[aria-label="Find in logs"]')
 

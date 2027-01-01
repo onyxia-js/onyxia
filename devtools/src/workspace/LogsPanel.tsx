@@ -41,6 +41,7 @@ export function LogsPanel({
 }) {
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<{ anchor: number; end: number }>()
+  const [cursor, setCursor] = useState<number>()
   const [following, setFollowing] = useState(true)
   const { copy: copyText, copied } = useCopyFeedback(selection)
   const scroll = useRef<HTMLDivElement>(null)
@@ -52,6 +53,11 @@ export function LogsPanel({
   const visible = logs.filter((record) =>
     matches(displayTime(record.at), record.level, record.line),
   )
+
+  // One tab stop for the list. Escape can clear selection without moving the cursor.
+  const tabStop = visible.some(({ id }) => id === cursor)
+    ? cursor
+    : (filter ? visible[0] : visible.at(-1))?.id
 
   const selected = selection
     ? visible.filter(
@@ -67,6 +73,7 @@ export function LogsPanel({
 
   function changeQuery(next: string) {
     setQuery(next)
+    setCursor(undefined)
     setSelection(undefined)
   }
 
@@ -81,6 +88,7 @@ export function LogsPanel({
     const from = matchIndex < 0 && direction < 0 ? 0 : matchIndex
     const { id } = visible[(from + direction + visible.length) % visible.length]
 
+    setCursor(id)
     setSelection({ anchor: id, end: id })
   }
 
@@ -91,6 +99,12 @@ export function LogsPanel({
   }, [filter, selection])
 
   function jumpToLatest() {
+    const last = visible.at(-1)
+
+    if (last) {
+      rows.current.get(last.id)?.focus()
+    }
+
     if (scroll.current) {
       scroll.current.scrollTop = scroll.current.scrollHeight
     }
@@ -181,6 +195,7 @@ export function LogsPanel({
           clear &&
           (() => {
             clear()
+            setCursor(undefined)
             setSelection(undefined)
             setFollowing(true)
           })
@@ -217,6 +232,8 @@ export function LogsPanel({
               className={cx(styles.log, logLevelClasses[record.level])}
               aria-label={`${record.at} ${record.level}: ${record.line}`}
               aria-pressed={selectedIds.has(record.id)}
+              tabIndex={record.id === tabStop ? 0 : -1}
+              onFocus={() => setCursor(record.id)}
               onKeyDown={(event) => {
                 if (
                   event.defaultPrevented ||

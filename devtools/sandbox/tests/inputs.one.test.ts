@@ -119,6 +119,9 @@ test(
     await expect(app.getByText('Request failed')).toExist()
     await expect(app.getByRole('button', { name: 'Copy 1 row' })).toExist()
     await tap('Jump to latest logs')
+    await tap('Read focus')
+    await expect(app.getByTestId('focus')).toHaveText('10:15:02 error: Request failed')
+    await expect(app.getByRole('button', { name: 'Copy 1 row' })).toExist()
     await expect(app.getByRole('button', { name: 'Jump to latest logs' })).toHaveCount(0)
   },
   { targets: ['web'] },
@@ -527,7 +530,13 @@ test(
     const first = '10:15:00 info: Counter mounted'
     const last = '10:15:02 error: Request failed'
 
+    async function tabStop(label: string) {
+      await button('Measure panel').tap()
+      await expect(app.getByTestId('panel-metrics')).toHaveText(label)
+    }
+
     await app.getByRole('tab', { name: 'Logs' }).tap()
+    await tabStop(last)
     await button(first).tap()
     await button('Shift+Down').tap()
     await expect(button('Copy 2 rows')).toExist()
@@ -538,6 +547,7 @@ test(
     await expect(button('Copy 2 rows')).toExist()
     await button('Home').tap()
     await expect(focus).toHaveText(first)
+    await tabStop(first)
     await expect(button('Copy 1 row')).toExist()
     await button('End').tap()
     await expect(focus).toHaveText(last)
@@ -548,12 +558,14 @@ test(
     await expect(button(first)).toExist()
 
     await app.getByRole('textbox', { name: 'Find in logs' }).fill('ed')
+    await tabStop(first)
     await button(first).tap()
     await button('Shift+Down').tap()
     await expect(focus).toHaveText(last)
     await expect(button('Copy 2 rows')).toExist()
     await button('Escape').tap()
     await expect(app.getByText('2 matches')).toExist()
+    await tabStop(last)
     await expect(button('Copy 2 rows')).toHaveCount(0)
   },
   { targets: ['web'] },
