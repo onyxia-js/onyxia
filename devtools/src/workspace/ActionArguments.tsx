@@ -112,7 +112,7 @@ function Field(props: FieldProps) {
 
   const id = useId()
   const required =
-    field?.default === undefined && (draft.kind === 'text' || draft.kind === 'choice') && !remove
+    !remove && (draft.kind === 'text' || draft.kind === 'choice') && !draft.hasDefault
 
   const describedBy =
     [hint && id + '-hint', field?.description && id + '-description', invalid && id + '-error']

@@ -305,3 +305,27 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'empty text from nested defaults runs unchanged while a new item needs a value',
+  async () => {
+    const { app, button, field, run } = await openProfileAction('Format names')
+
+    async function checkResult(suffixes: string[]) {
+      const Format = { prefix: '', size: 0, style: 'Short', suffixes }
+
+      await run.tap()
+      await button('Details').tap()
+      await expect(app.getByText(JSON.stringify({ Format }, null, 2))).toExist()
+    }
+
+    await expect(app.getByText('Required')).toHaveCount(0)
+    await checkResult([''])
+    await button('Add Format.suffixes').tap()
+    await run.tap()
+    await expect(app.getByText('Enter a value for Format.suffixes 2.')).toExist()
+    await field('Format.suffixes 2').fill('Jr.')
+    await checkResult(['', 'Jr.'])
+  },
+  { targets: ['web'] },
+)

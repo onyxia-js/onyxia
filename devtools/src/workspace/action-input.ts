@@ -16,9 +16,9 @@ export type ValueType = keyof typeof valueTypes
 
 export type ArgumentsDraft = Record<string, Argument>
 export type Argument =
-  | { kind: 'text'; numeric: boolean; text?: string }
+  | { kind: 'text'; numeric: boolean; hasDefault: boolean; text?: string }
   | { kind: 'switch'; checked: boolean }
-  | { kind: 'choice'; options: Scalar[]; value?: Scalar }
+  | { kind: 'choice'; hasDefault: boolean; options: Scalar[]; value?: Scalar }
   | { kind: 'group'; fields: ArgumentsDraft; nextType?: ValueType; propertyName?: string }
   | { kind: 'list'; items: Argument[]; nextType?: ValueType }
   | { kind: 'null' }
@@ -62,6 +62,7 @@ export function newArgument(field: AppCommandField, value: unknown = field.defau
   if (Array.isArray(field.enum)) {
     return {
       kind: 'choice',
+      hasDefault: scalar(value),
       options: field.enum.filter(scalar),
       value: scalar(value) ? value : undefined,
     }
@@ -104,6 +105,8 @@ export function newArgument(field: AppCommandField, value: unknown = field.defau
   return {
     kind: 'text',
     numeric: field.type === 'integer' || field.type === 'number',
+    // A default can come from the parent object or list, outside the child schema.
+    hasDefault: scalar(value),
     text: scalar(value) ? String(value) : undefined,
   }
 }
@@ -175,10 +178,7 @@ export function parseArguments(
     const text = draft.text
     const numeric = draft.numeric
 
-    if (
-      text === undefined ||
-      (numeric ? !text.trim() : text === '' && field.default === undefined)
-    ) {
+    if (text === undefined || (numeric ? !text.trim() : text === '' && !draft.hasDefault)) {
       return invalid(`Enter a value for ${path}.`)
     }
 

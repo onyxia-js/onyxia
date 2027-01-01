@@ -146,6 +146,25 @@ const expandedActions: Snapshot['actions'] = [
   metadata,
   {
     ...action,
+    id: 'profiles.format',
+    title: 'Format names',
+    input: {
+      fields: {
+        Format: {
+          type: 'object',
+          default: { prefix: '', suffixes: [''], size: 0, style: 'Short' },
+          fields: {
+            prefix: { type: 'string' },
+            size: { type: 'integer' },
+            style: { type: 'string', enum: ['Short', 'Full'] },
+            suffixes: { type: 'array', items: { type: 'string' } },
+          },
+        },
+      },
+    },
+  },
+  {
+    ...action,
     id: 'profiles.compare',
     title: 'Compare profiles',
     input: {

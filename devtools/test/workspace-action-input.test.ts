@@ -20,7 +20,11 @@ test('a missing field identifies the control while preserving zero and false def
 })
 
 test('preserves typed values in open-ended object and list fields', () => {
-  const payload = { tags: ['1', 1, false, null], options: { value: 0, visible: true } }
+  const payload = {
+    tags: ['', '1', 1, false, null],
+    options: { note: '', value: 0, visible: true },
+  }
+
   const command = { input: { fields: { payload: { type: 'object', default: payload } } } } as const
 
   expect(parseArguments(command, initialArguments(command))).toEqual({ value: { payload } })
