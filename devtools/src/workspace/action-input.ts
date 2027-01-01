@@ -26,8 +26,16 @@ export type Argument =
 export type FieldIssue = { path: string; message: string }
 
 // A reload can replace a command's fields in one snapshot without removing its ID.
-export function actionEditorKey(action: AppCommandInfo) {
-  return JSON.stringify([action.id, action.input?.fields ?? {}])
+export function actionEditorKey(action: Pick<AppCommandInfo, 'id' | 'input'>) {
+  const fields = actionFields(action).map(([name, field]) => {
+    const { default: value, ...schema } = field
+
+    // Keep a started form when only the initial scalar value changes. Object and
+    // list defaults can define the structure of the controls themselves.
+    return scalar(value) ? [name, schema, typeof value] : [name, field]
+  })
+
+  return JSON.stringify([action.id, fields])
 }
 
 export function actionFields(action: Action) {

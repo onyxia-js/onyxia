@@ -1,5 +1,10 @@
 import { expect, test } from 'bun:test'
-import { initialArguments, newArgument, parseArguments } from '../src/workspace/action-input.js'
+import {
+  actionEditorKey,
+  initialArguments,
+  newArgument,
+  parseArguments,
+} from '../src/workspace/action-input.js'
 
 const action = {
   input: {
@@ -63,4 +68,28 @@ test('an enum requires a selection and retains the selected primitive type', () 
   expect(parseArguments(command, draft).error?.path).toBe('level')
   draft.level = newArgument(field, 2)
   expect(parseArguments(command, draft)).toEqual({ value: { level: 2 } })
+})
+
+test('editor identity keeps scalar edits but resets for changed controls and inferred properties', () => {
+  const key = (value: unknown, options = ['CSV', 'PDF']) =>
+    actionEditorKey({
+      id: 'report.export',
+      input: {
+        fields: {
+          Format: { type: 'string', enum: options, default: value },
+        },
+      },
+    })
+
+  expect(key('CSV')).toBe(key('PDF'))
+  expect(key('CSV')).not.toBe(key('CSV', ['CSV', 'Markdown']))
+  expect(key('CSV')).not.toBe(key(undefined))
+
+  const group = (value: Record<string, unknown>) =>
+    actionEditorKey({
+      id: 'report.export',
+      input: { fields: { Options: { type: 'object', default: value } } },
+    })
+
+  expect(group({ format: 'PDF' })).not.toBe(group({ charts: true }))
 })

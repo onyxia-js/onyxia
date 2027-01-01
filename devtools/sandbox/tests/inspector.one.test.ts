@@ -72,3 +72,32 @@ test('DevTools Gallery retries a failed export in light mode', () => review('lig
 test('DevTools Gallery retries a failed export in dark mode', () => review('dark'), {
   targets: ['web'],
 })
+
+test(
+  'a change to the default format preserves an unfinished export until discard',
+  async () => {
+    const app = await open({ path: '/devtools-review', width: 380, height: 520 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const tab = (name: string) => app.getByRole('tab', { name })
+    const format = app.getByTestId('choice-trigger-Format')
+
+    await tab('Actions').tap()
+    await button('Configure Export report, Configure').tap()
+    await app.getByRole('textbox', { name: 'Name' }).fill('Quarterly summary')
+    await tab('Tweaks').tap()
+    await app.getByRole('combobox', { name: 'Default format' }).tap()
+    await app.getByRole('option', { name: 'CSV' }).tap()
+    await expect(button('Revert Default format')).toExist()
+    await tab('Actions').tap()
+    await expect(format).toHaveText('PDF')
+    await button('Run Export report').tap()
+    await expect(app.getByText('Export service offline.')).toExist()
+    await tab('Logs').tap()
+    await expect(button('09:30:00 error: Quarterly summary: Export service offline.')).toExist()
+    await tab('Actions').tap()
+    await button('Discard draft').tap()
+    await expect(format).toHaveText('CSV')
+    await expect(button('Discard draft')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
