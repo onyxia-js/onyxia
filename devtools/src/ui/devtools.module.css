@@ -1281,6 +1281,14 @@ input.input,
   margin: 0;
 }
 
+.previewLogHeader {
+  margin-top: 8px;
+}
+
+.previewLogHeader > .heading {
+  margin: 0;
+}
+
 .previewLog,
 .previewPath {
   font-family: var(--mono);

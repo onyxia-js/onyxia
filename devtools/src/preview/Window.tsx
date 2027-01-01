@@ -436,9 +436,19 @@ function Card({
             />
           ))}
         {logs.length > 0 && (
-          <h2 data-testid="preview-heading-logs" className={styles.heading}>
-            Logs
-          </h2>
+          <div className={cx(styles.inline, styles.previewLogHeader)}>
+            <h2 data-testid="preview-heading-logs" className={cx(styles.heading, styles.fill)}>
+              Logs
+            </h2>
+            <button
+              type="button"
+              className={cx(styles.button, styles.iconButton)}
+              aria-label="Clear logs"
+              onClick={() => setLogs([])}
+            >
+              <Icon name="clear" />
+            </button>
+          </div>
         )}
         {logs.map((line, i) => (
           <code className={styles.previewLog} key={i}>
