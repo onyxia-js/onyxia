@@ -227,7 +227,8 @@ export default function LiveWorkspaceFixture() {
   async function send(command: Command): Promise<Outcome> {
     if (
       reply === 'hold' &&
-      (command.type === 'action.run' ||
+      (command.type === 'inspect.clear' ||
+        command.type === 'action.run' ||
         command.type === 'tweak.set' ||
         command.type === 'tweak.revert')
     ) {

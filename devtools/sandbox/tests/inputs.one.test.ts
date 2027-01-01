@@ -198,6 +198,8 @@ test(
     await tap('Select badge in app')
     await find('Styles', 'Filter computed styles')
     await tap('Clear selection')
+    await tap('Read focus')
+    await expect(focus).toHaveText('Pick element')
     await find('Styles', 'Filter CSS calls')
     await find('Actions', 'Filter actions')
     await app.getByRole('textbox', { name: 'Filter actions' }).fill('save')
@@ -205,6 +207,32 @@ test(
     await find('Actions', 'Filter actions')
     await expect(app.getByTestId('panel-metrics')).toHaveText('save')
     await find('Logs', 'Find in logs')
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'a pending clear keeps the picker focused and allows retry after rejection',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const badge = app.getByText('ScoreBadge')
+
+    await tab('Styles')
+    await tap('Pick element')
+    await tap('Select badge in app')
+    await tap('Hold next update')
+    await tap('Clear selection')
+    await tap('Read focus')
+    await expect(app.getByTestId('focus')).toHaveText('Pick element')
+    await expect(badge).toExist()
+    await tap('Reject update')
+    await expect(app.getByText('Update rejected.')).toExist()
+    await expect(badge).toExist()
+    await tap('Clear selection')
+    await expect(badge).toHaveCount(0)
+    await expect(app.getByText('Update rejected.')).toHaveCount(0)
+    await tap('Read focus')
+    await expect(app.getByTestId('focus')).toHaveText('Pick element')
   },
   { targets: ['web'] },
 )

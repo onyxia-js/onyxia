@@ -1,6 +1,6 @@
 import { wordFilter } from '../ui/wordFilter.js'
 import { PanelFilter } from '../ui/Editors.js'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { cx } from 'onyxia/cx'
 import type { InspectedElement } from '../protocol.js'
 import type { StyleCall } from '../style-calls.js'
@@ -106,20 +106,34 @@ function PickerToolbar({
   togglePick(): void
   clear(): void
 }) {
+  const picker = useRef<HTMLButtonElement>(null)
+
   return (
     <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
       <button
         type="button"
         className={styles.button}
+        ref={picker}
         aria-pressed={picking}
-        disabled={pending}
-        onClick={() => togglePick()}
+        aria-disabled={pending || undefined}
+        onClick={pending ? undefined : togglePick}
       >
         <Icon name="pick" />
         {picking ? 'Cancel pick' : 'Pick element'}
       </button>
       {selected && (
-        <button type="button" className={styles.button} disabled={pending} onClick={clear}>
+        <button
+          type="button"
+          className={styles.button}
+          aria-disabled={pending || undefined}
+          onClick={() => {
+            if (!pending) {
+              // Clear disappears on success. Move now so a late reply never grabs focus.
+              picker.current?.focus()
+              clear()
+            }
+          }}
+        >
           <Icon name="close" />
           <span>Clear selection</span>
         </button>
