@@ -144,7 +144,11 @@ export function WorkspaceInputs() {
         onClick={() => {
           const width = document.querySelector<HTMLInputElement>('input[aria-label="Width"]')
 
-          setMetrics('Width ' + (width?.value || 'empty'))
+          if (width) {
+            const style = getComputedStyle(width)
+
+            setMetrics(`Width ${width.value || 'empty'} · ${style.height} · ${style.appearance}`)
+          }
         }}
       >
         Read width

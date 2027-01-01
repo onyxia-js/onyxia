@@ -1216,6 +1216,15 @@ input.input,
   border-top: 1px solid var(--dt-color-border);
 }
 
+.dimension {
+  flex-direction: row;
+  align-items: center;
+}
+
+.dimension input.input {
+  width: 64px;
+}
+
 .previewPath {
   text-align: right;
   white-space: nowrap;

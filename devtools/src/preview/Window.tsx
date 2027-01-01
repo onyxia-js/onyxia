@@ -11,6 +11,7 @@ import {
 } from 'react'
 
 import { createTweakStore, TweakProvider, type TweakStore } from 'onyxia/tweaks'
+import { TextInput } from 'onyxia/controls'
 import { listAppCommands } from 'onyxia/app-commands'
 import { subscribeConsole } from '../bridge/console.js'
 import { styleCalls } from '../style-calls.js'
@@ -585,7 +586,9 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
             {name}
           </button>
         ))}
-        <Dimension
+        <NumberField
+          dimension
+          min={1}
           name="Width"
           value={width}
           change={(next) => {
@@ -593,7 +596,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
             resize(next)
           }}
         />
-        <Dimension name="Height" value={height} change={resizeHeight} />
+        <NumberField dimension min={1} name="Height" value={height} change={resizeHeight} />
         <button
           className={cx(styles.button, fit && styles.projectPinned)}
           aria-pressed={fit}
@@ -617,23 +620,6 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   )
 }
 
-function Dimension({
-  name,
-  value,
-  change,
-}: {
-  name: string
-  value: number
-  change: (n: number) => void
-}) {
-  return (
-    <label className={cx(styles.inline, styles.meta)}>
-      {name}
-      <NumberField name={name} value={value} change={change} dimension min={1} />
-    </label>
-  )
-}
-
 function NumberField({
   name,
   value,
@@ -654,18 +640,18 @@ function NumberField({
   const [draft, setDraft] = useState<string>()
 
   return (
-    <input
+    <TextInput
       data-testid={dimension ? undefined : 'preview-field-' + name}
       className={styles.input}
-      style={dimension ? { width: 64 } : undefined}
+      label={dimension ? name : undefined}
+      classNames={{ field: dimension ? styles.dimension : styles.fill, label: styles.meta }}
       aria-label={name}
       type="number"
       min={min}
       max={max}
       step={step}
       value={draft ?? String(value)}
-      onChange={(event) => {
-        const text = event.currentTarget.value
+      onValueChange={(text) => {
         const next = Number(text)
 
         setDraft(text)

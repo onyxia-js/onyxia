@@ -255,7 +255,9 @@ test(
     const width = app.getByRole('spinbutton', { name: 'Width' })
     const read = async (value: string) => {
       await button('Read width').tap()
-      await expect(app.getByTestId('panel-metrics')).toHaveText('Width ' + value)
+      await expect(app.getByTestId('panel-metrics')).toHaveText(
+        'Width ' + value + ' · 24px · textfield',
+      )
     }
 
     await button('Examples').tap()
