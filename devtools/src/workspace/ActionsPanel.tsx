@@ -35,6 +35,11 @@ export function ActionsPanel({
   const result = results.find((item) => item.action.id === (action?.id ?? detail))
 
   if (action) {
+    const back = () => {
+      filtered.returnTo(action.id)
+      setAction(undefined)
+    }
+
     return (
       <form
         className={styles.tabGrid}
@@ -44,8 +49,9 @@ export function ActionsPanel({
           run(action, input)
         }}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            setAction(undefined)
+          if (!event.defaultPrevented && !event.nativeEvent.isComposing && event.key === 'Escape') {
+            event.preventDefault()
+            back()
           }
         }}
       >
@@ -55,7 +61,7 @@ export function ActionsPanel({
               type="button"
               className={styles.button}
               aria-label="Back to actions"
-              onClick={() => setAction(undefined)}
+              onClick={back}
             >
               <Icon name="left" /> Back to actions <kbd className={styles.meta}>Esc</kbd>
             </button>
@@ -109,6 +115,7 @@ export function ActionsPanel({
                 return (
                   <button
                     key={item.id}
+                    ref={filtered.rowRef(item.id)}
                     type="button"
                     className={styles.actionRow}
                     onClick={() => {

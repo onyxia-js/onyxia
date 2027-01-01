@@ -77,6 +77,13 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
     })
   }
 
+  function back() {
+    if (action) {
+      filtered.returnTo(action.id)
+      closeEditor()
+    }
+  }
+
   function setShowResult(editorKey: string | undefined) {
     setRuns((current) => ({ ...current, showResult: editorKey }))
   }
@@ -156,7 +163,20 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
   }
 
   return (
-    <div className={styles.tabGrid}>
+    <div
+      className={styles.tabGrid}
+      onKeyDown={(event) => {
+        if (
+          action &&
+          !event.defaultPrevented &&
+          !event.nativeEvent.isComposing &&
+          event.key === 'Escape'
+        ) {
+          event.preventDefault()
+          back()
+        }
+      }}
+    >
       {!action && filtered.toolbar}
       {action && !action.availability.ready && (
         <p role="status" className={cx(styles.noticeCell, styles.status)}>
@@ -172,7 +192,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
             setInput={(value) => edit(action, value)}
             input={input}
             error={error}
-            back={closeEditor}
+            back={back}
             pending={busy}
           />
         ) : (
@@ -187,6 +207,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
             )}
             <ActionList
               groups={filtered.groups}
+              rowRef={filtered.rowRef}
               pending={busy}
               running={running}
               outcomes={outcomes}
@@ -246,6 +267,7 @@ function hasFields(action: AppCommandInfo) {
 }
 
 function ActionList({
+  rowRef,
   groups,
   pending,
   running,
@@ -253,6 +275,7 @@ function ActionList({
   drafts,
   launch,
 }: {
+  rowRef: ReturnType<typeof useActionFilter>['rowRef']
   groups: { title: string; actions: LiveCommand[] }[]
   pending: boolean
   running?: string
@@ -292,6 +315,7 @@ function ActionList({
             return (
               <button
                 key={item.editorKey}
+                ref={rowRef(item.id)}
                 type="button"
                 className={styles.actionRow}
                 aria-label={`${intent} ${item.title}, ${status}`}
@@ -395,11 +419,6 @@ function ActionEditor({
       className={cx(styles.content, styles.form)}
       aria-label={action.title}
       onSubmit={(event) => event.preventDefault()}
-      onKeyDown={(event) => {
-        if (!event.defaultPrevented && event.key === 'Escape') {
-          back()
-        }
-      }}
     >
       <button type="button" className={styles.button} aria-label="Back to actions" onClick={back}>
         <Icon name="left" /> Back to actions <kbd className={styles.meta}>Esc</kbd>

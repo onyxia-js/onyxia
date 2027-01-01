@@ -70,6 +70,10 @@ export function WorkspaceInputs() {
     target?.dispatchEvent(new KeyboardEvent('keydown', { ...options, cancelable: true }))
     target?.dispatchEvent(new KeyboardEvent('keyup', options))
 
+    readFocus()
+  }
+
+  function readFocus() {
     const active = document.activeElement
 
     setFocus(
@@ -245,6 +249,7 @@ export function WorkspaceInputs() {
         </button>
       ))}
       <button onClick={() => key('f', 'meta')}>Cmd+f</button>
+      <button onClick={readFocus}>Read focus</button>
       <button onClick={measureStatus}>Check status</button>
       <button
         onClick={() => {
@@ -258,6 +263,17 @@ export function WorkspaceInputs() {
         }}
       >
         Read width
+      </button>
+      <button
+        onClick={() => {
+          document
+            .querySelector<HTMLButtonElement>('[role="tabpanel"]:not([hidden]) footer button')
+            ?.focus()
+
+          key('Escape')
+        }}
+      >
+        Escape from footer
       </button>
       <button onClick={measurePanel}>Measure panel</button>
       <button onClick={() => choiceKeys('Escape')}>ArrowDown, End, Escape</button>

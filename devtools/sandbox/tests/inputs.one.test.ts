@@ -50,6 +50,41 @@ test(
 )
 
 test(
+  'Escape from the action footer returns to the filtered draft',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const focus = app.getByTestId('focus')
+
+    await tab('Actions')
+    await app.getByRole('textbox', { name: 'Filter actions' }).fill('save')
+    await tap('Configure Save, Configure')
+    await tap('Read focus')
+    await expect(focus).toHaveText('title')
+    await app.getByRole('textbox', { name: 'title' }).fill('Draft')
+    await tap('Escape from footer')
+    await expect(app.getByRole('button', { name: 'Configure Save, Draft' })).toExist()
+    await tap('Read focus')
+    await expect(focus).toHaveText('Configure Save, Draft')
+    await expect(app.getByRole('button', { name: 'Run Refresh, Run' })).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'leaving a sample action restores focus to its row',
+  async () => {
+    const { app, tap, tab } = await workspace('/devtools-preview')
+
+    await tab('Actions')
+    await app.getByText('Navigate to route').tap()
+    await tap('Escape')
+    await tap('Read focus')
+    expect((await app.getByTestId('focus').text()).includes('Navigate to route')).toBe(true)
+  },
+  { targets: ['web'] },
+)
+
+test(
   'log keyboard commands, range selection and jump to unfiltered context',
   async () => {
     const { app, tap, tab } = await workspace()

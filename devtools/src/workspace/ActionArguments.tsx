@@ -32,9 +32,10 @@ export function ActionArguments({
 }) {
   return (
     <>
-      {actionFields(action).map(([name, field]) => (
+      {actionFields(action).map(([name, field], index) => (
         <Field
           key={name}
+          first={index === 0}
           name={name}
           path={name}
           field={field}
@@ -50,6 +51,7 @@ export function ActionArguments({
 }
 
 type FieldProps = {
+  first?: boolean
   name: string
   path: string
   field?: AppCommandField
@@ -122,6 +124,14 @@ function Field(props: FieldProps) {
   const row = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const addedChild = useRef<Argument | null>(null)
+
+  useEffect(() => {
+    if (props.first) {
+      const control = input.current ?? button.current
+
+      control?.focus()
+    }
+  }, [props.first])
 
   // An inserted field appears before the Add button in tab order. Only focus it
   // on insertion, so returning to a saved draft leaves focus alone.
