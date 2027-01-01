@@ -1010,7 +1010,12 @@ input.input,
   overflow-wrap: anywhere;
 }
 
-.styleCall .fill {
+.inline + .styleCall {
+  margin-top: 8px;
+}
+
+.styleCall h2,
+.styleCall h3 {
   margin: 0;
   font: 600 11px / 16px var(--mono);
   color: var(--dt-color-text-subtle);

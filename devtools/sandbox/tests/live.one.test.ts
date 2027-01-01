@@ -279,7 +279,7 @@ test(
     const css = field('Filter CSS calls')
 
     const classes = button('Classes at Header.tsx:2')
-    const banner = app.getByText('banner')
+    const banner = app.getByText('banner d_flex items_center justify_space-between gap_3 px_4 py_2')
 
     await expect(banner).toHaveCount(0)
     await classes.tap()

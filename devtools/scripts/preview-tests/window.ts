@@ -170,6 +170,7 @@ test(
     expect(collapsed.includes('styles.blue')).toBe(true)
     await classes.tap()
     expect((await styleCall.text()).length > collapsed.length).toBe(true)
+    await expect(app.getByRole('button', { name: 'Copy classes at Counter.preview.tsx' })).toExist()
     await classes.tap()
     expect(await styleCall.text()).toBe(collapsed)
     await app.getByRole('button', { name: 'tone red' }).tap()

@@ -123,7 +123,11 @@ const snapshot: Snapshot = {
   ],
   styles: [
     { location: 'Counter.tsx:4', className: 'score', source: 'css({ padding: "4" })' },
-    { location: 'Header.tsx:2', className: 'banner', source: 'css({ display: "flex" })' },
+    {
+      location: 'Header.tsx:2',
+      className: 'banner d_flex items_center justify_space-between gap_3 px_4 py_2',
+      source: 'css({ display: "flex" })',
+    },
   ],
 }
 

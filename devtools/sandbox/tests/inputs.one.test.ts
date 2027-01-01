@@ -434,6 +434,34 @@ test(
 )
 
 test(
+  'Styles copies the exact generated classes after a clipboard retry',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=clipboard', width: 380, height: 640 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const copy = button('Copy classes at Header.tsx:2')
+    const failure = app.getByText('Could not copy classes')
+
+    await app.getByRole('tab', { name: 'Styles' }).tap()
+    await expect(copy).toHaveCount(0)
+    await app.getByRole('textbox', { name: 'Filter CSS calls' }).fill('banner')
+    await copy.tap()
+    await expect(failure).toExist()
+    await copy.tap()
+    await expect(failure).toHaveCount(0)
+    await expect(button('Copied classes at Header.tsx:2')).toExist()
+    await expect(app.getByTestId('panel-metrics')).toHaveText(
+      'banner d_flex items_center justify_space-between gap_3 px_4 py_2',
+    )
+
+    await button('Classes at Header.tsx:2').tap()
+    await expect(copy).toHaveCount(0)
+    await button('Classes at Header.tsx:2').tap()
+    await expect(copy).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
   'logs retain the selection after clipboard failure and retry the same row',
   async () => {
     const app = await open({ path: '/devtools-live?inputs=clipboard', width: 580, height: 740 })
