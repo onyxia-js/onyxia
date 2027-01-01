@@ -355,3 +355,54 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'filtering live tweaks preserves unfinished values and validation until unmount',
+  async () => {
+    const { app, field, button, overrides } = await live('Tweaks')
+    const search = field('Filter tweaks')
+    const alert = app.getByRole('alert')
+
+    await field('Title').fill('Season standings')
+    await search.fill('counter')
+    await expect(field('Title')).toHaveCount(0)
+    await field('Step').fill('9')
+    await button('Apply Step').tap()
+    await expect(alert).toHaveText('Enter a number no greater than 5.')
+    await search.fill('title')
+    await expect(alert).toHaveCount(0)
+    await button('Apply Title').tap()
+    await overrides({ title: 'Season standings' })
+    await search.fill('step')
+    await expect(alert).toHaveText('Enter a number no greater than 5.')
+    await search.fill('missing')
+    await expect(app.getByText('No tweaks match your filter.')).toExist()
+    await button('Unmount example').tap()
+    await expect(app.getByText('No mounted tweaks.')).toExist()
+    await button('Mount example').tap()
+    await search.fill('')
+    await expect(field('Step')).toExist()
+    await expect(alert).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'a rejected live revert keeps the unsaved edit available to apply',
+  async () => {
+    const { app, field, button, overrides } = await live('Tweaks')
+
+    await field('Title').fill('First edition')
+    await button('Apply Title').tap()
+    await overrides({ title: 'First edition' })
+    await field('Title').fill('Second edition')
+    await button('Hold next update').tap()
+    await button('Revert Title').tap()
+    await button('Reject update').tap()
+    await expect(app.getByText('Update rejected.')).toExist()
+    await overrides({ title: 'First edition' })
+    await button('Apply Title').tap()
+    await overrides({ title: 'Second edition' })
+  },
+  { targets: ['web'] },
+)

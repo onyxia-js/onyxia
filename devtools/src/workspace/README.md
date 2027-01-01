@@ -72,7 +72,7 @@ export function Label() {
 
 Use `useTweak` inside the app’s [tweak scope](https://github.com/onyxia-js/onyxia/blob/main/src/tweaks/README.md) to choose an editor. A number with both bounds gets a slider alongside the exact-value input. In a text or number field, press **Enter** to apply your edit or **Escape** to discard the draft. A hex color opens a picker with hue, opacity, and text entry. A boolean uses a switch. Sliders and color pickers send the new value when you release the pointer or commit a keyboard edit. Each control keeps its reset button.
 
-Try changing **Radius** to 16. When the app accepts the edit, the footer shows `Radius set to 16`. Switches report on or off. Text and structured edits confirm the setting by name. If the app rejects a text or number edit, you can correct the draft and try again.
+Try changing **Radius** to 16. When the app accepts the edit, the footer shows `Radius set to 16`. Switches report on or off. Text and structured edits confirm the setting by name. Unapplied text and numbers survive filtering, including any validation message. If the app rejects an edit or a revert, you can correct the draft and try again. Unmounting the tweak drops its draft.
 
 ```tsx
 import { useTweak } from 'onyxia/tweaks'

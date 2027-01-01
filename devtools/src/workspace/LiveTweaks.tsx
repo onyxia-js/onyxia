@@ -118,28 +118,26 @@ export function LiveTweaks({
   scoped?: boolean
 }) {
   const filter = query.trim().toLowerCase()
-  const groups = Map.groupBy(
-    entries,
-    ({ group }) => (typeof group === 'string' && group.trim()) || 'General',
-  )
+  const groupName = ({ group }: TweakEntry) =>
+    (typeof group === 'string' && group.trim()) || 'General'
 
-  const visibleGroups = Array.from(groups, ([group, tweaks]) => ({
-    group,
-    tweaks: group.toLowerCase().includes(filter)
-      ? tweaks
-      : tweaks.filter(({ name }) => name.toLowerCase().includes(filter)),
-  })).filter(({ tweaks }) => tweaks.length > 0)
+  const groups = Map.groupBy(entries, groupName)
+  const matches = (tweak: TweakEntry) =>
+    !filter ||
+    groupName(tweak).toLowerCase().includes(filter) ||
+    tweak.name.toLowerCase().includes(filter)
 
   const Heading = scoped ? 'h3' : 'h2'
 
   return (
     <div className={scoped ? undefined : styles.editorContent}>
-      {visibleGroups.map(({ group, tweaks }) => (
-        <section className={styles.editorGroup} key={group}>
+      {Array.from(groups, ([group, tweaks]) => (
+        <section className={styles.editorGroup} key={group} hidden={!tweaks.some(matches)}>
           <Heading className={styles.editorHeading}>{group}</Heading>
           {tweaks.map((tweak) => (
             <TweakEditor
               key={tweak.id}
+              visible={matches(tweak)}
               tweak={tweak}
               pending={pending}
               set={(value) => submit(tweak.name, { type: 'tweak.set', id: tweak.id, value })}
@@ -148,7 +146,7 @@ export function LiveTweaks({
           ))}
         </section>
       ))}
-      {visibleGroups.length === 0 && (
+      {!entries.some(matches) && (
         <p className={styles.empty}>{entries.length ? 'No tweaks match your filter.' : empty}</p>
       )}
     </div>
@@ -156,19 +154,26 @@ export function LiveTweaks({
 }
 
 function TweakEditor({
+  visible,
   tweak,
   pending,
   set,
   revert,
 }: {
+  visible: boolean
   tweak: TweakEntry
   pending: boolean
   set(value: TweakValue): Promise<boolean>
   revert(): Promise<boolean>
 }) {
+  const [draft, setDraft] = useState<{ text: string; error?: string }>()
+
+  // Filtering should hide the controls without discarding their draft.
+  if (!visible) {
+    return null
+  }
+
   const current = tweak.override ?? tweak.value
-  const [draft, setDraft] = useState<string>()
-  const [error, setError] = useState<string>()
   const { input, name } = tweak
   const number = input.type === 'number'
   const bounds =
@@ -181,17 +186,15 @@ function TweakEditor({
       ? { min: input.min, max: input.max }
       : undefined
 
-  function resetDraft() {
-    setDraft(undefined)
-    setError(undefined)
+  async function finish(update: Promise<boolean>) {
+    if (await update) {
+      // The user may have started another draft while the app was replying.
+      setDraft((current) => (current === draft ? undefined : current))
+    }
   }
 
-  async function commit(value: TweakValue) {
-    if (await set(value)) {
-      // A new draft may have been started while the app was replying.
-      setDraft((current) => (current === draft ? undefined : current))
-      setError(undefined)
-    }
+  function commit(value: TweakValue) {
+    void finish(set(value))
   }
 
   function saveText(text: string) {
@@ -205,7 +208,7 @@ function TweakEditor({
     if (parsed.value !== undefined) {
       commit(parsed.value)
     } else {
-      setError(parsed.error)
+      setDraft({ text, error: parsed.error })
     }
   }
 
@@ -264,21 +267,18 @@ function TweakEditor({
               <input
                 className={styles.input}
                 aria-label={name}
-                aria-invalid={Boolean(error)}
+                aria-invalid={Boolean(draft?.error)}
                 inputMode={number ? 'decimal' : 'text'}
-                value={draft ?? String(current)}
-                onInput={(event) => {
-                  setDraft(event.currentTarget.value)
-                  setError(undefined)
-                }}
+                value={draft?.text ?? String(current)}
+                onInput={(event) => setDraft({ text: event.currentTarget.value })}
                 onKeyDown={(event) => {
                   if (event.key === 'Escape' && draft !== undefined) {
                     event.preventDefault()
-                    resetDraft()
+                    setDraft(undefined)
                   }
 
                   if (event.key === 'Enter' && !pending && draft !== undefined) {
-                    saveText(draft)
+                    saveText(draft.text)
                   }
                 }}
               />
@@ -289,7 +289,7 @@ function TweakEditor({
                 aria-label={`Apply ${name}`}
                 onClick={() => {
                   if (draft !== undefined) {
-                    saveText(draft)
+                    saveText(draft.text)
                   }
                 }}
               >
@@ -303,10 +303,7 @@ function TweakEditor({
           type="button"
           aria-label={`Revert ${name}`}
           disabled={pending || tweak.override === null}
-          onClick={() => {
-            resetDraft()
-            void revert()
-          }}
+          onClick={() => void finish(revert())}
         >
           <Icon name="revert" />
         </button>
@@ -351,9 +348,9 @@ function TweakEditor({
           commit={commit}
         />
       )}
-      {error && (
+      {draft?.error && (
         <p className={styles.error} role="alert">
-          {error}
+          {draft.error}
         </p>
       )}
     </div>
