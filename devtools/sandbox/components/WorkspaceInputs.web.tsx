@@ -313,8 +313,8 @@ export function WorkspaceInputs() {
   }
 
   // Separate toolbar taps would dismiss the open list on outside pointer down.
-  async function choiceKeys(last: 'Enter' | 'Escape') {
-    for (const name of ['ArrowDown', 'End', last]) {
+  async function choiceKeys(...keys: string[]) {
+    for (const name of keys) {
       key(name)
       await Promise.resolve()
     }
@@ -377,8 +377,12 @@ export function WorkspaceInputs() {
         Escape from footer
       </button>
       <button onClick={measurePanel}>Measure panel</button>
-      <button onClick={() => choiceKeys('Escape')}>ArrowDown, End, Escape</button>
-      <button onClick={() => choiceKeys('Enter')}>ArrowDown, End, Enter</button>
+      <button onClick={() => choiceKeys('ArrowDown', 'End', 'Escape')}>
+        ArrowDown, End, Escape
+      </button>
+      <button onClick={() => choiceKeys('ArrowDown', 'End', 'Enter')}>ArrowDown, End, Enter</button>
+      <button onClick={() => choiceKeys('2', 'Enter')}>2, Enter</button>
+      <button onClick={() => choiceKeys('A', 'u', 'Enter')}>Au, Enter</button>
       <button onClick={() => lastRecord('click')}>Extend selection</button>
       <button onClick={() => lastRecord('dblclick')}>Show context</button>
       <output data-testid="focus">{focus}</output>

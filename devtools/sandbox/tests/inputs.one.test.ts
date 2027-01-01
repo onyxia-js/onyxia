@@ -331,6 +331,11 @@ test(
     await app.clock.settle()
     await expect(values).toHaveText('{"size":"auto"}')
     await expect(app.getByRole('option', { name: 'auto' })).toHaveCount(0)
+    await tap('2, Enter')
+    await expect(values).toHaveText('{"size":2}')
+    await tap('Au, Enter')
+    await expect(values).toHaveText('{"size":"auto"}')
+    await expect(app.getByRole('option', { name: 'auto' })).toHaveCount(0)
   },
   { targets: ['web'] },
 )
