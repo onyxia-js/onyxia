@@ -9,14 +9,17 @@ export function WorkspaceInputs() {
     return null
   }
 
-  function key(key: string, ctrlKey = false) {
+  function key(key: string, modifier?: 'ctrl' | 'meta') {
     const target = document.activeElement
+    const options = {
+      key,
+      ctrlKey: modifier === 'ctrl',
+      metaKey: modifier === 'meta',
+      bubbles: true,
+    }
 
-    target?.dispatchEvent(
-      new KeyboardEvent('keydown', { key, ctrlKey, bubbles: true, cancelable: true }),
-    )
-
-    target?.dispatchEvent(new KeyboardEvent('keyup', { key, ctrlKey, bubbles: true }))
+    target?.dispatchEvent(new KeyboardEvent('keydown', { ...options, cancelable: true }))
+    target?.dispatchEvent(new KeyboardEvent('keyup', options))
     setFocus(document.activeElement?.getAttribute('aria-label') ?? '')
   }
 
@@ -45,10 +48,11 @@ export function WorkspaceInputs() {
         </button>
       ))}
       {['a', 'c', 'f'].map((name) => (
-        <button key={name} onClick={() => key(name, true)}>
+        <button key={name} onClick={() => key(name, 'ctrl')}>
           Ctrl+{name}
         </button>
       ))}
+      <button onClick={() => key('f', 'meta')}>Cmd+f</button>
       <button onClick={selectLast}>Select last option</button>
       <button onClick={() => lastRecord('click')}>Extend selection</button>
       <button onClick={() => lastRecord('dblclick')}>Show context</button>

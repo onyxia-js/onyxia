@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
-async function workspace() {
-  const app = await open({ path: '/devtools-live?inputs', width: 580, height: 740 })
+async function workspace(path = '/devtools-live') {
+  const app = await open({ path: path + '?inputs', width: 580, height: 740 })
   const tap = (name: string) => app.getByRole('button', { name }).tap()
   const tab = (name: string) => app.getByRole('tab', { name }).tap()
 
@@ -86,13 +86,34 @@ test(
 )
 
 test(
+  'Find reaches the preview filters after switching sample sessions',
+  async () => {
+    const { app, tap, tab } = await workspace('/devtools-preview')
+    const focus = app.getByTestId('focus')
+
+    await tab('Tweaks')
+    await tap('Ctrl+f')
+    await expect(focus).toHaveText('Filter tweaks')
+    await tab('Sessions')
+    await tap('One Sandbox iOS')
+    await tab('Styles')
+    await tap('Cmd+f')
+    await expect(focus).toHaveText('Filter properties')
+    await tab('Logs')
+    await tap('Ctrl+f')
+    await expect(focus).toHaveText('Find in logs')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'Find from the rail targets only the selected panel and follows the element picker',
   async () => {
     const { app, tap, tab } = await workspace()
     const focus = app.getByTestId('focus')
     async function find(panel: string, label: string) {
       await tab(panel)
-      await tap('Ctrl+f')
+      await tap('Cmd+f')
       await expect(focus).toHaveText(label)
     }
 
