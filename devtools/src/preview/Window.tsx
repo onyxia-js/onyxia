@@ -108,22 +108,13 @@ function Field({
         ) : options ? (
           <Choice label={name} value={value} options={options} onChange={change} />
         ) : (
-          <input
-            data-testid={'preview-field-' + name}
-            className={styles.input}
-            aria-label={name}
-            type="number"
-            value={String(value)}
+          <NumberField
+            name={name}
+            value={Number(value)}
+            change={change}
             min={min}
             max={max}
             step={step}
-            onChange={(e) => {
-              const next = e.currentTarget.value
-
-              if (next && Number.isFinite(Number(next))) {
-                change(Math.max(min ?? -Infinity, Math.min(max ?? Infinity, Number(next))))
-              }
-            }}
           />
         )}
       </div>
@@ -604,21 +595,58 @@ function Dimension({
   return (
     <label className={cx(styles.inline, styles.meta)}>
       {name}
-      <input
-        className={styles.input}
-        style={{ width: 64 }}
-        aria-label={name}
-        type="number"
-        min={1}
-        value={String(value)}
-        onChange={(e) => {
-          const n = Number(e.currentTarget.value)
-
-          if (Number.isFinite(n) && n > 0) {
-            change(n)
-          }
-        }}
-      />
+      <NumberField name={name} value={value} change={change} dimension min={1} />
     </label>
+  )
+}
+
+function NumberField({
+  name,
+  value,
+  change,
+  dimension,
+  min,
+  max,
+  step,
+}: {
+  name: string
+  value: number
+  change: (value: number) => void
+  dimension?: boolean
+  min?: number
+  max?: number
+  step?: number
+}) {
+  const [draft, setDraft] = useState<string>()
+
+  return (
+    <input
+      data-testid={dimension ? undefined : 'preview-field-' + name}
+      className={styles.input}
+      style={dimension ? { width: 64 } : undefined}
+      aria-label={name}
+      type="number"
+      min={min}
+      max={max}
+      step={step}
+      value={draft ?? String(value)}
+      onChange={(event) => {
+        const text = event.currentTarget.value
+        const next = Number(text)
+
+        setDraft(text)
+        if (!text.trim() || !Number.isFinite(next) || (dimension && next < 1)) {
+          return
+        }
+
+        change(Math.max(min ?? -Infinity, Math.min(max ?? Infinity, next)))
+      }}
+      onBlur={() => setDraft(undefined)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') {
+          setDraft(undefined)
+        }
+      }}
+    />
   )
 }

@@ -243,3 +243,35 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'preview size fields allow temporary blanks and recover the last valid width on blur',
+  async () => {
+    const app = await open({ path: path + '?inputs', width: 1160, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const width = app.getByRole('spinbutton', { name: 'Width' })
+    const read = async (value: string) => {
+      await button('Read width').tap()
+      await expect(app.getByTestId('panel-metrics')).toHaveText('Width ' + value)
+    }
+
+    await button('Examples').tap()
+    await button('Working').tap()
+    await app.clock.settle()
+    await width.tap()
+    await width.fill('')
+    await read('empty')
+    await expect(app.getByRole('group', { name: 'Working, 480 by 320, light' })).toExist()
+    await width.fill('345')
+    await width.fill('0')
+    await read('0')
+    await expect(app.getByRole('group', { name: 'Working, 345 by 320, light' })).toExist()
+    await app.getByRole('spinbutton', { name: 'Height' }).tap()
+    await read('345')
+    await width.tap()
+    await width.fill('')
+    await button('Enter').tap()
+    await read('345')
+  },
+  { targets: ['web'] },
+)

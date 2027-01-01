@@ -107,6 +107,15 @@ export function WorkspaceInputs() {
       ))}
       <button onClick={() => key('f', 'meta')}>Cmd+f</button>
       <button onClick={measureStatus}>Check status</button>
+      <button
+        onClick={() => {
+          const width = document.querySelector<HTMLInputElement>('input[aria-label="Width"]')
+
+          setMetrics('Width ' + (width?.value || 'empty'))
+        }}
+      >
+        Read width
+      </button>
       <button onClick={measurePanel}>Measure panel</button>
       <button onClick={() => choiceKeys('Escape')}>ArrowDown, End, Escape</button>
       <button onClick={() => choiceKeys('Enter')}>ArrowDown, End, Enter</button>
