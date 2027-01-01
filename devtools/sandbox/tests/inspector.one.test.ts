@@ -36,6 +36,8 @@ async function review(appearance: 'light' | 'dark') {
     async checkpoint({ id }) {
       await app.clock.settle()
       if (id === 'inspector.tweaks') {
+        await app.clock.advance(2600)
+        await expect(app.getByText('Updated Default format')).toHaveCount(0)
         await expect(app.getByRole('textbox', { name: 'Filter tweaks' })).toHaveCount(0)
       }
 

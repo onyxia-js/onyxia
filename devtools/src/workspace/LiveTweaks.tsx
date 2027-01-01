@@ -75,14 +75,30 @@ export function useTweakCommands(
   send: (command: Command) => Promise<Outcome>,
   entries: readonly TweakEntry[],
 ) {
-  const [status, setStatus] = useState<{ id: string; feedback: string; pending: boolean }>()
+  const [status, setStatus] = useState<{
+    id: string
+    feedback: string
+    phase: 'pending' | 'success' | 'error'
+  }>()
+
+  useEffect(() => {
+    if (status?.phase !== 'success') {
+      return
+    }
+
+    const timer = setTimeout(() => {
+      setStatus((current) => (current === status ? undefined : current))
+    }, 2500)
+
+    return () => clearTimeout(timer)
+  }, [status])
 
   if (status && !entries.some(({ id }) => id === status.id)) {
     setStatus(undefined)
   }
 
   async function submit(name: string, command: TweakCommand) {
-    const request = { id: command.id, pending: true, feedback: `Updating ${name}…` }
+    const request = { id: command.id, phase: 'pending' as const, feedback: `Updating ${name}…` }
 
     setStatus(request)
 
@@ -97,13 +113,15 @@ export function useTweakCommands(
     const feedback = outcome.ok ? confirmation(name, command) : outcome.message
 
     setStatus((current) =>
-      current === request ? { id: command.id, pending: false, feedback } : current,
+      current === request
+        ? { id: command.id, phase: outcome.ok ? 'success' : 'error', feedback }
+        : current,
     )
 
     return outcome.ok
   }
 
-  return { feedback: status?.feedback, pending: status?.pending ?? false, submit }
+  return { feedback: status?.feedback, pending: status?.phase === 'pending', submit }
 }
 
 export function LiveTweaks({
