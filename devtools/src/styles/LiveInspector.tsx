@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { PanelSearch } from '../ui/panel-search.js'
+import { useContext, useState } from 'react'
 import { cx } from 'onyxia/cx'
 import type { InspectedElement } from '../protocol.js'
 import type { StyleCall } from '../style-calls.js'
@@ -122,6 +123,7 @@ function ElementInspector({
   send: LivePanelProps['send']
 }) {
   const edit = useTweakCommands(send)
+  const search = useContext(PanelSearch)
   const [query, setQuery] = useState('')
   const filter = query.trim().toLowerCase()
   const computed = Object.entries(element.styles).filter(
@@ -164,6 +166,7 @@ function ElementInspector({
           <>
             {sources.length > 0 && <StyleCalls calls={sources} embedded />}
             <input
+              ref={search}
               className={cx(styles.input, styles.styleFilter)}
               aria-label="Filter computed styles"
               placeholder="Filter computed styles"

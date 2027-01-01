@@ -1,6 +1,7 @@
+import { PanelSearch } from './panel-search.js'
 import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
-import { type ReactNode, useState } from 'react'
+import { useContext, type ReactNode, useState } from 'react'
 import { Icon } from './Icon.js'
 
 type Value = string | boolean
@@ -59,9 +60,12 @@ export function EditorToolbar({
   session: { icon: Parameters<typeof Icon>[0]['name']; platform: string }
   children?: ReactNode
 }) {
+  const search = useContext(PanelSearch)
+
   return (
     <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
       <input
+        ref={search}
         className={cx(styles.input, styles.fill)}
         aria-label={label}
         placeholder={label}

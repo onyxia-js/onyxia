@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { DevtoolsTab, DevtoolsTabProps } from './contributions.js'
 import styles from './devtools.module.css'
 import { Icon } from './Icon.js'
+import { PanelSearch } from './panel-search.js'
 import { tabs } from './registry.js'
 
 function RailTab({
@@ -62,6 +63,7 @@ export function WorkspaceTabs(
 ) {
   const available = tabs.filter(({ modes }) => !modes || modes.includes(context.mode))
 
+  const search = useRef<HTMLInputElement>(null)
   const [selection, select] = useState<string>()
   const selected = available.find(({ id }) => id === selection)?.id ?? available[0]?.id
 
@@ -78,6 +80,22 @@ export function WorkspaceTabs(
       className={styles.tabs}
       orientation="vertical"
       value={selected}
+      onKeyDown={(event) => {
+        if (
+          event.defaultPrevented ||
+          event.altKey ||
+          event.shiftKey ||
+          !(event.metaKey || event.ctrlKey) ||
+          event.key.toLowerCase() !== 'f'
+        ) {
+          return
+        }
+
+        if (search.current) {
+          event.preventDefault()
+          search.current.focus()
+        }
+      }}
       onValueChange={(id) => select(id ?? undefined)}
     >
       <TabParts.List className={styles.rail} aria-label="DevTools panels">
@@ -88,7 +106,9 @@ export function WorkspaceTabs(
       {available.map(({ id, label, Panel }) => (
         <TabParts.Panel key={id} value={id} className={styles.panel} keepMounted>
           <h2 className={styles.panelTitle}>{label}</h2>
-          <Panel {...context} active={selected === id} />
+          <PanelSearch.Provider value={selected === id ? search : null}>
+            <Panel {...context} active={selected === id} />
+          </PanelSearch.Provider>
         </TabParts.Panel>
       ))}
     </TabParts.Root>

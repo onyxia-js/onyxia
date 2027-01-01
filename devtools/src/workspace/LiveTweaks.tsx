@@ -1,5 +1,6 @@
+import { PanelSearch } from '../ui/panel-search.js'
 import { Popover as PopoverParts } from 'one/ui'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { ColorPicker } from 'onyxia/controls'
 import { EasingEditor } from 'onyxia/controls'
 import { isCubicBezier } from '../values.js'
@@ -17,6 +18,7 @@ import { parseTweakNumber } from './tweak-number.js'
 import { Icon } from '../ui/Icon.js'
 
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
+  const search = useContext(PanelSearch)
   const [query, setQuery] = useState('')
   const { feedback, pending, submit } = useTweakCommands(send)
 
@@ -24,6 +26,7 @@ export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { m
     <div className={styles.tabGrid}>
       <div className={cx(styles.toolbarCell, styles.toolbar, styles.editorToolbar)}>
         <input
+          ref={search}
           className={cx(styles.input, styles.fill)}
           aria-label="Filter tweaks"
           placeholder="Filter tweaks"

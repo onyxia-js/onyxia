@@ -1,6 +1,7 @@
+import { PanelSearch } from '../ui/panel-search.js'
 import { cx } from 'onyxia/cx'
 import { One } from 'one'
-import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import type { LogRecord } from '../protocol.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
@@ -25,7 +26,7 @@ export function LogsPanel({
   const [following, setFollowing] = useState(true)
   const [copyStatus, setCopyStatus] = useState('')
   const scroll = useRef<HTMLDivElement>(null)
-  const search = useRef<HTMLInputElement>(null)
+  const search = useContext(PanelSearch)
   const contextRow = useRef<HTMLButtonElement>(null)
   const filter = query.trim().toLowerCase()
   const visible = logs.filter((record) =>
@@ -39,6 +40,13 @@ export function LogsPanel({
           id <= Math.max(selection.anchor, selection.end),
       )
     : []
+
+  const hint =
+    filter && visible.length
+      ? 'Double-click a match to see it in context.'
+      : selected.length === 1 && visible.length > 1 && following
+        ? 'Shift-click another row to select a range.'
+        : ''
 
   const selectedIds = new Set(selected.map(({ id }) => id))
 
@@ -81,12 +89,7 @@ export function LogsPanel({
 
         const key = event.key.toLowerCase()
 
-        if (key === 'f') {
-          event.preventDefault()
-          search.current?.focus()
-        }
-
-        if (event.target === search.current) {
+        if (event.target === search?.current) {
           return
         }
 
@@ -174,6 +177,7 @@ export function LogsPanel({
           </p>
         )}
       </div>
+      {hint && <p className={cx(styles.footerCell, styles.status)}>{hint}</p>}
       {!following && !filter && visible.length > 0 && (
         <button
           type="button"

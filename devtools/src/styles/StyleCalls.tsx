@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { PanelSearch } from '../ui/panel-search.js'
+import { useContext, useState } from 'react'
 import { cx } from 'onyxia/cx'
 import type { StyleCall } from '../style-calls.js'
 import styles from '../ui/devtools.module.css'
@@ -10,6 +11,7 @@ export function StyleCalls({
   calls: readonly StyleCall[]
   embedded?: boolean
 }) {
+  const search = useContext(PanelSearch)
   const [query, setQuery] = useState('')
   const filter = query.trim().toLowerCase()
   const visible = calls.filter((call) =>
@@ -26,6 +28,7 @@ export function StyleCalls({
         <h3 className={styles.editorHeading}>Panda CSS calls</h3>
       ) : (
         <input
+          ref={search}
           className={cx(styles.input, styles.styleFilter)}
           aria-label="Filter CSS calls"
           placeholder="Filter CSS calls"

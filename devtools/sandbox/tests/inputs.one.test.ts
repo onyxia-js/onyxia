@@ -55,7 +55,12 @@ test(
 
     await tab('Logs')
     await tap('10:15:01 warn: Slow refresh')
+
+    const rangeHint = app.getByText('Shift-click another row to select a range.')
+
+    await expect(rangeHint).toExist()
     await tap('Extend selection')
+    await expect(rangeHint).toHaveCount(0)
     await expect(app.getByRole('button', { name: 'Copy 2 rows' })).toExist()
     await tap('Ctrl+a')
     await expect(app.getByRole('button', { name: 'Copy 3 rows' })).toExist()
@@ -66,11 +71,42 @@ test(
     await app.getByRole('textbox', { name: 'Find in logs' }).fill('warn')
     await tap('Ctrl+a')
     await expect(app.getByRole('button', { name: 'Copy 1 row' })).toHaveCount(0)
+
+    const contextHint = app.getByText('Double-click a match to see it in context.')
+
+    await expect(contextHint).toExist()
     await tap('Show context')
+    await expect(contextHint).toHaveCount(0)
     await expect(app.getByText('Request failed')).toExist()
     await expect(app.getByRole('button', { name: 'Copy 1 row' })).toExist()
     await tap('Jump to latest logs')
     await expect(app.getByRole('button', { name: 'Jump to latest logs' })).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'Find from the rail targets only the selected panel and follows the element picker',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const focus = app.getByTestId('focus')
+    async function find(panel: string, label: string) {
+      await tab(panel)
+      await tap('Ctrl+f')
+      await expect(focus).toHaveText(label)
+    }
+
+    await find('Logs', 'Find in logs')
+    await find('Tweaks', 'Filter tweaks')
+    await find('Styles', 'Filter CSS calls')
+    await tap('Pick element')
+    await tap('Select badge in app')
+    await find('Styles', 'Filter computed styles')
+    await tap('Clear selection')
+    await find('Styles', 'Filter CSS calls')
+    await find('Actions', 'Actions')
+    await find('Sessions', 'Sessions')
+    await find('Logs', 'Find in logs')
   },
   { targets: ['web'] },
 )
