@@ -71,6 +71,7 @@ export default function HostFixture() {
   if (screen === 'catalog') {
     return (
       <>
+        <WorkspaceInputs />
         <output data-testid="receipt">{receipt}</output>
         <GalleryCatalog
           host="https://gallery.invalid"

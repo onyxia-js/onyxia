@@ -46,7 +46,13 @@ export function WorkspaceInputs() {
 
     target?.dispatchEvent(new KeyboardEvent('keydown', { ...options, cancelable: true }))
     target?.dispatchEvent(new KeyboardEvent('keyup', options))
-    setFocus(document.activeElement?.getAttribute('aria-label') ?? '')
+
+    const active = document.activeElement
+
+    setFocus(
+      active?.getAttribute('aria-label') ??
+        (active instanceof HTMLButtonElement ? active.innerText : ''),
+    )
   }
 
   function lastRecord(type: 'click' | 'dblclick') {

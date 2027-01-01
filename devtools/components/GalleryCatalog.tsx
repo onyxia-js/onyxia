@@ -1,7 +1,7 @@
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
 import { Video } from 'onyxia/video'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './gallery.module.css'
 
 type Entry = {
@@ -39,6 +39,27 @@ export function GalleryCatalog({
   const [exporting, setExporting] = useState(false)
   const entries = catalog?.entries ?? []
   const current = entries.find((entry) => entry.id === selection)
+
+  const back = useRef<HTMLButtonElement>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const restoreCard = useRef('')
+
+  useEffect(() => {
+    if (selection) {
+      back.current?.focus()
+    }
+  }, [selection])
+
+  function returnToGallery() {
+    restoreCard.current = selection
+    select('')
+    setExportStatus('')
+  }
+
+  function clearSearch() {
+    setQuery('')
+    searchInput.current?.focus()
+  }
 
   async function load() {
     setBusy(true)
@@ -131,7 +152,15 @@ export function GalleryCatalog({
       })
 
   return (
-    <main className={styles.shell}>
+    <main
+      className={styles.shell}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.defaultPrevented && current && !exporting) {
+          event.preventDefault()
+          returnToGallery()
+        }
+      }}
+    >
       <header className={styles.bar}>
         <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
         {!current && entries.length > 0 && (
@@ -145,22 +174,23 @@ export function GalleryCatalog({
             </span>
             <input
               className={styles.search}
+              ref={searchInput}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && query && !event.nativeEvent.isComposing) {
+                  event.preventDefault()
+                  clearSearch()
+                }
+              }}
               aria-label="Search captures"
               placeholder="Search captures"
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
             />
-            {query && <button onClick={() => setQuery('')}>Clear search</button>}
+            {query && <button onClick={clearSearch}>Clear search</button>}
           </>
         )}
         {current && (
-          <button
-            disabled={exporting}
-            onClick={() => {
-              select('')
-              setExportStatus('')
-            }}
-          >
+          <button ref={back} disabled={exporting} onClick={returnToGallery}>
             Back to gallery
           </button>
         )}
@@ -217,6 +247,12 @@ export function GalleryCatalog({
                 <button
                   type="button"
                   className={styles.openCapture}
+                  ref={(button) => {
+                    if (button && restoreCard.current === entry.id) {
+                      restoreCard.current = ''
+                      button.focus()
+                    }
+                  }}
                   aria-label={
                     titles.get(entry.title) === 1 ? entry.title : entry.title + ', ' + entry.id
                   }

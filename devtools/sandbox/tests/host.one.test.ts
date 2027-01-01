@@ -326,3 +326,56 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Gallery returns focus to the opened card and clears search without changing groups',
+  async () => {
+    const entries = ['Cart', 'Feed'].map((group) => ({
+      group,
+      title: 'Empty',
+      id: group + '.empty',
+      source: 'empty.gallery.ts',
+      output: group + '.png',
+      kind: 'shot',
+      platform: 'web',
+      appearance: 'light',
+      status: 'missing',
+      updated: 0,
+    }))
+
+    const app = await open({
+      path: path + '?inputs',
+      fetch: {
+        'https://gallery.invalid/': { body: JSON.stringify({ project: 'Store', entries }) },
+      },
+    })
+
+    const button = (name: string) => app.getByRole('button', { name })
+    const search = app.getByRole('textbox', { name: 'Search captures' })
+    const card = button('Empty, Feed.empty')
+    const focused = async (name: string) => {
+      await button('Home').tap()
+      await expect(app.getByTestId('focus')).toHaveText(name)
+    }
+
+    await button('Catalog').tap()
+    await button('Feed').tap()
+    await card.tap()
+    await focused('Back to gallery')
+    await button('Escape').tap()
+    await focused('Empty, Feed.empty')
+    await card.tap()
+    await button('Back to gallery').tap()
+    await focused('Empty, Feed.empty')
+    await search.tap()
+    await search.fill('unknown')
+    await expect(app.getByText('No matching captures.')).toExist()
+    await button('Escape').tap()
+    await expect(card).toExist()
+    await expect(button('Empty, Cart.empty')).toHaveCount(0)
+    await search.fill('unknown')
+    await button('Clear search').tap()
+    await focused('Search captures')
+  },
+  { targets: ['web'] },
+)
