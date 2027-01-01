@@ -68,15 +68,21 @@ test(
     await expect(app.getByText('Copied')).toExist()
     await tap('Ctrl+f')
     await expect(app.getByTestId('focus')).toHaveText('Find in logs')
-    await app.getByRole('textbox', { name: 'Find in logs' }).fill('warn')
+
+    const search = app.getByRole('textbox', { name: 'Find in logs' })
+
+    await search.fill('missing')
+    await tap('Escape')
+    await expect(app.getByText('Slow refresh')).toExist()
+    await search.fill('warn')
     await tap('Ctrl+a')
     await expect(app.getByRole('button', { name: 'Copy 1 row' })).toHaveCount(0)
 
-    const contextHint = app.getByText('Double-click a match to see it in context.')
+    const contextAction = app.getByRole('button', { name: 'Show in context' })
 
-    await expect(contextHint).toExist()
+    await expect(contextAction).toExist()
     await tap('Show context')
-    await expect(contextHint).toHaveCount(0)
+    await expect(contextAction).toHaveCount(0)
     await expect(app.getByText('Request failed')).toExist()
     await expect(app.getByRole('button', { name: 'Copy 1 row' })).toExist()
     await tap('Jump to latest logs')

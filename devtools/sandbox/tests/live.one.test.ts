@@ -265,6 +265,37 @@ test(
 )
 
 test(
+  'log search finds timestamps and opens the selected match without erasing history',
+  async () => {
+    const { app, button, field } = await live('Logs')
+    const search = field('Find in logs')
+    const context = button('Show in context')
+
+    await search.fill('10:15')
+    await expect(app.getByText('3 matches')).toExist()
+    await expect(context).toHaveCount(0)
+    await expect(button('Clear logs')).toHaveCount(0)
+    await button('10:15:01 warn: Slow refresh').tap()
+    await context.tap()
+    await expect(button('Copy 1 row')).toExist()
+    await expect(button('Jump to latest logs')).toExist()
+    await search.fill('10:15:01')
+    await expect(app.getByText('1 match')).toExist()
+    await expect(app.getByText('Request failed')).toHaveCount(0)
+    await context.tap()
+    await expect(app.getByText('Request failed')).toExist()
+    await search.fill('missing')
+    await expect(app.getByText('0 matches')).toExist()
+    await button('Clear filter').tap()
+    await expect(app.getByText('Slow refresh')).toExist()
+    await expect(app.getByText('Counter mounted')).toExist()
+    await expect(app.getByText('Request failed')).toExist()
+    await expect(button('Clear logs')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
   'live panels filter, select and clear logs',
   async () => {
     const { app, button, field } = await live('Logs')

@@ -12,6 +12,10 @@ const logLevelClasses = {
   error: styles.logError,
 }
 
+function displayTime(at: string) {
+  return at.length === 24 ? at.slice(11, 19) : at
+}
+
 export function LogsPanel({
   active,
   logs,
@@ -24,13 +28,15 @@ export function LogsPanel({
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<{ anchor: number; end: number }>()
   const [following, setFollowing] = useState(true)
-  const [copyStatus, setCopyStatus] = useState('')
+  const [copyResult, setCopyResult] = useState<{ selection: typeof selection; success: boolean }>()
+  const copied = selection && copyResult?.selection === selection ? copyResult.success : undefined
   const scroll = useRef<HTMLDivElement>(null)
   const search = useContext(PanelSearch)
+  const matchRow = useRef<HTMLButtonElement>(null)
   const contextRow = useRef<HTMLButtonElement>(null)
   const filter = query.trim().toLowerCase()
   const visible = logs.filter((record) =>
-    `${record.level} ${record.line}`.toLowerCase().includes(filter),
+    `${displayTime(record.at)} ${record.level} ${record.line}`.toLowerCase().includes(filter),
   )
 
   const selected = selection
@@ -41,14 +47,20 @@ export function LogsPanel({
       )
     : []
 
-  const hint =
-    filter && visible.length
-      ? 'Double-click a match to see it in context.'
-      : selected.length === 1 && visible.length > 1 && following
-        ? 'Shift-click another row to select a range.'
-        : ''
-
+  const match = selected.length === 1 ? selected[0] : visible.length === 1 ? visible[0] : undefined
   const selectedIds = new Set(selected.map(({ id }) => id))
+
+  function changeQuery(next: string) {
+    setQuery(next)
+    setSelection(undefined)
+  }
+
+  function showContext(id: number, row: HTMLButtonElement | null) {
+    contextRow.current = row
+    setFollowing(false)
+    setSelection({ anchor: id, end: id })
+    setQuery('')
+  }
 
   function jumpToLatest() {
     if (scroll.current) {
@@ -59,6 +71,7 @@ export function LogsPanel({
   }
 
   useLayoutEffect(() => {
+    contextRow.current?.focus()
     contextRow.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
     contextRow.current = null
   }, [filter])
@@ -70,12 +83,20 @@ export function LogsPanel({
     }
   }, [active, following, filter, logs])
 
+  useEffect(() => {
+    if (copyResult) {
+      const timer = setTimeout(() => setCopyResult(undefined), 2500)
+
+      return () => clearTimeout(timer)
+    }
+  }, [copyResult])
+
   async function copy() {
     const success = await One.Clipboard.setString(
       selected.map(({ at, level, line }) => `${at} ${level.toUpperCase()} ${line}`).join('\n'),
     )
 
-    setCopyStatus(success ? 'Copied' : 'Could not copy logs')
+    setCopyResult({ selection, success })
   }
 
   return (
@@ -100,8 +121,6 @@ export function LogsPanel({
           const last = visible.at(-1)
 
           setSelection(first && last ? { anchor: first.id, end: last.id } : undefined)
-
-          setCopyStatus('')
         }
 
         if (key === 'c' && selected.length) {
@@ -114,23 +133,23 @@ export function LogsPanel({
         searchRef={search}
         query={query}
         selectedCount={selected.length}
-        copyStatus={copyStatus}
+        copied={copied === true}
         copy={copy}
-        changeQuery={(next) => {
-          setQuery(next)
-          setSelection(undefined)
-          setCopyStatus('')
-        }}
+        changeQuery={changeQuery}
         clear={
           clear &&
           (() => {
             clear()
             setSelection(undefined)
-            setCopyStatus('')
             setFollowing(true)
           })
         }
       />
+      {copied === false && (
+        <p role="status" className={cx(styles.noticeCell, styles.status)}>
+          Could not copy logs
+        </p>
+      )}
       <div
         className={cx(styles.bodyCell, styles.content)}
         ref={scroll}
@@ -146,27 +165,24 @@ export function LogsPanel({
           visible.map((record) => (
             <button
               key={record.id}
+              ref={filter && record === match ? matchRow : undefined}
               type="button"
               className={cx(styles.log, logLevelClasses[record.level])}
               aria-label={`${record.at} ${record.level}: ${record.line}`}
               aria-pressed={selectedIds.has(record.id)}
               onDoubleClick={(event) => {
                 if (filter) {
-                  contextRow.current = event.currentTarget
-                  setFollowing(false)
-                  setSelection({ anchor: record.id, end: record.id })
-                  setQuery('')
+                  showContext(record.id, event.currentTarget)
                 }
               }}
               onClick={(event) => {
-                setCopyStatus('')
                 setSelection({
                   anchor: event.shiftKey && selection ? selection.anchor : record.id,
                   end: record.id,
                 })
               }}
             >
-              <time>{record.at.length === 24 ? record.at.slice(11, 19) : record.at}</time>
+              <time>{displayTime(record.at)}</time>
               <Icon name={record.level} />
               <span>{record.line}</span>
             </button>
@@ -177,7 +193,36 @@ export function LogsPanel({
           </p>
         )}
       </div>
-      {hint && <p className={cx(styles.footerCell, styles.status)}>{hint}</p>}
+      {filter ? (
+        <div className={cx(styles.footerCell, styles.status, styles.inline)}>
+          <span role="status" className={styles.fill}>
+            {visible.length} {visible.length === 1 ? 'match' : 'matches'}
+          </span>
+          {match && (
+            <button
+              className={cx(styles.button, styles.primary)}
+              type="button"
+              onClick={() => showContext(match.id, matchRow.current)}
+            >
+              Show in context
+            </button>
+          )}
+          <button
+            className={styles.button}
+            type="button"
+            onClick={() => {
+              changeQuery('')
+              search?.current?.focus()
+            }}
+          >
+            Clear filter
+          </button>
+        </div>
+      ) : selected.length === 1 && visible.length > 1 && following ? (
+        <p className={cx(styles.footerCell, styles.status)}>
+          Shift-click another row to select a range.
+        </p>
+      ) : null}
       {!following && !filter && visible.length > 0 && (
         <button
           type="button"
@@ -197,7 +242,7 @@ function LogToolbar({
   query,
   changeQuery,
   selectedCount,
-  copyStatus,
+  copied,
   copy,
   clear,
 }: {
@@ -205,10 +250,12 @@ function LogToolbar({
   query: string
   changeQuery(query: string): void
   selectedCount: number
-  copyStatus: string
+  copied: boolean
   copy(): Promise<void>
   clear?: () => void
 }) {
+  const copyLabel = `Copy ${selectedCount} ${selectedCount === 1 ? 'row' : 'rows'}`
+
   return (
     <div className={cx(styles.toolbarCell, styles.toolbar)}>
       <input
@@ -218,26 +265,36 @@ function LogToolbar({
         placeholder="Find in logs"
         value={query}
         onChange={(event) => changeQuery(event.currentTarget.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && query) {
+            event.preventDefault()
+            changeQuery('')
+          }
+        }}
       />
       {selectedCount > 0 && (
-        <button className={cx(styles.button, styles.copyHint)} type="button" onClick={copy}>
-          <Icon name="copy" /> Copy {selectedCount} {selectedCount === 1 ? 'row' : 'rows'}
+        <button
+          className={cx(styles.button, styles.copyHint)}
+          type="button"
+          aria-label={copyLabel}
+          onClick={copy}
+        >
+          <Icon name={copied ? 'check' : 'copy'} />
+          <span role="status">{copied ? 'Copied' : copyLabel}</span>
         </button>
       )}
-      {copyStatus && (
-        <span role="status" className={styles.meta}>
-          {copyStatus}
-        </span>
+      {!query.trim() && (
+        <button
+          className={cx(styles.button, styles.copyHint)}
+          type="button"
+          aria-label="Clear logs"
+          disabled={!clear}
+          onClick={clear}
+        >
+          <Icon name="clear" />
+          <span>Clear logs</span>
+        </button>
       )}
-      <button
-        className={cx(styles.button, styles.iconButton)}
-        type="button"
-        aria-label="Clear logs"
-        disabled={!clear}
-        onClick={clear}
-      >
-        <Icon name="clear" />
-      </button>
     </div>
   )
 }
