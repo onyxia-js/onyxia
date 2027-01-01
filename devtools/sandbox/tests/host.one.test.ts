@@ -70,7 +70,7 @@ test(
     await size.tap()
     await app.getByRole('option', { name: 'large' }).tap()
     await expect(app.getByText('Size large')).toExist()
-    await button('Remove export').tap()
+    await button('Reset exports').tap()
     await expect(failure).toHaveText('Error: Missing Removed')
     await expect(app.getByText('Size large')).toHaveCount(0)
     await expect(size).toHaveCount(0)
@@ -78,6 +78,31 @@ test(
     await button('Refresh exports').tap()
     await expect(app.getByText('Size large')).toExist()
     await expect(failure).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'updated preview options keep valid edits and discard unsupported values',
+  async () => {
+    const app = await open({ path: path + '?inputs=catalog', width: 1000, height: 720 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Examples').tap()
+    await button('Working').tap()
+    await app.getByRole('combobox', { name: 'size' }).tap()
+    await app.getByRole('option', { name: 'large' }).tap()
+    await expect(app.getByText('Size large')).toExist()
+    await button('Limit sizes').tap()
+    await expect(app.getByText('Limited size small')).toExist()
+    await button('Reset exports').tap()
+    await expect(app.getByText('Size medium')).toExist()
+    await app.getByRole('combobox', { name: 'size' }).tap()
+    await app.getByRole('option', { name: 'small' }).tap()
+    await button('Limit sizes').tap()
+    await expect(app.getByText('Limited size small')).toExist()
+    await button('Reset exports').tap()
+    await expect(app.getByText('Size small')).toExist()
   },
   { targets: ['web'] },
 )

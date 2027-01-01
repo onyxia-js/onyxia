@@ -27,6 +27,10 @@ const badge = preview(
   { scale: [2, '2'] },
 )
 
+const limited = preview(({ size }: { size: string }) => <span>{'Limited size ' + size}</span>, {
+  size: ['small', 'medium'],
+})
+
 function createExamples() {
   let missing = true
 
@@ -237,7 +241,19 @@ export default function HostFixture() {
             <button onClick={() => setEntries(entries.map((entry) => ({ ...entry })))}>
               Refresh exports
             </button>
-            <button onClick={() => setEntries(createExamples())}>Remove export</button>
+            <button onClick={() => setEntries(createExamples())}>Reset exports</button>
+            <button
+              onClick={() =>
+                setEntries(
+                  entries.map((entry) => ({
+                    ...entry,
+                    load: async () => ({ [entry.name]: limited({ size: 'small' }) }),
+                  })),
+                )
+              }
+            >
+              Limit sizes
+            </button>
           </>
         )}
         <output data-testid="window-level">{pinned ? 'floating' : 'normal'}</output>

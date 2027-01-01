@@ -80,6 +80,30 @@ function editable(value: unknown): value is string | number | boolean {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
 }
 
+// An export can change its props or available choices without changing its ID.
+function compatibleEdits(edits: Record<string, unknown>, meta: Example['preview']) {
+  if (!meta) {
+    return {}
+  }
+
+  const next: Record<string, unknown> = {}
+
+  for (const [name, value] of Object.entries(edits)) {
+    const options = meta.options?.[name]
+
+    if (
+      Object.hasOwn(meta.props, name) &&
+      (options
+        ? options.some((option) => option === value)
+        : typeof meta.props[name] === typeof value)
+    ) {
+      next[name] = value
+    }
+  }
+
+  return next
+}
+
 function Field({
   name,
   value,
@@ -314,7 +338,10 @@ function Card({
         }
 
         if (active) {
-          setLoaded({ Example: item as Example })
+          const Example = item as Example
+
+          edit((current) => compatibleEdits(current, Example.preview))
+          setLoaded({ Example })
         }
       })
       .catch((e) => {
