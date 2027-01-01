@@ -99,14 +99,16 @@ test(
 test(
   'a preview with more than two choices edits and reverts the chosen option',
   async () => {
-    const app = await open({ path: path + '?inputs', width: 1160, height: 740 })
+    const app = await open({ path, width: 1160, height: 740 })
     const button = (name: string) => app.getByRole('button', { name })
 
     await button('Examples').tap()
     await button('Working').tap()
     await app.clock.settle()
-    await expect(app.getByRole('combobox', { name: 'size' })).toExist()
-    await button('Select last option').tap()
+    await app.getByRole('combobox', { name: 'size' }).tap()
+    await expect(app.getByRole('option', { name: 'medium' })).toExist()
+    await app.getByRole('option', { name: 'large' }).tap()
+    await expect(app.getByRole('option', { name: 'large' })).toHaveCount(0)
     await expect(app.getByText('Size large')).toExist()
     await button('Revert size').tap()
     await expect(app.getByText('Size medium')).toExist()
@@ -208,7 +210,7 @@ test(
 test(
   'resetting a failed comparison retries only that example and keeps the other edits',
   async () => {
-    const app = await open({ path: path + '?inputs', width: 1160, height: 740 })
+    const app = await open({ path, width: 1160, height: 740 })
     const tap = (name: string) => app.getByRole('button', { name }).tap()
 
     await tap('Examples')
@@ -216,7 +218,8 @@ test(
     await expect(app.getByRole('alert')).toHaveText('Error: Missing Removed')
     await tap('Samples · Compare')
     await tap('Inspect Working')
-    await tap('Select last option')
+    await app.getByRole('combobox', { name: 'size' }).tap()
+    await app.getByRole('option', { name: 'large' }).tap()
     await expect(app.getByText('Size large')).toExist()
     await tap('Inspect Removed')
     await tap('Reset Removed')

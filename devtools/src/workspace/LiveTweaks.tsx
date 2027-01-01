@@ -23,6 +23,7 @@ import type { Command, Outcome } from '../protocol.js'
 import type { DevtoolsTabProps } from '../ui/contributions.js'
 import styles from '../ui/devtools.module.css'
 import { parseTweakNumber, stepTweakNumber } from './tweak-number.js'
+import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
 
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
@@ -247,26 +248,15 @@ function TweakEditor({
           ) : color ? (
             <TweakColor {...color} expanded={expanded} toggle={() => setExpanded(!expanded)} />
           ) : input.type === 'select' ? (
-            <select
-              className={styles.input}
-              aria-label={name}
+            <Choice
+              label={name}
               disabled={pending}
-              value={JSON.stringify(current)}
-              onChange={(event) => {
-                const selected = event.currentTarget.value
-                const value = input.options.find((option) => JSON.stringify(option) === selected)
-
-                if (value !== undefined) {
-                  void set(value)
-                }
-              }}
-            >
-              {[...new Set(input.options)].map((option) => (
-                <option key={JSON.stringify(option)} value={JSON.stringify(option)}>
-                  {option}
-                </option>
-              ))}
-            </select>
+              value={
+                typeof current === 'string' || typeof current === 'number' ? current : undefined
+              }
+              options={input.options}
+              onChange={commit}
+            />
           ) : input.type === 'xy' || input.type === 'easing' || input.type === 'spring' ? null : (
             <>
               {input.type === 'number' && typeof current === 'number' && (
@@ -335,6 +325,7 @@ function TweakEditor({
       {input.type === 'easing' && isCubicBezier(current) && (
         <EasingEditor
           className={styles.tweakEasing}
+          renderPreset={(field) => <Choice {...field} />}
           label={name}
           value={current}
           disabled={pending}

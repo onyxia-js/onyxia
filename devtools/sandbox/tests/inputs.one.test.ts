@@ -37,7 +37,8 @@ test(
     await field.fill('Keep')
     await tap('Enter')
     await expect(app.getByTestId('overrides')).toHaveText('{"title":"Keep"}')
-    await tap('Select last option')
+    await app.getByRole('combobox', { name: 'Size' }).tap()
+    await app.getByRole('option', { name: 'auto' }).tap()
     await expect(app.getByTestId('overrides')).toHaveText('{"title":"Keep","size":"auto"}')
     await tab('Actions')
     await tap('Configure Save, Configure')
@@ -209,8 +210,8 @@ test(
 
     await tab('Tweaks')
     await query.fill('curve')
-    await expect(app.getByRole('combobox', { name: 'Curve preset' })).toExist()
-    await tap('Select last option')
+    await app.getByRole('combobox', { name: 'Curve preset' }).tap()
+    await app.getByRole('option', { name: 'Ease in out' }).tap()
     await expect(values).toHaveText('{"curve":[0.42,0,0.58,1]}')
     await tap('Curve, first handle')
     await tap('ArrowDown')
@@ -269,8 +270,32 @@ test(
     await tab('Tweaks')
     await tap('Measure panel')
     await expect(app.getByTestId('panel-metrics')).toHaveText(
-      'input 24/12px, select 24/12px, tab 0px none',
+      'button 24/12px, input 24/12px, tab 0px none',
     )
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'choice keyboard navigation cancels or commits a highlighted option',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const size = app.getByRole('combobox', { name: 'Size' })
+    const values = app.getByTestId('overrides')
+
+    await tab('Tweaks')
+    await size.tap()
+    await expect(app.getByRole('option', { name: 'auto' })).toExist()
+    await size.tap()
+    await expect(app.getByRole('option', { name: 'auto' })).toHaveCount(0)
+    await tap('ArrowDown, End, Escape')
+    await app.clock.settle()
+    await expect(values).toHaveText('{}')
+    await expect(app.getByRole('option', { name: 'auto' })).toHaveCount(0)
+    await tap('ArrowDown, End, Enter')
+    await app.clock.settle()
+    await expect(values).toHaveText('{"size":"auto"}')
+    await expect(app.getByRole('option', { name: 'auto' })).toHaveCount(0)
   },
   { targets: ['web'] },
 )

@@ -35,7 +35,7 @@ export function WorkspaceInputs() {
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
     const fields = document.querySelectorAll(
-      '[role="tabpanel"] input:not([type="range"], [type="checkbox"]), [role="tabpanel"] select',
+      '[role="tabpanel"] input:not([type="range"], [type="checkbox"]), [role="tabpanel"] button[role="combobox"]',
     )
 
     const sizes = new Set<string>()
@@ -59,12 +59,11 @@ export function WorkspaceInputs() {
     setMetrics([...sizes].sort().join(', '))
   }
 
-  function selectLast() {
-    const select = document.querySelector('select')
-
-    if (select) {
-      select.selectedIndex = select.options.length - 1
-      select.dispatchEvent(new Event('change', { bubbles: true }))
+  // Separate toolbar taps would dismiss the open list on outside pointer down.
+  async function choiceKeys(last: 'Enter' | 'Escape') {
+    for (const name of ['ArrowDown', 'End', last]) {
+      key(name)
+      await Promise.resolve()
     }
   }
 
@@ -82,7 +81,8 @@ export function WorkspaceInputs() {
       ))}
       <button onClick={() => key('f', 'meta')}>Cmd+f</button>
       <button onClick={measurePanel}>Measure panel</button>
-      <button onClick={selectLast}>Select last option</button>
+      <button onClick={() => choiceKeys('Escape')}>ArrowDown, End, Escape</button>
+      <button onClick={() => choiceKeys('Enter')}>ArrowDown, End, Enter</button>
       <button onClick={() => lastRecord('click')}>Extend selection</button>
       <button onClick={() => lastRecord('dblclick')}>Show context</button>
       <output data-testid="focus">{focus}</output>

@@ -16,6 +16,7 @@ import { subscribeConsole } from '../bridge/console.js'
 import { styleCalls } from '../style-calls.js'
 import { cx } from 'onyxia/cx'
 import { ProjectBar } from '../ui/Chrome.js'
+import { Choice } from '../ui/Choice.js'
 import { Icon } from '../ui/Icon.js'
 import { EditorRow } from '../ui/Editors.js'
 import styles from '../ui/devtools.module.css'
@@ -104,22 +105,7 @@ function Field({
             </button>
           ))
         ) : options ? (
-          <select
-            className={styles.input}
-            aria-label={name}
-            value={String(value)}
-            onChange={(e) =>
-              change(
-                options.find((v) => String(v) === e.currentTarget.value) ?? e.currentTarget.value,
-              )
-            }
-          >
-            {options.map((v, i) => (
-              <option key={i} value={String(v)}>
-                {String(v)}
-              </option>
-            ))}
-          </select>
+          <Choice label={name} value={value} options={options} onChange={change} />
         ) : (
           <input
             data-testid={'preview-field-' + name}

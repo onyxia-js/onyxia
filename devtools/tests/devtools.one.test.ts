@@ -332,3 +332,24 @@ test(
   },
   { targets: ['macos'] },
 )
+
+test(
+  'the macOS inspector chooses a typed value from a custom menu',
+  async () => {
+    await withRelay(async (connect) => {
+      const web = await connect('Web')
+      const app = await open({ path: '/', appearance: 'dark' })
+      const size = app.getByRole('combobox', { name: 'Size' })
+
+      await waitFor(size, 'size choice')
+      await app.clock.settle()
+      await size.tap()
+      await app.clock.settle()
+      await app.getByTestId('choice-Size-Large').tap()
+      await waitFor(app.getByText('Updated Size'), 'choice update')
+      expect(await web.invocation).toEqual({ type: 'tweak.set', id: 'size', value: 'Large' })
+      await expect(app.getByTestId('choice-Size-Large')).toHaveCount(0)
+    })
+  },
+  { targets: ['macos'] },
+)

@@ -1,0 +1,106 @@
+import { useWindowSize } from 'one'
+import { useSelect } from 'onyxia/controls'
+import { cx } from 'onyxia/cx'
+import { useState } from 'react'
+import { Icon } from './Icon.js'
+import styles from './devtools.module.css'
+
+type Scalar = string | number | boolean
+
+export function Choice<V extends Scalar>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string
+  options: readonly V[]
+  value: V | undefined
+  onChange(value: NoInfer<V>): void
+  disabled?: boolean
+}) {
+  const { height } = useWindowSize()
+  const [above, setAbove] = useState(false)
+  const values = new Map([...new Set(options)].map((item) => [JSON.stringify(item), item]))
+  const field = useSelect({
+    label,
+    disabled: disabled || !options.length,
+    value: value === undefined ? null : JSON.stringify(value),
+    options: Array.from(values, ([key, item]) => ({
+      value: key,
+      // Quote ambiguous strings so a numeric 2 and a text "2" remain distinguishable.
+      label: typeof item === 'string' && (!item.trim() || values.has(item)) ? key : String(item),
+    })),
+    presentation: 'popover',
+    onValueChange(key) {
+      const next = values.get(key)
+
+      if (next !== undefined) {
+        onChange(next)
+      }
+    },
+  })
+
+  function position() {
+    const rect = field.triggerProps.ref.current?.getBoundingClientRect()
+
+    if (rect) {
+      setAbove(
+        rect.top > height - rect.bottom &&
+          height - rect.bottom < Math.min(240, values.size * 24 + 12),
+      )
+    }
+  }
+
+  return (
+    <fieldset {...field.rootProps} aria-labelledby={undefined} className={styles.choice}>
+      <button
+        {...field.triggerProps}
+        aria-labelledby={undefined}
+        aria-label={label}
+        aria-describedby={field.summaryProps.id}
+        className={cx(styles.button, styles.input, styles.choiceTrigger)}
+        onClick={() => {
+          if (!field.open) {
+            position()
+          }
+
+          field.triggerProps.onClick()
+        }}
+        onKeyDown={(event) => {
+          if (!field.open) {
+            position()
+          }
+
+          field.triggerProps.onKeyDown(event)
+        }}
+      >
+        <span {...field.summaryProps} className={styles.choiceText}>
+          {field.summary || (value === undefined ? 'Choose…' : String(value))}
+        </span>
+        <Icon name="down" />
+      </button>
+      {field.open && (
+        <div
+          {...field.listProps}
+          aria-labelledby={undefined}
+          aria-label={label}
+          className={cx(styles.menu, styles.choiceList, above && styles.choiceAbove)}
+        >
+          {field.rows.map((row) => (
+            <button
+              key={row.key}
+              {...row.props}
+              data-testid={`choice-${label}-${row.label}`}
+              className={cx(styles.button, styles.choiceItem)}
+            >
+              <span className={styles.choiceText}>{row.label}</span>
+              {row.selected && <Icon name="check" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </fieldset>
+  )
+}
