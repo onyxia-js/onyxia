@@ -1,5 +1,5 @@
 import { Rounded } from 'onyxia/polish/corners.js'
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx/index.js'
 import styles from './controls.module.css'
 import { CoordinateField } from 'onyxia/controls/coordinate-field.js'
@@ -170,12 +170,30 @@ export type EasingEditorProps = EasingEditorOptions & {
   className?: string
   /** Duration in milliseconds for the replay sample. Defaults to 450 ms. */
   durationMs?: number
+  /** Replace the preset selector. The value is "Custom curve" when no preset matches. */
+  renderPreset?: (field: {
+    /** Accessible label for the selector. */
+    label: string
+    /** Available preset names. */
+    options: readonly string[]
+    /** Current preset name or "Custom curve". */
+    value: string
+    /** Whether the selector should prevent edits. */
+    disabled: boolean
+    /** Commit the curve for a preset name. */
+    onChange(name: string): void
+  }) => ReactNode
 }
 
 const coordinateLabels = ['X1', 'Y1', 'X2', 'Y2'] as const
 
 /** Edit, preset, and replay a CSS cubic Bézier curve. */
-export function EasingEditor({ className, durationMs = 450, ...options }: EasingEditorProps) {
+export function EasingEditor({
+  className,
+  durationMs = 450,
+  renderPreset,
+  ...options
+}: EasingEditorProps) {
   const {
     playback,
     replay,
@@ -195,6 +213,16 @@ export function EasingEditor({ className, durationMs = 450, ...options }: Easing
   const overlap = Math.abs(curve[0] - curve[2]) < 0.06 && Math.abs(y1 - y2) < 0.08
 
   const preset = presets.find(({ value }) => sameCubicBezier(value, current))
+  const presetLabel = `${options.label} preset`
+
+  function selectPreset(name: string) {
+    const next = presets.find((item) => item.name === name)
+
+    if (next) {
+      commit(next.value)
+    }
+  }
+
   const duration = Number.isFinite(durationMs) && durationMs > 0 ? durationMs : 450
 
   return (
@@ -262,28 +290,32 @@ export function EasingEditor({ className, durationMs = 450, ...options }: Easing
         ))}
       </div>
       <div className={styles.motionToolbar}>
-        <Rounded.select
-          className={cx(styles.box, styles.motionPreset)}
-          aria-label={`${options.label} preset`}
-          value={preset?.name ?? ''}
-          disabled={options.disabled}
-          onChange={(event) => {
-            const next = presets.find(({ name }) => name === event.currentTarget.value)
-
-            if (next) {
-              commit(next.value)
-            }
-          }}
-        >
-          <option value="" disabled>
-            Custom curve
-          </option>
-          {presets.map(({ name }) => (
-            <option key={name} value={name}>
-              {name}
+        {renderPreset ? (
+          renderPreset({
+            label: presetLabel,
+            value: preset?.name ?? 'Custom curve',
+            disabled: !!options.disabled,
+            options: presets.map(({ name }) => name),
+            onChange: selectPreset,
+          })
+        ) : (
+          <Rounded.select
+            className={cx(styles.box, styles.motionPreset)}
+            aria-label={presetLabel}
+            value={preset?.name ?? ''}
+            disabled={options.disabled}
+            onChange={(event) => selectPreset(event.currentTarget.value)}
+          >
+            <option value="" disabled>
+              Custom curve
             </option>
-          ))}
-        </Rounded.select>
+            {presets.map(({ name }) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </Rounded.select>
+        )}
         <Rounded.button
           type="button"
           className={cx(styles.box, styles.motionReplay)}

@@ -1401,6 +1401,32 @@ export function CardTransition() {
 }
 ```
 
+### ![](../../assets/readme-icons/adjustments.svg)Replace the preset selector
+
+Pass `renderPreset` to show your own preset controls alongside the built-in graph and replay button. The selector receives the current preset name or `Custom curve` when the coordinates differ from every preset.
+
+```tsx
+import { EasingEditor } from 'onyxia/controls'
+
+export function TransitionEditor() {
+  return (
+    <EasingEditor
+      label="Transition"
+      renderPreset={({ label, options, value, disabled, onChange }) => (
+        <div role="group" aria-label={label}>
+          {options.map(name => (
+            <button key={name} type="button" aria-pressed={name === value}
+              disabled={disabled} onClick={() => onChange(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+    />
+  )
+}
+```
+
 ### ![](../../assets/readme-icons/player-play.svg)Render a custom easing editor
 
 Use `useEasingEditor` for caller-owned graphics and styling. Attach `graphRef` to the graph, position both handles with the current `curve` and `graphY`, and spread their bindings onto buttons. Call `commit` to set a complete curve from a custom preset. Call `replay` to capture the current curve and start a new preview.
@@ -2811,6 +2837,13 @@ Display options for the curve editor and its motion preview.
 export type EasingEditorProps = EasingEditorOptions & {
     className?: string;
     durationMs?: number;
+    renderPreset?: (field: {
+        label: string;
+        options: readonly string[];
+        value: string;
+        disabled: boolean;
+        onChange(name: string): void;
+    }) => ReactNode;
 };
 ```
 
@@ -2821,6 +2854,24 @@ export type EasingEditorProps = EasingEditorOptions & {
 
 - `durationMs`
   Duration in milliseconds for the replay sample. Defaults to 450 ms.
+
+- `renderPreset`
+  Replace the preset selector. The value is "Custom curve" when no preset matches.
+
+- `label`
+  Accessible label for the selector.
+
+- `options`
+  Available preset names.
+
+- `value`
+  Current preset name or "Custom curve".
+
+- `disabled`
+  Whether the selector should prevent edits.
+
+- `onChange`
+  Commit the curve for a preset name.
 
 #### `EditorFrameProps`
 
@@ -5994,7 +6045,7 @@ export function DropdownMenu({ motion, trigger, children, className }: MenuProps
 Edit, preset, and replay a CSS cubic Bézier curve.
 
 ```ts
-export function EasingEditor({ className, durationMs, ...options }: EasingEditorProps): import("one/jsx").JSX.Element;
+export function EasingEditor({ className, durationMs, renderPreset, ...options }: EasingEditorProps): import("one/jsx").JSX.Element;
 ```
 
 #### `Field`

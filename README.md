@@ -394,7 +394,7 @@ Import the modules you need through their `onyxia/<module>` subpaths.
 [`dragCrop`](src/image-crop/geometry.ts#L211),
 [`DragDismiss`](src/polish/drag.tsx#L261),
 [`DragOptions`](src/polish/drag.tsx#L8),
-[`EasingEditor`](src/controls/easing-editor.tsx#L177),
+[`EasingEditor`](src/controls/easing-editor.tsx#L190),
 [`EasingEditorOptions`](src/controls/easing-editor.tsx#L27),
 [`EasingEditorProps`](src/controls/easing-editor.tsx#L167),
 [`edgeBrowserShortcuts`](src/shortcuts/engine/presets/browser/edge.ts#L115),
