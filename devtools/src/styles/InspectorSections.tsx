@@ -8,25 +8,31 @@ export function InspectorSections({
   tweaks,
   props,
   styles: elementStyles,
+  stylesOnly = false,
 }: {
   tweaks: ReactNode
   props?: Record<string, InspectValue>
   styles: ReactNode
+  stylesOnly?: boolean
 }) {
   return (
     <>
-      <section className={styles.inspectorSection}>
-        <h2 className={styles.heading}>Tweaks</h2>
-        {tweaks ?? <p className={styles.empty}>No tweaks registered.</p>}
-      </section>
-      <section className={styles.inspectorSection}>
-        <h2 className={styles.heading}>Props</h2>
-        {props && Object.keys(props).length ? (
-          <InspectFields value={props} />
-        ) : (
-          <p className={styles.empty}>{props ? 'No props.' : 'No props registered.'}</p>
-        )}
-      </section>
+      {!stylesOnly && (
+        <>
+          <section className={styles.inspectorSection}>
+            <h2 className={styles.heading}>Tweaks</h2>
+            {tweaks ?? <p className={styles.empty}>No tweaks registered.</p>}
+          </section>
+          <section className={styles.inspectorSection}>
+            <h2 className={styles.heading}>Props</h2>
+            {props && Object.keys(props).length ? (
+              <InspectFields value={props} />
+            ) : (
+              <p className={styles.empty}>{props ? 'No props.' : 'No props registered.'}</p>
+            )}
+          </section>
+        </>
+      )}
       <section className={styles.inspectorSection}>
         <h2 className={styles.heading}>Styles</h2>
         {elementStyles}

@@ -96,7 +96,7 @@ In **Sessions**, confirm the paired sandbox is listed. Open **Logs**, then run `
 
 ## Preview and test
 
-From `devtools/`, run the web preview with sample data. The **Preview** badge identifies this mode. Each sample session keeps its own edits until you reload the page. In **Styles**, select **Add property** and enter a name and value. The draft stays with the selected element when you switch elements or sessions. Choose **Add** or **Update** to include it in **Save in preview**, or press Escape to cancel it.
+From `devtools/`, run the web preview with sample data. The **Preview** badge identifies this mode. Each sample session keeps its own edits until you reload the page. In **Styles**, enter `padding` in **Filter properties** to focus on matching styles. Clear the filter to see the other sections again. Select **Add property** and enter a name and value. The draft stays with the selected element when you switch elements or sessions. Choose **Add** or **Update** to include it in **Save in preview**, or press Escape to cancel it.
 
 ```sh
 bun run web

@@ -118,15 +118,15 @@ function StyleProperties({
     return null
   }
 
-  const visible = Object.entries(edits.values).filter(([key]) =>
-    key.toLowerCase().includes(query.trim().toLowerCase()),
-  )
+  const filter = query.trim().toLowerCase()
+  const visible = Object.entries(edits.values).filter(([key]) => key.toLowerCase().includes(filter))
 
   return (
     <>
       <div className={cx(styles.bodyCell, styles.editorContent)}>
         {children}
         <InspectorSections
+          stylesOnly={Boolean(filter)}
           tweaks={null}
           props={props}
           styles={
@@ -147,7 +147,11 @@ function StyleProperties({
                   }}
                 />
               ))}
-              {!visible.length && <p className={styles.empty}>No properties match your filter.</p>}
+              {!visible.length && (
+                <p role="status" className={styles.empty}>
+                  No properties match your filter.
+                </p>
+              )}
             </>
           }
         />
