@@ -11,9 +11,17 @@ import { LogsPanel } from './LogsPanel.js'
 import { SessionsPanel, usePreviewWorkspace } from './Preview.js'
 
 function PreviewActions({ sessionId }: { sessionId: string }) {
-  const { workspace, run } = usePreviewWorkspace()
+  const { workspace, run, editDraft } = usePreviewWorkspace()
 
-  return <ActionsPanel key={sessionId} results={workspace.results} run={run} />
+  return (
+    <ActionsPanel
+      key={sessionId}
+      results={workspace.results}
+      drafts={workspace.drafts}
+      editDraft={editDraft}
+      run={run}
+    />
+  )
 }
 
 function PreviewLogs(props: DevtoolsTabProps) {

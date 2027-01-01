@@ -9,20 +9,28 @@ import { type Action, actionGroups } from './demo.js'
 
 export type ActionResult = {
   action: Action
+  input: Record<string, string>
   failed: boolean
   data: string | Record<string, string | boolean>
 }
 
+function defaults(action: Action) {
+  return Object.fromEntries((action.fields ?? []).map((field) => [field.id, field.initial]))
+}
+
 export function ActionsPanel({
+  drafts,
+  editDraft,
   results,
   run,
 }: {
+  drafts: ReadonlyMap<string, Record<string, string>>
+  editDraft(id: string, input?: Record<string, string>): void
   results: ActionResult[]
   run: (action: Action, input?: Record<string, string>) => void
 }) {
   const [action, setAction] = useState<Action>()
   const [detail, setDetail] = useState<string>()
-  const [input, setInput] = useState<Record<string, string>>({})
   const filtered = useActionFilter(actionGroups)
   const firstField = useRef<HTMLInputElement>(null)
 
@@ -32,9 +40,10 @@ export function ActionsPanel({
     }
   }, [action])
 
-  const result = results.find((item) => item.action.id === (action?.id ?? detail))
+  const result = results.find((item) => item.action.id === detail)
 
   if (action) {
+    const input = drafts.get(action.id) ?? result?.input ?? defaults(action)
     const back = () => {
       filtered.returnTo(action.id)
       setAction(undefined)
@@ -75,12 +84,10 @@ export function ActionsPanel({
                   ref={index === 0 ? firstField : undefined}
                   value={input[field.id]}
                   required
-                  onChange={(event) =>
-                    setInput({
-                      ...input,
-                      [field.id]: event.currentTarget.value,
-                    })
-                  }
+                  onChange={(event) => {
+                    setDetail(undefined)
+                    editDraft(action.id, { ...input, [field.id]: event.currentTarget.value })
+                  }}
                 />
               </label>
             ))}
@@ -88,6 +95,19 @@ export function ActionsPanel({
           </div>
         </div>
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
+          {drafts.has(action.id) && (
+            <button
+              type="button"
+              className={styles.button}
+              onClick={() => {
+                editDraft(action.id)
+                setDetail(undefined)
+                firstField.current?.focus()
+              }}
+            >
+              <Icon name="trash" /> Discard draft
+            </button>
+          )}
           <button
             className={cx(styles.button, styles.primary)}
             type="submit"
@@ -112,6 +132,10 @@ export function ActionsPanel({
               {group.actions.map((item) => {
                 const outcome = results.find((result) => result.action.id === item.id)
 
+                const draft = drafts.has(item.id)
+                const intent = item.fields ? 'Configure' : 'Run'
+                const status = outcome ? (outcome.failed ? 'Failed' : 'Succeeded') : intent
+
                 return (
                   <button
                     key={item.id}
@@ -120,10 +144,7 @@ export function ActionsPanel({
                     className={styles.actionRow}
                     onClick={() => {
                       if (item.fields) {
-                        setInput(
-                          Object.fromEntries(item.fields.map((field) => [field.id, field.initial])),
-                        )
-
+                        setDetail(undefined)
                         setAction(item)
                       } else {
                         setDetail(item.id)
@@ -133,14 +154,8 @@ export function ActionsPanel({
                   >
                     <span>{item.title}</span>
                     <span className={cx(styles.meta, styles.inline)}>
-                      {!outcome && <Icon name={item.fields ? 'tweaks' : 'play'} />}
-                      {outcome
-                        ? outcome.failed
-                          ? 'Failed'
-                          : 'Succeeded'
-                        : item.fields
-                          ? 'Configure'
-                          : 'Run'}
+                      {!draft && !outcome && <Icon name={item.fields ? 'tweaks' : 'play'} />}
+                      {draft ? 'Draft' : status}
                     </span>
                   </button>
                 )

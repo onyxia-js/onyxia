@@ -371,3 +371,45 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'sample action drafts stay with their session through failure, discard and success',
+  async () => {
+    const app = await open({ path, width: 420, height: 610 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const route = app.getByRole('textbox', { name: 'Path' })
+    const navigate = app.getByText('Navigate to route')
+    const discard = button('Discard draft')
+    const back = button('Back to actions')
+    const run = button('Run action')
+
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await navigate.tap()
+    await route.fill('invalid')
+    await run.tap()
+    await back.tap()
+    await navigate.tap()
+    await discard.tap()
+    await expect(app.getByText('Enter a route starting with /.')).toHaveCount(0)
+    await run.tap()
+    await expect(app.getByText('Succeeded')).toExist()
+    await route.fill('/draft')
+    await expect(app.getByText('Succeeded')).toHaveCount(0)
+    await button('App session, Web One Sandbox').tap()
+    await app.getByRole('menuitem', { name: 'One Sandbox iOS' }).tap()
+    await navigate.tap()
+    await expect(discard).toHaveCount(0)
+    await button('App session, iOS One Sandbox').tap()
+    await app.getByRole('menuitem', { name: 'One Sandbox Web' }).tap()
+    await navigate.tap()
+    await expect(discard).toExist()
+    await run.tap()
+    await expect(discard).toHaveCount(0)
+    await button('Details').tap()
+
+    const result = app.getByRole('region', { name: 'Navigate to route result' })
+
+    expect((await result.text()).includes('/draft')).toBe(true)
+  },
+  { targets: ['web'] },
+)

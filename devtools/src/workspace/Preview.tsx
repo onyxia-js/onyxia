@@ -13,6 +13,7 @@ const PreviewContext = createContext<{
   selectSession(session: Session): void
   workspace: Workspace
   run(action: Action, input?: Record<string, string>): void
+  editDraft(id: string, input?: Record<string, string>): void
   clearLogs(): void
 } | null>(null)
 
@@ -26,10 +27,15 @@ export function usePreviewWorkspace() {
   return workspace
 }
 
-type Workspace = { route: string; logs: Log[]; results: ActionResult[] }
+type Workspace = {
+  route: string
+  logs: Log[]
+  results: ActionResult[]
+  drafts: ReadonlyMap<string, Record<string, string>>
+}
 
 function createWorkspace(session: Session): Workspace {
-  return { route: '/', logs: sampleLogs(session), results: [] }
+  return { route: '/', logs: sampleLogs(session), results: [], drafts: new Map() }
 }
 
 /**
@@ -56,6 +62,20 @@ export function DevtoolsPreview({
     }))
   }
 
+  function editDraft(id: string, input?: Record<string, string>) {
+    updateWorkspace((current) => {
+      const drafts = new Map(current.drafts)
+
+      if (input) {
+        drafts.set(id, input)
+      } else {
+        drafts.delete(id)
+      }
+
+      return { ...current, drafts }
+    })
+  }
+
   function run(action: Action, input: Record<string, string> = {}) {
     const at = new Date().toISOString().slice(11, 19)
 
@@ -75,10 +95,17 @@ export function DevtoolsPreview({
 
       const line = action.id === 'log' ? input.message : `[actions] ${action.title}`
 
+      const drafts = new Map(current.drafts)
+
+      if (!failed) {
+        drafts.delete(action.id)
+      }
+
       return {
+        drafts,
         route,
         results: [
-          { action, data, failed },
+          { action, data, failed, input },
           ...current.results.filter((result) => result.action.id !== action.id),
         ],
         logs: [
@@ -127,6 +154,7 @@ export function DevtoolsPreview({
           session,
           selectSession: setSession,
           workspace,
+          editDraft,
           run,
           clearLogs: () => updateWorkspace((current) => ({ ...current, logs: [] })),
         }}
