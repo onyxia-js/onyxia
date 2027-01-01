@@ -210,7 +210,8 @@ function AddProperty({
   submit(name: string, value: string): void
 }) {
   const form = useRef<HTMLFormElement>(null)
-  const first = useRef<HTMLInputElement>(null)
+  const nameField = useRef<HTMLInputElement>(null)
+  const valueField = useRef<HTMLTextAreaElement>(null)
   const trimmed = draft.name.trim()
   // CSS property names are ASCII case-insensitive, except for custom properties.
   const name = trimmed.startsWith('--')
@@ -221,13 +222,17 @@ function AddProperty({
   const exists = Object.hasOwn(properties, name)
 
   function apply() {
-    if (name && value) {
+    if (!name) {
+      nameField.current?.focus()
+    } else if (!value) {
+      valueField.current?.focus()
+    } else {
       submit(name, value)
     }
   }
 
   useEffect(() => {
-    first.current?.focus()
+    nameField.current?.focus()
     form.current?.scrollIntoView({ block: 'nearest' })
   }, [])
 
@@ -236,9 +241,20 @@ function AddProperty({
       ref={form}
       className={styles.addProperty}
       onKeyDown={(event) => {
-        if (!event.nativeEvent.isComposing && event.key === 'Escape') {
+        if (event.defaultPrevented || event.nativeEvent.isComposing) {
+          return
+        }
+
+        if (event.key === 'Escape') {
           event.preventDefault()
           setDraft()
+        } else if (
+          event.key === 'Enter' &&
+          !event.shiftKey &&
+          (event.target === nameField.current || event.target === valueField.current)
+        ) {
+          event.preventDefault()
+          apply()
         }
       }}
       onSubmit={(event) => {
@@ -247,7 +263,7 @@ function AddProperty({
       }}
     >
       <input
-        ref={first}
+        ref={nameField}
         className={styles.input}
         aria-label="Property name"
         placeholder="Property name"
@@ -256,17 +272,12 @@ function AddProperty({
         onChange={(event) => setDraft({ ...draft, name: event.currentTarget.value })}
       />
       <GrowingText
+        ref={valueField}
         aria-label="Property value"
         placeholder={exists ? properties[name] : 'Value'}
         required
         value={draft.value}
         onValueChange={(value) => setDraft({ ...draft, value })}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-            event.preventDefault()
-            apply()
-          }
-        }}
       />
       <button
         className={cx(styles.button, styles.primary)}
