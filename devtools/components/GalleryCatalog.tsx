@@ -204,7 +204,11 @@ export function GalleryCatalog({
               onChange={(event) => setQuery(event.currentTarget.value)}
             />
             {query && (
-              <button onClick={clearSearch} aria-label="Clear search">
+              <button
+                className={styles.clearSearch}
+                onClick={clearSearch}
+                aria-label="Clear search"
+              >
                 <Icon name="close" size={16} />
               </button>
             )}

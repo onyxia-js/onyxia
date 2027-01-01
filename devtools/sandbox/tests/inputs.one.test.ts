@@ -263,7 +263,7 @@ test(
 )
 
 test(
-  'live inspector keeps single-line fields compact and rounded selection free of side stripes',
+  'live inspector keeps fields compact, icon buttons circular and selected tabs free of side stripes',
   async () => {
     const { app, tap, tab } = await workspace()
 

@@ -104,6 +104,26 @@ export function WorkspaceInputs() {
       return
     }
 
+    // Check actual button bounds as well as the radius. A wide pill fails this check.
+    for (const button of document.querySelectorAll('button')) {
+      if (button.textContent?.trim() || !button.querySelector('svg[data-icon]')) {
+        continue
+      }
+
+      const { width, height } = button.getBoundingClientRect()
+
+      if (!width || !height) {
+        continue
+      }
+
+      const style = getComputedStyle(button)
+
+      if (width !== height || style.borderRadius !== '50%') {
+        setMetrics('Not circular: ' + button.getAttribute('aria-label'))
+        return
+      }
+    }
+
     const video = document.querySelector('video')
     const mute = document.querySelector('[data-video-control="mute"]')
 
