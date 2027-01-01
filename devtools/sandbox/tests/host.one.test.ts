@@ -113,3 +113,85 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Gallery distinguishes repeated titles and keeps the group and search when returning from a capture',
+  async () => {
+    const entry = {
+      title: 'Empty state',
+      kind: 'shot',
+      platform: 'web',
+      appearance: 'light',
+      status: 'missing',
+      updated: 0,
+    }
+
+    const app = await open({
+      path,
+      fetch: {
+        'https://gallery.invalid/': {
+          body: JSON.stringify({
+            project: 'Example',
+            entries: [
+              {
+                ...entry,
+                id: 'feed.empty',
+                group: 'feed',
+                source: 'feed.gallery.ts',
+                output: 'feed.empty.png',
+              },
+              {
+                ...entry,
+                id: 'cart.empty',
+                group: 'cart',
+                source: 'checkout.gallery.ts',
+                output: 'cart.empty.png',
+              },
+              {
+                ...entry,
+                id: 'cart.done',
+                group: 'cart',
+                source: 'checkout.gallery.ts',
+                output: 'cart.done.png',
+                title: 'Order placed',
+                status: 'ready',
+                media: 'cart.done.png',
+                updated: 1,
+              },
+            ],
+          }),
+        },
+      },
+    })
+
+    const button = (name: string) => app.getByRole('button', { name })
+    const search = app.getByRole('textbox', { name: 'Search captures' })
+
+    await button('Catalog').tap()
+    await app.clock.settle()
+    await expect(button('Empty state, feed.empty')).toExist()
+    await expect(button('Empty state, cart.empty')).toExist()
+    await search.fill('  CART.EMPTY  ')
+    await expect(button('Empty state, feed.empty')).toHaveCount(0)
+    await button('Empty state, cart.empty').tap()
+    await expect(app.getByText('cart.empty.png')).toExist()
+    await button('Back to gallery').tap()
+    await expect(button('Order placed')).toHaveCount(0)
+    await button('feed').tap()
+    await expect(app.getByText('No matching captures.')).toExist()
+    await button('Clear search').tap()
+    await expect(button('Empty state, feed.empty')).toExist()
+    await expect(button('Empty state, cart.empty')).toHaveCount(0)
+    await button('All captures').tap()
+    await search.fill('checkout.gallery.ts')
+    await expect(button('Empty state, cart.empty')).toExist()
+    await expect(button('Order placed')).toExist()
+    await expect(button('Empty state, feed.empty')).toHaveCount(0)
+    await search.fill('missing')
+    await expect(button('Order placed')).toHaveCount(0)
+    await search.fill('order placed')
+    await expect(button('Order placed')).toExist()
+    await expect(button('Empty state, cart.empty')).toHaveCount(0)
+  },
+  { targets: ['headless'] },
+)

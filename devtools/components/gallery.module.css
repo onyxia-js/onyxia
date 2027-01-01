@@ -11,15 +11,33 @@
 }
 
 .launcher,
-.shell button {
+.shell button,
+.search {
   border: 1px solid var(--line);
   background-color: var(--surface);
   color: inherit;
   padding: 5px 10px;
   border-radius: 6px;
-  cursor: pointer;
   font-size: 13px;
   font-weight: 500;
+}
+
+.launcher,
+.shell button {
+  cursor: pointer;
+}
+
+.search {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 220px;
+  max-width: 100%;
+  font-weight: 400;
+}
+
+.identifier {
+  font-size: 12px;
+  color: var(--accent);
 }
 
 .launcher {

@@ -29,6 +29,7 @@ export function GalleryCatalog({
   const [catalog, setCatalog] = useState<Catalog>()
   const [selection, select] = useState('')
   const [filter, setFilter] = useState('')
+  const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [exportStatus, setExportStatus] = useState('')
@@ -90,12 +91,44 @@ export function GalleryCatalog({
     void load()
   }, [])
 
-  const visible = current ? [current] : entries.filter((entry) => !filter || entry.group === filter)
+  const search = query.trim().toLowerCase()
+  const titles = new Map<string, number>()
+
+  for (const entry of entries) {
+    titles.set(entry.title, (titles.get(entry.title) ?? 0) + 1)
+  }
+
+  const visible = current
+    ? [current]
+    : entries.filter((entry) => {
+        if (filter && entry.group !== filter) {
+          return false
+        }
+
+        return (
+          !search ||
+          [entry.title, entry.id, entry.source, entry.status, entry.kind].some((field) =>
+            field.toLowerCase().includes(search),
+          )
+        )
+      })
 
   return (
     <main className={styles.shell}>
       <header className={styles.bar}>
         <strong className={styles.title}>{catalog?.project ?? 'Gallery'}</strong>
+        {!current && entries.length > 0 && (
+          <>
+            <input
+              className={styles.search}
+              aria-label="Search captures"
+              placeholder="Search captures"
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+            />
+            {query && <button onClick={() => setQuery('')}>Clear search</button>}
+          </>
+        )}
         {current && (
           <button
             disabled={exporting}
@@ -128,6 +161,7 @@ export function GalleryCatalog({
           ))}
         </nav>
       )}
+      {!busy && entries.length > 0 && !visible.length && <p role="status">No matching captures.</p>}
       <section className={styles.grid}>
         {visible.map((entry) => {
           const url = host + '/' + entry.media + '?v=' + entry.updated
@@ -137,8 +171,16 @@ export function GalleryCatalog({
               {current ? (
                 <strong>{entry.title}</strong>
               ) : (
-                <button onClick={() => select(entry.id)}>{entry.title}</button>
+                <button
+                  aria-label={
+                    titles.get(entry.title) === 1 ? entry.title : entry.title + ', ' + entry.id
+                  }
+                  onClick={() => select(entry.id)}
+                >
+                  {entry.title}
+                </button>
               )}
+              {!current && <code className={styles.identifier}>{entry.id}</code>}
               <span className={styles.metadata}>
                 {entry.kind} · {entry.platform} · {entry.appearance} · {entry.status}
               </span>
@@ -159,7 +201,7 @@ export function GalleryCatalog({
                 <p>
                   {entry.source} · {entry.id}
                   <br />
-                  {entry.output}
+                  <code>{entry.output}</code>
                 </p>
               )}
             </article>
