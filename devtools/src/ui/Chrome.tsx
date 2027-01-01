@@ -37,7 +37,9 @@ export function SandboxCommand() {
 
   return (
     <>
-      <p>In a terminal, run this from the devtools directory.</p>
+      <p>
+        Run in <code>devtools/</code>
+      </p>
       <div className={styles.sandboxCommand}>
         <code>{sandboxCommand}</code>
         <button
@@ -50,9 +52,11 @@ export function SandboxCommand() {
           <span role="status">{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
-      <p className={styles.meta} role="status">
-        {copied === false ? 'Could not copy command' : 'The sandbox opens in a paired browser tab.'}
-      </p>
+      {copied === false && (
+        <p className={styles.meta} role="status">
+          Could not copy command
+        </p>
+      )}
     </>
   )
 }

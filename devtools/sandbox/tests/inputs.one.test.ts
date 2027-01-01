@@ -57,11 +57,8 @@ test(
     await tab('Logs')
     await tap('10:15:01 warn: Slow refresh')
 
-    const rangeHint = app.getByText('Shift-click another row to select a range.')
-
-    await expect(rangeHint).toExist()
+    await expect(app.getByRole('button', { name: 'Copy 1 row' })).toExist()
     await tap('Extend selection')
-    await expect(rangeHint).toHaveCount(0)
     await expect(app.getByRole('button', { name: 'Copy 2 rows' })).toExist()
     await tap('Ctrl+a')
     await expect(app.getByRole('button', { name: 'Copy 3 rows' })).toExist()

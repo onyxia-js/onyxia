@@ -20,14 +20,17 @@ export function LiveDevtools({
   const { sessions, relayReady, send } = useConnection()
   const [selected, setSelected] = useState<string>()
   const current = sessions.find((session) => sessionKey(session) === selected)
-  function sessionName(session: LiveSession) {
-    const name = `${session.project} · ${session.label}`
-    const duplicate = sessions.some(
+  function needsId(session: LiveSession) {
+    return sessions.some(
       (other) =>
         other !== session && other.project === session.project && other.label === session.label,
     )
+  }
 
-    return duplicate ? `${name} · ${session.id.slice(0, 6)}` : name
+  function sessionName(session: LiveSession) {
+    const name = `${session.project} · ${session.label}`
+
+    return needsId(session) ? `${name} · ${session.id.slice(0, 6)}` : name
   }
 
   const title = current ? `DevTools — ${current.project}` : 'DevTools'
@@ -92,7 +95,9 @@ export function LiveDevtools({
           sessions={sessions.map((session) => ({
             key: sessionKey(session),
             project: session.project,
-            label: session.label,
+            label: needsId(session)
+              ? `${session.label} · ${session.id.slice(0, 6)}`
+              : session.label,
             selected: current === session,
             select: () => setSelected(sessionKey(session)),
           }))}
@@ -117,7 +122,7 @@ export function LiveDevtools({
                     <SessionIcon label={session.label} />
                     <span className={styles.fill}>{session.project}</span>
                     <span>{session.label}</span>
-                    <code>{session.id.slice(0, 6)}</code>
+                    {needsId(session) && <code>{session.id.slice(0, 6)}</code>}
                     <Icon name="right" />
                   </button>
                 ))}

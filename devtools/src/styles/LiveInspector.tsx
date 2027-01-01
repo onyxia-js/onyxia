@@ -58,7 +58,7 @@ export function LiveInspector({ session, send }: LivePanelProps) {
         <div className={styles.noticeCell}>
           {picking && (
             <p role="status" className={styles.status}>
-              Click an element in the connected app. Press Escape to cancel.
+              Select an element in the app.
             </p>
           )}
           {error && (

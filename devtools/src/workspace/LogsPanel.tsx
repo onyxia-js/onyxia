@@ -263,10 +263,6 @@ export function LogsPanel({
             <span>Clear filter</span>
           </button>
         </div>
-      ) : selected.length === 1 && visible.length > 1 && following ? (
-        <p className={cx(styles.footerCell, styles.status)}>
-          Shift-click another row to select a range.
-        </p>
       ) : null}
       {!following && !filter && visible.length > 0 && (
         <button

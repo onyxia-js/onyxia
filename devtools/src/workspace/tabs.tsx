@@ -56,7 +56,6 @@ function WorkspaceSessions(props: DevtoolsTabProps) {
             <span className={styles.fill}>
               {project} · {label}
             </span>
-            <span className={styles.meta}>{key.slice(-36, -30)}</span>
             {selected && <Icon name="check" />}
           </button>
         )) ?? <p className={styles.empty}>{props.session.label}</p>}
