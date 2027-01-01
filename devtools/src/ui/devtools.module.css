@@ -1148,7 +1148,8 @@ input.input,
 }
 
 .previewSearch {
-  width: 242px;
+  width: 45%;
+  max-width: 420px;
   min-width: 0;
 }
 

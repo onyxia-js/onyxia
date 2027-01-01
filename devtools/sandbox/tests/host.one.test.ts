@@ -135,7 +135,7 @@ test(
 test(
   'clearing component search returns focus and Escape restores all preview names',
   async () => {
-    const app = await open({ path: path + '?inputs', width: 840, height: 480 })
+    const app = await open({ path: path + '?inputs=search', width: 840, height: 480 })
     const button = (name: string) => app.getByRole('button', { name })
     const search = app.getByRole('textbox', { name: 'Search' })
 
@@ -147,6 +147,11 @@ test(
     await button('Working').tap()
     await button('Cmd+f').tap()
     await expect(app.getByTestId('focus')).toHaveText('Search')
+    await search.fill('components/checkout/Compact.preview.tsx:1')
+    await expect(button('Compact')).toExist()
+    await expect(button('Working')).toHaveCount(0)
+    await button('Measure panel').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
     await search.fill('no-match')
     await button('Cmd+f').tap()
     await expect(app.getByTestId('panel-metrics')).toHaveText('no-match')

@@ -130,6 +130,13 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'search') {
+      const field = document.querySelector<HTMLInputElement>('input[aria-label="Search"]')
+
+      setMetrics(field && field.scrollWidth <= field.clientWidth ? 'Fits' : 'Clipped')
+      return
+    }
+
     if (inputs === 'toolbar') {
       const bar = document.querySelector('main header')
       const title = bar?.querySelector('strong')

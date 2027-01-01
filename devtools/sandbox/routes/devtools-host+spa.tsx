@@ -22,7 +22,10 @@ function createExamples() {
     groupId: name === 'Compact' ? 'badge' : 'samples',
     name,
     exportName: name,
-    source: 'components/' + name + '.preview.tsx',
+    source:
+      name === 'Compact'
+        ? 'components/checkout/Compact.preview.tsx'
+        : 'components/' + name + '.preview.tsx',
     line: 1,
     load: async () => {
       // Simulate a missing export restored before the next load of this example.
