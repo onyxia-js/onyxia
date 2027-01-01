@@ -39,6 +39,8 @@ test(
     const { app, button, field, run } = await openProfileAction()
     const count = field('Count')
 
+    await expect(app.getByText('1–10')).toExist()
+
     await field('Profile.name').fill('River')
     await count.fill('2.5')
     await run.tap()
@@ -80,7 +82,11 @@ test(
 test(
   'open-ended fields build named properties and mixed lists without editing JSON',
   async () => {
-    const { app, button, field, run } = await openProfileAction('Set metadata')
+    const { app, button, field, run } = await openProfileAction(
+      'Set metadata',
+      '/devtools-live?inputs',
+    )
+
     const choose = async (name: string, item: string) => {
       await app.getByRole('combobox', { name }).tap()
       await app.getByRole('option', { name: item }).tap()
@@ -88,6 +94,8 @@ test(
 
     await run.tap()
     await expect(app.getByText('Choose a value.')).toExist()
+    await button('Home').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Audience')
     await choose('Audience', 'Team')
 
     const name = field('Properties property name')
@@ -129,6 +137,8 @@ test(
     await button('Configure Create profiles, Configure').tap()
     await button('Run Create profiles').tap()
     await expect(app.getByText('Enter a value for Profile.name.')).toExist()
+    await button('Home').tap()
+    await expect(app.getByTestId('focus')).toHaveText('Profile.name')
     await app.getByRole('textbox', { name: 'Profile.name' }).fill('Finley')
     await button('Run Create profiles').tap()
     await app.clock.settle()

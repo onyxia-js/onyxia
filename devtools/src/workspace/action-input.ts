@@ -184,11 +184,15 @@ export function parseArguments(
     }
 
     if (field.minLength !== undefined && text.length < field.minLength) {
-      return invalid(`Use at least ${field.minLength} characters.`)
+      return invalid(
+        `Use at least ${field.minLength} ${field.minLength === 1 ? 'character' : 'characters'}.`,
+      )
     }
 
     if (field.maxLength !== undefined && text.length > field.maxLength) {
-      return invalid(`Use at most ${field.maxLength} characters.`)
+      return invalid(
+        `Use at most ${field.maxLength} ${field.maxLength === 1 ? 'character' : 'characters'}.`,
+      )
     }
 
     return text

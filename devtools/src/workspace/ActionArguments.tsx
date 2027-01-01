@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import type { AppCommandInfo, AppCommandField } from 'onyxia/app-commands'
 import { Switch } from 'onyxia/controls'
 import { Choice } from '../ui/Choice.js'
@@ -59,13 +59,67 @@ type FieldProps = {
   remove?(): void
 }
 
+function rangeHint(min?: number, max?: number, unit = '') {
+  const suffix = (count: number) => (unit ? ' ' + unit + (count === 1 ? '' : 's') : '')
+
+  if (max === undefined && min !== undefined) {
+    return 'At least ' + min + suffix(min)
+  }
+
+  if (max === undefined) {
+    return
+  }
+
+  if (min === undefined) {
+    return 'Up to ' + max + suffix(max)
+  }
+
+  if (min === max) {
+    return 'Exactly ' + min + suffix(min)
+  }
+
+  return min + '–' + max + suffix(max)
+}
+
+function fieldHint(field?: AppCommandField) {
+  if (!field || field.enum) {
+    return
+  }
+
+  if (field.type === 'array') {
+    return rangeHint(field.minItems, field.maxItems, 'item')
+  }
+
+  if (field.type === 'string') {
+    if (field.minLength === 1 && field.maxLength === undefined && field.default === undefined) {
+      return
+    }
+
+    return rangeHint(field.minLength, field.maxLength, 'character')
+  }
+
+  return rangeHint(field.minimum, field.maximum)
+}
+
 function Field(props: FieldProps) {
   const { name, path, field, draft, disabled, error, change, remove } = props
   const invalid = error?.path === path
+  const input = useRef<HTMLInputElement>(null)
+  const hint = fieldHint(field)
+  const id = useId()
+  const required =
+    field?.default === undefined && (draft.kind === 'text' || draft.kind === 'choice') && !remove
+
+  const describedBy =
+    [hint && id + '-hint', field?.description && id + '-description', invalid && id + '-error']
+      .filter(Boolean)
+      .join(' ') || undefined
+
   const row = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (invalid) {
+      input.current?.focus()
       row.current?.scrollIntoView({ block: 'nearest' })
     }
   }, [invalid, error])
@@ -74,9 +128,12 @@ function Field(props: FieldProps) {
     <div ref={row} className={styles.field}>
       <div className={styles.inline}>
         <strong className={styles.fill}>{name}</strong>
-        {field?.default === undefined &&
-          (draft.kind === 'text' || draft.kind === 'choice') &&
-          !remove && <span className={styles.meta}>Required</span>}
+        {hint && (
+          <span id={id + '-hint'} className={styles.meta}>
+            {hint}
+          </span>
+        )}
+        {required && <span className={styles.meta}>Required</span>}
         {draft.kind === 'switch' && (
           <Switch
             size="small"
@@ -98,13 +155,20 @@ function Field(props: FieldProps) {
           </button>
         )}
       </div>
-      {field?.description && <p className={styles.meta}>{field.description}</p>}
+      {field?.description && (
+        <p id={id + '-description'} className={styles.meta}>
+          {field.description}
+        </p>
+      )}
       {draft.kind === 'text' && (
         <input
+          ref={input}
           className={styles.input}
           aria-label={path}
           disabled={disabled}
           aria-invalid={invalid}
+          aria-required={required}
+          aria-describedby={describedBy}
           value={draft.text ?? ''}
           inputMode={draft.numeric ? 'decimal' : 'text'}
           placeholder={
@@ -117,6 +181,9 @@ function Field(props: FieldProps) {
         <Choice
           label={path}
           disabled={disabled}
+          invalid={invalid}
+          required={required}
+          describedBy={describedBy}
           options={draft.options}
           value={draft.value}
           onChange={(value) => change({ ...draft, value })}
@@ -191,7 +258,7 @@ function Field(props: FieldProps) {
         </div>
       )}
       {invalid && (
-        <p className={styles.error} role="alert">
+        <p id={id + '-error'} className={styles.error} role="alert">
           {error.message}
         </p>
       )}

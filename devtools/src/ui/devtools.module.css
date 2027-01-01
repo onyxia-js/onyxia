@@ -315,6 +315,10 @@ input.input,
   padding: 2px 6px;
 }
 
+.input[aria-invalid="true"] {
+  border-color: var(--dt-color-error-text);
+}
+
 .input::placeholder {
   color: var(--dt-color-text-muted);
 }

@@ -1,7 +1,7 @@
 import { useWindowSize } from 'one'
 import { useSelect } from 'onyxia/controls'
 import { cx } from 'onyxia/cx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from './Icon.js'
 import styles from './devtools.module.css'
 
@@ -13,12 +13,18 @@ export function Choice<V extends Scalar>({
   value,
   onChange,
   disabled,
+  invalid,
+  required,
+  describedBy,
 }: {
   label: string
   options: readonly V[]
   value: V | undefined
   onChange(value: NoInfer<V>): void
   disabled?: boolean
+  invalid?: boolean
+  required?: boolean
+  describedBy?: string
 }) {
   const { height } = useWindowSize()
   const [above, setAbove] = useState(false)
@@ -42,6 +48,14 @@ export function Choice<V extends Scalar>({
     },
   })
 
+  const trigger = field.triggerProps.ref
+
+  useEffect(() => {
+    if (invalid) {
+      trigger.current?.focus()
+    }
+  }, [trigger, invalid])
+
   function position() {
     const rect = field.triggerProps.ref.current?.getBoundingClientRect()
 
@@ -59,7 +73,9 @@ export function Choice<V extends Scalar>({
         {...field.triggerProps}
         aria-labelledby={undefined}
         aria-label={label}
-        aria-describedby={field.summaryProps.id}
+        aria-invalid={invalid}
+        aria-required={required}
+        aria-describedby={[field.summaryProps.id, describedBy].filter(Boolean).join(' ')}
         className={cx(styles.button, styles.input, styles.choiceTrigger)}
         onClick={() => {
           if (!field.open) {
