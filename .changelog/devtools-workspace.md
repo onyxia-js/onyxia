@@ -33,7 +33,7 @@ cd devtools
 bun run web
 ```
 
-In Component Previews, use **Reset** in the inspector to restart one example without losing edits in the others. Choose **Fit width** to reflow oversized examples in a narrow window. Toggle it off to restore your requested width without resetting the examples. Actions and component previews now show labeled fields for arguments, including nested groups, lists and switches. In **Counter → Interactive → Set starting value**, enter `7` in **start** and choose **Run action**. In the live viewer, **Back to actions** keeps edits for each command. Reopen a draft to finish it or choose **Discard draft** to restore defaults. Custom menus let you select allowed values, tweak options, component props and easing presets with the pointer or keyboard.
+In Component Previews, use **Reset** in the inspector to restart one example without losing edits in the others. **Fit width** starts enabled so oversized examples reflow in a narrow window. Toggle it off to restore your requested width without resetting the examples. Actions and component previews now show labeled fields for arguments, including nested groups, lists and switches. In **Counter → Interactive → Set starting value**, enter `7` in **start** and choose **Run action**. In the live viewer, **Back to actions** keeps edits for each command. Reopen a draft to finish it or choose **Discard draft** to restore defaults. Custom menus let you select allowed values, tweak options, component props and easing presets with the pointer or keyboard.
 
 ```sh
 bun run preview

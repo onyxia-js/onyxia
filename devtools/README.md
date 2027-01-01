@@ -178,7 +178,7 @@ Run `bun run preview` in `devtools/` to open the sandbox examples in a separate 
 Each card has its own props, React state, actions, logs and tweak store. The window follows macOS appearance.
 
 - **Width**, **Height**, **Light** and **Dark** apply to every canvas. Comparison starts at 300 px per canvas unless you set a width.
-- **Fit width** narrows oversized frames to the available space. Responsive content can reflow. The width field shows the actual size. Toggle **Fit width** off to restore the requested width, or enter a new width to leave fit mode. Clear **Width** or **Height** to retype it. If you leave the field empty or below 1, pressing Enter or leaving the field restores the last valid size.
+- **Fit width** starts enabled and narrows oversized frames to the available space. Responsive content can reflow. The width field shows the actual size. Toggle **Fit width** off to restore the requested width, or enter a new width to leave fit mode. Clear **Width** or **Height** to retype it. If you leave the field empty or below 1, pressing Enter or leaving the field restores the last valid size.
 - **Reset** in the inspector remounts the selected example. Use it to retry a failed example while keeping edits in the others. **Reset all** remounts the entire comparison.
 - **Reload** regenerates the catalog for One's development server. A successful reload resets all examples.
 - **Open source** opens the preview file in the macOS text editor. The footer shows the selected declaration line.

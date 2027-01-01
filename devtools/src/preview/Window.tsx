@@ -383,7 +383,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const [dark, theme] = useState(false)
   const [customWidth, resize] = useState<number>()
   const [height, resizeHeight] = useState(320)
-  const [fit, setFit] = useState(false)
+  const [fit, setFit] = useState(true)
   const [available, measure] = useState(0)
   const stage = useRef<HTMLDivElement>(null)
 

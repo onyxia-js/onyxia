@@ -233,8 +233,11 @@ test(
       app.getByRole('group', { name: 'Primary, ' + size + ' by 320, light' })
 
     await app.clock.settle()
-    await expect(frame(480)).toExist()
+    await expect(frame(322)).toExist()
     await app.getByText('Count 0').tap()
+    await fit.tap()
+    await app.clock.settle()
+    await expect(frame(480)).toExist()
     await fit.tap()
     await app.clock.settle()
     await expect(frame(322)).toExist()

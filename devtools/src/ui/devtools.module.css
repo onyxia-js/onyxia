@@ -1197,11 +1197,6 @@ input.input,
   margin: 0;
 }
 
-.previewCommand textarea.input {
-  min-height: 78px;
-  box-sizing: border-box;
-}
-
 .previewLog,
 .previewPath {
   font-family: var(--mono);
