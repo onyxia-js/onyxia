@@ -42,7 +42,7 @@ Play videos directly in the grid. Each clip starts muted. Toggle **Mute** to hea
 ### Check capture status
 
 - **missing** shows the expected output path on the card and in the capture view.
-- **unavailable** means a listed screenshot failed to load. Search for `unavailable`, open the capture and choose **Retry** after restoring the file. **Reload** also retries missing images from the grid.
+- **unavailable** means a listed screenshot or video failed to load. Search for `unavailable`, open the capture and choose **Retry** after restoring the file. If the recovered capture leaves the results, returning to the grid focuses search. **Reload** also retries missing images from the grid.
 - **stale** means a project source file is newer than the media. **Reload** checks timestamps again, including new files. This can include unrelated changes under `src/`, `scripts/`, `routes/`, `components/`, the sandbox root and its `routes/` and `components/` directories. Restart the server after adding or changing recipes to load their definitions.
 
 If a catalog contains incomplete captures or duplicate recipe IDs, Gallery keeps the last valid catalog open. Restart the server and choose **Reload** to try again. When the project name changes, reloading clears the search and selection.

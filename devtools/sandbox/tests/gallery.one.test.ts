@@ -450,6 +450,7 @@ test(
   'Gallery retries a missing clip and plays, pauses and seeks in the browser',
   async () => {
     let attempts = 0
+    let catalogs = 0
     const server = Bun.serve({
       hostname: '127.0.0.1',
       port: 0,
@@ -458,7 +459,9 @@ test(
         const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
 
         if (pathname === '/') {
-          return Response.json({ project: 'Store', entries: [clip] }, { headers })
+          const title = ++catalogs === 1 ? clip.title : 'Updated clip'
+
+          return Response.json({ project: 'Store', entries: [{ ...clip, title }] }, { headers })
         }
 
         if (pathname === '/' + clip.media) {
@@ -477,6 +480,13 @@ test(
       const button = (name: string) => app.getByRole('button', { name })
 
       await button('Catalog').tap()
+
+      const search = app.getByRole('textbox', { name: 'Search captures' })
+
+      await waitFor(button('Retry'), 'unavailable video')
+      await search.fill('video unavailable')
+      await button('Reload').tap()
+      await button('Updated clip').tap()
       await button('Retry').tap()
       await button('Play').tap()
       await button('Measure panel').tap()
@@ -497,6 +507,12 @@ test(
       await button('Play').tap()
       await button('Pause').tap()
       await expect(button('Retry')).toHaveCount(0)
+      await button('Back to gallery').tap()
+      await expect(app.getByText('No matching captures.')).toExist()
+      await button('Read focus').tap()
+      await expect(app.getByTestId('focus')).toHaveText('Search captures')
+      await search.fill('video ready')
+      await expect(button('Updated clip')).toExist()
     } finally {
       server.stop(true)
     }

@@ -448,7 +448,7 @@ For example, model a failed checkout as a scenario that exhausts automatic retri
 
 DevTools itself uses a [scenario and Gallery journey](../../devtools/docs/gallery.md#review-devtools-in-gallery) to exercise the Actions panel. From `devtools/`, run `bun run gallery:capture` to regenerate its web captures and `bun run gallery:serve --appearance dark` to review them. Select **Capture details** for a capture’s recipe, source and output path. Use **Fit width** to read tall screenshots and the arrows to compare adjacent captures at the same width.
 
-For four or more groups, use **All captures** to choose a group in the Gallery grid. Search across capture details with several words. For example, `cart dark screenshot` matches the Cart group, dark appearance and screenshot media kind.
+For four or more groups, use **All captures** to choose a group in the Gallery grid. Search across capture details with several words. For example, `cart dark screenshot` matches the Cart group, dark appearance and screenshot media kind. Search for `video unavailable` to find clips that failed to load. Choose **Retry** after restoring the file.
 
 ### Give each flow one owner
 

@@ -39,7 +39,7 @@ export function GalleryCatalog({
   save(name: string, bytes: Uint8Array): Promise<SaveResult>
 }) {
   const [catalog, setCatalog] = useState<Catalog>()
-  const [failedShots, setFailedShots] = useState(() => new Set<typeof entrySchema.infer>())
+  const [failedMedia, setFailedMedia] = useState(() => new Set<string>())
   const [selection, select] = useState('')
   const [filter, setFilter] = useState('')
   const [fitWidth, setFitWidth] = useState(false)
@@ -66,6 +66,10 @@ export function GalleryCatalog({
   useEffect(() => {
     if (viewing) {
       back.current?.focus()
+    } else if (restoreCard.current) {
+      // A recovered capture can leave the filtered grid before its card mounts.
+      restoreCard.current = ''
+      searchInput.current?.focus()
     }
   }, [viewing])
 
@@ -118,7 +122,17 @@ export function GalleryCatalog({
         select((id) => (next.entries.some((entry) => entry.id === id) ? id : ''))
       }
 
-      setFailedShots(new Set())
+      // Unchanged video URLs keep their player and its error across catalog reloads.
+      setFailedMedia(
+        (previous) =>
+          new Set(
+            next.entries
+              .filter((entry) => entry.kind === 'video' && catalog?.project === next.project)
+              .map(mediaURL)
+              .filter((url) => previous.has(url)),
+          ),
+      )
+
       setCatalog(next)
     } catch {
       setMessage('Start onyxia-gallery serve in the app directory, then reload.')
@@ -157,9 +171,30 @@ export function GalleryCatalog({
     void load()
   }, [])
 
+  function mediaURL(entry: typeof entrySchema.infer) {
+    return host + '/' + entry.media + '?v=' + entry.updated
+  }
+
+  function reportFailure(url: string) {
+    setFailedMedia((previous) => new Set(previous).add(url))
+  }
+
+  function reportReady(url: string) {
+    setFailedMedia((previous) => {
+      if (!previous.has(url)) {
+        return previous
+      }
+
+      const next = new Set(previous)
+
+      next.delete(url)
+      return next
+    })
+  }
+
   // Keep search in sync with files that vanished after discovery.
   function captureStatus(entry: typeof entrySchema.infer) {
-    return failedShots.has(entry) ? 'unavailable' : entry.status
+    return failedMedia.has(mediaURL(entry)) ? 'unavailable' : entry.status
   }
 
   const matchesQuery = wordFilter(query)
@@ -366,7 +401,7 @@ export function GalleryCatalog({
       {!busy && entries.length > 0 && !visible.length && <p role="status">No matching captures.</p>}
       <section className={styles.grid} key={catalog?.project}>
         {visible.map((entry) => {
-          const url = host + '/' + entry.media + '?v=' + entry.updated
+          const url = mediaURL(entry)
 
           const status = captureStatus(entry)
           const repeated = titles.get(entry.title) !== 1
@@ -407,7 +442,7 @@ export function GalleryCatalog({
                 className={styles.media}
                 src={url}
                 alt={entry.title}
-                onError={() => setFailedShots((previous) => new Set(previous).add(entry))}
+                onError={() => reportFailure(url)}
               />
             ))
 
@@ -459,7 +494,13 @@ export function GalleryCatalog({
                 </button>
               )}
               {entry.media && entry.kind === 'video' && (
-                <CaptureVideo key={url} url={url} title={entry.title} />
+                <CaptureVideo
+                  key={url}
+                  url={url}
+                  title={entry.title}
+                  onError={() => reportFailure(url)}
+                  onReady={() => reportReady(url)}
+                />
               )}
             </article>
           )
@@ -512,12 +553,24 @@ function CaptureHeading({ entry, badge }: { entry: typeof entrySchema.infer; bad
   )
 }
 
-function CaptureVideo({ url, title }: { url: string; title: string }) {
+function CaptureVideo({
+  url,
+  title,
+  onError,
+  onReady,
+}: {
+  url: string
+  title: string
+  onError(): void
+  onReady(): void
+}) {
   const [muted, setMuted] = useState(true)
 
   return (
     <Video
       label={title}
+      onError={onError}
+      onReady={onReady}
       muted={muted}
       onMutedChange={setMuted}
       src={url}
