@@ -1,6 +1,9 @@
 import { expect, open, test } from 'one/test'
 import type { Command, Outcome, Session } from '@onyxia-js/devtools/protocol'
 
+// The shipped web build strips live edits. test:paired provides a development server.
+const origin = process.env.ONYXIA_TEST_ORIGIN
+
 test('actions use the current step and unregister on unmount', async () => {
   const app = await open('/devtools-api')
   const count = app.getByTestId('api-count')
@@ -8,6 +11,12 @@ test('actions use the current step and unregister on unmount', async () => {
 
   const status = app.getByTestId('api-status')
   const step = app.getByTestId('step-size')
+
+  if (origin) {
+    await expect(app.getByTestId('pairing-status')).toHaveText(
+      'Local only. Use bun run sandbox in devtools/ to open a paired tab.',
+    )
+  }
 
   await expect(step).toHaveText('1')
   await expect(status).toHaveText('Not run')
@@ -56,10 +65,35 @@ test('actions use the current step and unregister on unmount', async () => {
   await expect(status).toHaveText('succeeded')
 })
 
-// The shipped web build strips live edits. test:paired provides a development server.
-const origin = process.env.ONYXIA_TEST_ORIGIN
-
 if (origin) {
+  test(
+    'rejected pairing explains recovery and leaves the counter usable',
+    async () => {
+      const { startDevtoolsRelay } = await import('@onyxia-js/devtools/relay')
+      const relay = startDevtoolsRelay(origin)
+
+      try {
+        const fragment = new URLSearchParams({
+          onyxiaEndpoint: relay.endpoint,
+          onyxiaTicket: '0'.repeat(64),
+        })
+
+        const app = await open({ path: '/devtools-api#' + fragment })
+
+        await app.clock.settle()
+        await expect(app.getByTestId('pairing-status')).toHaveText(
+          'Pairing unavailable. Use bun run sandbox in devtools/ to open a new tab.',
+        )
+
+        await app.getByRole('button', { name: 'Run increment' }).tap()
+        await expect(app.getByTestId('api-count')).toHaveText('Count 1')
+      } finally {
+        await relay.stop()
+      }
+    },
+    { targets: ['web'] },
+  )
+
   test(
     'paired sandbox exchanges live steps, actions and inspected props with the relay',
     async () => {
@@ -109,13 +143,19 @@ if (origin) {
         expect(outcomes.get(requestId)?.ok).toBe(true)
       }
 
+      let stopped = false
+
       try {
         const fragment = new URLSearchParams({
           onyxiaEndpoint: relay.endpoint,
           onyxiaTicket: relay.createTicket(),
         })
 
-        const app = await open({ path: '/devtools-api#' + fragment }).catch(() => {
+        const app = await open({
+          path: '/devtools-api#' + fragment,
+          width: 380,
+          height: 628,
+        }).catch(() => {
           // A navigation error may include the temporary pairing URL.
           throw Error('Could not open the paired sandbox.')
         })
@@ -123,6 +163,12 @@ if (origin) {
         await waitFor(
           'paired counter',
           () => session?.snapshot.actions.some(({ id }) => id === 'demo.increment') ?? false,
+        )
+
+        const pairing = app.getByTestId('pairing-status')
+
+        await expect(pairing).toHaveText(
+          'Relay connected. Change Step in Tweaks or run Increment in Actions.',
         )
 
         await request({ type: 'tweak.set', id: 'demo.counter.step', value: 4 })
@@ -167,9 +213,16 @@ if (origin) {
           'unregistered controls',
           () => session?.snapshot.tweaks.length === 0 && session.snapshot.actions.length === 0,
         )
+
+        await relay.stop()
+        stopped = true
+        await app.clock.settle()
+        await expect(pairing).toHaveText('Reconnecting to the relay… Local controls still work.')
       } finally {
         panel.close()
-        await relay.stop()
+        if (!stopped) {
+          await relay.stop()
+        }
       }
     },
     { targets: ['web'] },

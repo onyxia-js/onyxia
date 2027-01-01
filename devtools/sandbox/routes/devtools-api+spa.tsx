@@ -129,7 +129,6 @@ export default function DevtoolsApiExample() {
 
   return (
     <main className={styles.page}>
-      {process.env.NODE_ENV === 'development' && <DevtoolsBridge tweaks={tweaks} />}
       <section className={styles.panel} aria-label="DevTools Sandbox">
         <header className={styles.header}>
           <h1>DevTools Sandbox</h1>
@@ -180,9 +179,9 @@ export default function DevtoolsApiExample() {
             </button>
           </div>
         </section>
-        {process.env.NODE_ENV !== 'production' && (
+        {process.env.NODE_ENV === 'development' && (
           <p className={styles.hint}>
-            In DevTools, change Step in Tweaks or run Increment in Actions. Both use this counter.
+            <DevtoolsBridge tweaks={tweaks} />
           </p>
         )}
       </section>

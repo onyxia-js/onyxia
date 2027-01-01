@@ -1,7 +1,7 @@
 import { type DevtoolsResume, connectDevtoolsBridge } from '@onyxia-js/devtools/bridge'
 import { createWebDevtoolsInspector } from '@onyxia-js/devtools/bridge/web'
 import type { TweakStore } from 'onyxia/tweaks'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 const storageKey = 'onyxia.devtools.resume.v1'
 type Pairing = DevtoolsResume & { ticket: string }
@@ -42,7 +42,17 @@ function savePairing(pairing: Pairing) {
   } catch {}
 }
 
+const messages = {
+  local: 'Local only. Use bun run sandbox in devtools/ to open a paired tab.',
+  connecting: 'Connecting to the DevTools relay…',
+  connected: 'Relay connected. Change Step in Tweaks or run Increment in Actions.',
+  reconnecting: 'Reconnecting to the relay… Local controls still work.',
+  unavailable: 'Pairing unavailable. Use bun run sandbox in devtools/ to open a new tab.',
+}
+
 export function DevtoolsBridge({ tweaks }: { tweaks: TweakStore }) {
+  const [status, setStatus] = useState<keyof typeof messages>('local')
+
   useEffect(() => {
     if (process.env.NODE_ENV !== 'development') {
       return
@@ -54,18 +64,47 @@ export function DevtoolsBridge({ tweaks }: { tweaks: TweakStore }) {
         const pairing = readPairing()
 
         if (pairing) {
-          stop = connectDevtoolsBridge({
+          setStatus('connecting')
+
+          const listeners = new AbortController()
+
+          const disconnect = connectDevtoolsBridge({
             captureConsole: true,
             ...pairing,
             label: 'Web',
             tweaks,
             inspector: createWebDevtoolsInspector(),
-            openSocket: (url) => new WebSocket(url),
-            onResume: (resume) => savePairing({ ...resume, ticket: pairing.ticket }),
+            openSocket(url) {
+              try {
+                const socket = new WebSocket(url)
+
+                socket.addEventListener(
+                  'close',
+                  ({ code }) => setStatus(code === 1008 ? 'unavailable' : 'reconnecting'),
+                  { signal: listeners.signal },
+                )
+
+                return socket
+              } catch (error) {
+                setStatus('reconnecting')
+                throw error
+              }
+            },
+            onResume(resume) {
+              savePairing({ ...resume, ticket: pairing.ticket })
+              setStatus('connected')
+            },
           })
+
+          stop = () => {
+            listeners.abort()
+            disconnect()
+          }
+        } else {
+          setStatus('local')
         }
       } catch {
-        // A malformed fragment or stale local session leaves the app usable.
+        setStatus('unavailable')
       }
     }
 
@@ -91,5 +130,9 @@ export function DevtoolsBridge({ tweaks }: { tweaks: TweakStore }) {
     }
   }, [tweaks])
 
-  return null
+  return (
+    <span role="status" data-testid="pairing-status">
+      {messages[status]}
+    </span>
+  )
 }

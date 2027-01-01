@@ -1,5 +1,5 @@
 import type { TweakStore } from 'onyxia/tweaks'
 
 export function DevtoolsBridge(_props: { tweaks: TweakStore }) {
-  return null
+  return <span>Local controls only. Use the web sandbox for live pairing.</span>
 }

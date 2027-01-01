@@ -19,7 +19,7 @@ export function inspectDevelopmentApp(options: DevtoolsBridgeOptions) {
 }
 ```
 
-The paired sandbox shows the active step size and the outcome of Increment. **Revert step** leaves other tweaks intact.
+The sandbox shows the relay connection status, active step size and outcome of Increment. **Revert step** leaves other tweaks intact.
 
 ```sh
 cd devtools
