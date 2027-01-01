@@ -463,3 +463,29 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'unmounting a tweak clears its feedback and releases the replacement editor',
+  async () => {
+    const { app, button, field, overrides } = await live('Tweaks')
+
+    await button('Increase Step').tap()
+    await expect(app.getByText('Step set to 3')).toExist()
+    await button('Unmount example').tap()
+    await expect(app.getByText('Step set to 3')).toHaveCount(0)
+    await button('Mount example').tap()
+    await button('Hold next update').tap()
+    await button('Increase Step').tap()
+    await expect(app.getByText('Updating Step…')).toExist()
+    await button('Unmount example').tap()
+    await button('Mount example').tap()
+    await expect(app.getByText('Updating Step…')).toHaveCount(0)
+    await field('Title').fill('New view')
+    await button('Apply Title').tap()
+    await button('Reject update').tap()
+    await expect(app.getByText('Update rejected.')).toHaveCount(0)
+    await expect(app.getByText('Updated Title')).toExist()
+    await overrides({ step: 3, title: 'New view' })
+  },
+  { targets: ['web'] },
+)

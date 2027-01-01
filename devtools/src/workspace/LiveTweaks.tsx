@@ -1,6 +1,6 @@
 import { PanelSearch } from '../ui/panel-search.js'
 import { Popover as PopoverParts } from 'one/ui'
-import { useContext, useRef, useState } from 'react'
+import { useContext, useState } from 'react'
 import { ColorPicker } from 'onyxia/controls'
 import { EasingEditor } from 'onyxia/controls'
 import { isCubicBezier } from '../values.js'
@@ -20,7 +20,7 @@ import { Icon } from '../ui/Icon.js'
 export function LiveTweaksPanel({ session, send }: Extract<DevtoolsTabProps, { mode: 'live' }>) {
   const search = useContext(PanelSearch)
   const [query, setQuery] = useState('')
-  const { feedback, pending, submit } = useTweakCommands(send)
+  const { feedback, pending, submit } = useTweakCommands(send, session.snapshot.tweaks)
 
   return (
     <div className={styles.tabGrid}>
@@ -72,14 +72,20 @@ function confirmation(name: string, command: TweakCommand) {
   return `Updated ${name}`
 }
 
-export function useTweakCommands(send: (command: Command) => Promise<Outcome>) {
-  const [status, setStatus] = useState({ feedback: '', pending: false })
-  const latest = useRef(0)
+export function useTweakCommands(
+  send: (command: Command) => Promise<Outcome>,
+  entries: readonly TweakEntry[],
+) {
+  const [status, setStatus] = useState<{ id: string; feedback: string; pending: boolean }>()
+
+  if (status && !entries.some(({ id }) => id === status.id)) {
+    setStatus(undefined)
+  }
 
   async function submit(name: string, command: TweakCommand) {
-    const request = ++latest.current
+    const request = { id: command.id, pending: true, feedback: `Updating ${name}…` }
 
-    setStatus({ pending: true, feedback: `Updating ${name}…` })
+    setStatus(request)
 
     let outcome: Outcome
 
@@ -89,17 +95,16 @@ export function useTweakCommands(send: (command: Command) => Promise<Outcome>) {
       outcome = { ok: false, message: `Could not update ${name}.` }
     }
 
-    if (request === latest.current) {
-      setStatus({
-        pending: false,
-        feedback: outcome.ok ? confirmation(name, command) : outcome.message,
-      })
-    }
+    const feedback = outcome.ok ? confirmation(name, command) : outcome.message
+
+    setStatus((current) =>
+      current === request ? { id: command.id, pending: false, feedback } : current,
+    )
 
     return outcome.ok
   }
 
-  return { ...status, submit }
+  return { feedback: status?.feedback, pending: status?.pending ?? false, submit }
 }
 
 export function LiveTweaks({

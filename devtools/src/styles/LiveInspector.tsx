@@ -130,7 +130,7 @@ function ElementInspector({
   calls: readonly StyleCall[]
   send: LivePanelProps['send']
 }) {
-  const edit = useTweakCommands(send)
+  const edit = useTweakCommands(send, tweaks)
   const search = useContext(PanelSearch)
   const [query, setQuery] = useState('')
   const filter = query.trim().toLowerCase()
