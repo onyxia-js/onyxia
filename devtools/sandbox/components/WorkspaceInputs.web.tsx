@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 // one/test's Chromium driver exposes tap and fill. Forward the other inputs to the
 // focused control in the sandbox, leaving shortcut handling to the real panel.
-export function WorkspaceInputs() {
+export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
   const [focus, setFocus] = useState('')
   const [metrics, setMetrics] = useState('')
 
@@ -447,6 +447,7 @@ export function WorkspaceInputs() {
           ArrowDown, W, Enter
         </button>
       )}
+      {inputs === 'clipboard' && rotateLogs && <button onClick={rotateLogs}>Rotate logs</button>}
       {inputs === 'log-keys' && (
         <>
           <button onClick={() => key('ArrowDown', 'shift')}>Shift+Down</button>

@@ -453,6 +453,32 @@ test(
 )
 
 test(
+  'log copy feedback expires when selected rows leave the live buffer',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=clipboard', width: 580, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const failure = app.getByText('Could not copy logs')
+
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await button('10:15:00 info: Counter mounted').tap()
+    await button('Ctrl+a').tap()
+    await button('Copy 3 rows').tap()
+    await expect(failure).toExist()
+    await button('Rotate logs').tap()
+    await expect(button('Copy 2 rows')).toExist()
+    await expect(failure).toHaveCount(0)
+    await button('Copy 2 rows').tap()
+    await expect(app.getByText('Copied')).toExist()
+    await button('Rotate logs').tap()
+    await expect(button('Copy 1 row')).toExist()
+    await expect(app.getByText('Copied')).toHaveCount(0)
+    await button('Copy 1 row').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('10:15:02 ERROR Request failed')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'a late clipboard rejection leaves the newer log copy confirmation intact',
   async () => {
     const app = await open({ path: '/devtools-live?inputs=late-copy', width: 580, height: 740 })

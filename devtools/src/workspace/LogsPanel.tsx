@@ -2,7 +2,7 @@ import { wordFilter } from '../ui/wordFilter.js'
 import { PanelSearch } from '../ui/panel-search.js'
 import { cx } from 'onyxia/cx'
 import { useCopyFeedback } from '../ui/useCopyFeedback.js'
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
 import type { LogRecord } from '../protocol.js'
 import styles from '../ui/devtools.module.css'
 import { Icon } from '../ui/Icon.js'
@@ -43,7 +43,6 @@ export function LogsPanel({
   const [selection, setSelection] = useState<{ anchor: number; end: number }>()
   const [cursor, setCursor] = useState<number>()
   const [following, setFollowing] = useState(true)
-  const { copy: copyText, copied } = useCopyFeedback(selection)
   const scroll = useRef<HTMLDivElement>(null)
   const search = useContext(PanelSearch)
   const rows = useRef(new Map<number, HTMLButtonElement>())
@@ -67,6 +66,10 @@ export function LogsPanel({
       )
     : []
 
+  // The live buffer can evict selected records without changing the selection endpoints.
+  const count = selected.length
+  const copyScope = useMemo(() => ({ selection, count }), [selection, count])
+  const { copy: copyText, copied } = useCopyFeedback(copyScope)
   const match = selected.length === 1 ? selected[0] : visible.length === 1 ? visible[0] : undefined
   const matchIndex = match ? visible.indexOf(match) : -1
   const selectedIds = new Set(selected.map(({ id }) => id))

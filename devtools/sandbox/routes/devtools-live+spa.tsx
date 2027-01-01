@@ -291,7 +291,14 @@ export default function LiveWorkspaceFixture() {
           )}
           <BrowserPick onPick={setInspection} />
         </div>
-        <WorkspaceInputs />
+        <WorkspaceInputs
+          rotateLogs={() =>
+            setLogs((current) => [
+              ...current.slice(1),
+              { id: (current.at(-1)?.id ?? 0) + 1, at: '10:15:03', level: 'info', line: 'Retry' },
+            ])
+          }
+        />
         {inspection.picking && (
           <button
             type="button"
