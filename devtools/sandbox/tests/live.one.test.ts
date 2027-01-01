@@ -162,6 +162,68 @@ test(
 )
 
 test(
+  'live panels keep old action results out of a new draft and let users inspect history',
+  async () => {
+    const { app, button, field } = await live('Actions')
+    const args = field('Save arguments (JSON)')
+
+    await button('Configure Save, Configure').tap()
+    await args.fill('{"title":"First"}')
+    await button('Run Save').tap()
+    await button('Details').tap()
+    await args.fill('{')
+    await expect(button('Hide details')).toHaveCount(0)
+    await button('Run Save').tap()
+    await expect(app.getByRole('alert')).toHaveText('Check the JSON syntax.')
+    await expect(app.getByText('Succeeded')).toHaveCount(0)
+    await button('Back to actions Esc').tap()
+    await button('Results').tap()
+    await app.getByRole('menuitem', { name: 'Save' }).tap()
+    await button('Details').tap()
+    await expect(app.getByText('{\n  "title": "First"\n}')).toExist()
+    await button('Configure Save, Succeeded').tap()
+    await expect(button('Details')).toHaveCount(0)
+    await expect(button('Hide details')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live panels show pending actions and keep the latest result after leaving the editor',
+  async () => {
+    const { app, button, field } = await live('Actions')
+
+    await button('Configure Save, Configure').tap()
+    await field('Save arguments (JSON)').fill('{"title":"Queued"}')
+    await button('Hold next update').tap()
+    await button('Run Save').tap()
+    await expect(app.getByText('Running Save…')).toExist()
+    await button('Back to actions Esc').tap()
+    await expect(button('Configure Save, Running')).toExist()
+    await button('Reject update').tap()
+    await expect(app.getByText('Update rejected.')).toExist()
+    await expect(button('Configure Save, Failed')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'live panels close a removed action instead of reopening an obsolete draft on remount',
+  async () => {
+    const { app, button, field } = await live('Actions')
+
+    await button('Configure Save, Configure').tap()
+    await field('Save arguments (JSON)').fill('{"title":"Old editor"}')
+    await button('Unmount example').tap()
+    await expect(app.getByText('No registered actions.')).toExist()
+    await button('Mount example').tap()
+    await expect(button('Configure Save, Configure')).toExist()
+    await expect(field('Save arguments (JSON)')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)
+
+test(
   'live panels inspect selected tweaks, nested props and matching style calls',
   async () => {
     const { app, button, field, overrides } = await live('Styles')

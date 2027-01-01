@@ -22,6 +22,11 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
   const result = results.find((item) => item.id === showResult)
   const busy = running !== undefined
 
+  // A route can unregister an action and later mount a new handler under the same ID.
+  if (open !== undefined && !action) {
+    setOpen(undefined)
+  }
+
   async function run(id: string, args: Record<string, unknown>) {
     setShowResult(undefined)
     setRunning(id)
@@ -41,6 +46,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
   function launch(item: AppCommandInfo) {
     if (hasFields(item)) {
+      setShowResult(undefined)
       setInput(initialArguments(item))
       setError(undefined)
       setOpen(item.id)
@@ -69,8 +75,9 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
           <ActionEditor
             key={action.id}
             action={action}
-            outcome={busy ? undefined : outcomes.get(action.id)}
+            outcome={showResult === action.id ? outcomes.get(action.id) : undefined}
             setInput={(value) => {
+              setShowResult(undefined)
               setInput(value)
               setError(undefined)
             }}
@@ -101,6 +108,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
       </div>
       {action ? (
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
+          {busy && <span role="status">Running {action.title}…</span>}
           <button
             type="button"
             className={cx(styles.button, styles.primary)}

@@ -92,6 +92,20 @@ export default function LiveWorkspaceFixture() {
   const [reply, setReply] = useState<'ready' | 'hold' | ((accept: boolean) => void)>('ready')
 
   async function send(command: Command): Promise<Outcome> {
+    if (
+      reply === 'hold' &&
+      (command.type === 'action.run' ||
+        command.type === 'tweak.set' ||
+        command.type === 'tweak.revert')
+    ) {
+      const accepted = await new Promise<boolean>((resolve) => setReply(() => resolve))
+
+      setReply('ready')
+      if (!accepted) {
+        return { ok: false, message: 'Update rejected.' }
+      }
+    }
+
     switch (command.type) {
       case 'action.run':
         return command.id === 'refresh'
@@ -111,15 +125,6 @@ export default function LiveWorkspaceFixture() {
       case 'tweak.set':
       case 'tweak.revert': {
         const override = command.type === 'tweak.set' ? command.value : null
-
-        if (reply === 'hold') {
-          const accepted = await new Promise<boolean>((resolve) => setReply(() => resolve))
-
-          setReply('ready')
-          if (!accepted) {
-            return { ok: false, message: 'Update rejected.' }
-          }
-        }
 
         if (override === '') {
           return { ok: false, message: 'Title cannot be empty.' }
