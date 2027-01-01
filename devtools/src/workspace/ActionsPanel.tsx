@@ -1,4 +1,4 @@
-import { ActionRow } from './ActionRow.js'
+import { ActionRow, ActionRows } from './ActionRow.js'
 import { useActionFilter } from './useActionFilter.js'
 import { ResultDetails } from './ResultDetails.js'
 import { cx } from 'onyxia/cx'
@@ -128,36 +128,38 @@ export function ActionsPanel({
       <div className={styles.bodyCell}>
         <div className={cx(styles.content, styles.actionList)}>
           {filtered.empty}
-          {filtered.groups.map((group) => (
-            <section key={group.title}>
-              <h2 className={styles.actionGroupTitle}>{group.title}</h2>
-              {group.actions.map((item) => {
-                const outcome = results.find((result) => result.action.id === item.id)
+          <ActionRows>
+            {filtered.groups.map((group) => (
+              <section key={group.title}>
+                <h2 className={styles.actionGroupTitle}>{group.title}</h2>
+                {group.actions.map((item) => {
+                  const outcome = results.find((result) => result.action.id === item.id)
 
-                const draft = drafts.get(item.id)
-                const status = outcome ? (outcome.failed ? 'Failed' : 'Succeeded') : undefined
+                  const draft = drafts.get(item.id)
+                  const status = outcome ? (outcome.failed ? 'Failed' : 'Succeeded') : undefined
 
-                return (
-                  <ActionRow
-                    key={item.id}
-                    rowRef={filtered.rowRef(item.id)}
-                    title={item.title}
-                    configure={!!item.fields}
-                    status={draft && draft !== outcome?.input ? 'Draft' : status}
-                    onClick={() => {
-                      if (item.fields) {
-                        setDetail(undefined)
-                        setAction(item)
-                      } else {
-                        setDetail(item.id)
-                        run(item)
-                      }
-                    }}
-                  />
-                )
-              })}
-            </section>
-          ))}
+                  return (
+                    <ActionRow
+                      key={item.id}
+                      rowRef={filtered.rowRef(item.id)}
+                      title={item.title}
+                      configure={!!item.fields}
+                      status={draft && draft !== outcome?.input ? 'Draft' : status}
+                      onClick={() => {
+                        if (item.fields) {
+                          setDetail(undefined)
+                          setAction(item)
+                        } else {
+                          setDetail(item.id)
+                          run(item)
+                        }
+                      }}
+                    />
+                  )
+                })}
+              </section>
+            ))}
+          </ActionRows>
           {result && (
             <Result
               key={result.action.id}

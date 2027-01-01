@@ -1,7 +1,16 @@
 import { cx } from 'onyxia/cx'
-import type { Ref } from 'react'
+import { Focus } from 'one/ui'
+import type { ReactNode, Ref } from 'react'
 import { Icon } from '../ui/Icon.js'
 import styles from '../ui/devtools.module.css'
+
+export function ActionRows({ children }: { children: ReactNode }) {
+  return (
+    <Focus.Group orientation="vertical" loop={false} render={<div className={styles.actionList} />}>
+      {children}
+    </Focus.Group>
+  )
+}
 
 export function ActionRow({
   rowRef,
@@ -25,27 +34,32 @@ export function ActionRow({
   const intent = configure ? 'Configure' : 'Run'
 
   return (
-    <button
-      ref={rowRef}
-      type="button"
-      className={styles.actionRow}
-      aria-label={intent + ' ' + label + (status ? ', ' + status : '')}
+    <Focus.Item
       disabled={disabled}
-      aria-disabled={running || undefined}
-      onClick={running ? undefined : onClick}
-    >
-      <span>{title}</span>
-      <span
-        className={cx(
-          styles.meta,
-          styles.inline,
-          status === 'Failed' && styles.error,
-          status === 'Succeeded' && styles.success,
-        )}
-      >
-        {!disabled && <Icon name={running ? 'clock' : configure ? 'tweaks' : 'play'} />}
-        {status ?? intent}
-      </span>
-    </button>
+      render={
+        <button
+          ref={rowRef}
+          type="button"
+          className={styles.actionRow}
+          aria-label={intent + ' ' + label + (status ? ', ' + status : '')}
+          disabled={disabled}
+          aria-disabled={running || undefined}
+          onClick={running ? undefined : onClick}
+        >
+          <span>{title}</span>
+          <span
+            className={cx(
+              styles.meta,
+              styles.inline,
+              status === 'Failed' && styles.error,
+              status === 'Succeeded' && styles.success,
+            )}
+          >
+            {!disabled && <Icon name={running ? 'clock' : configure ? 'tweaks' : 'play'} />}
+            {status ?? intent}
+          </span>
+        </button>
+      }
+    />
   )
 }

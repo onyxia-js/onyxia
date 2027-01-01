@@ -9,6 +9,28 @@ async function workspace(path = '/devtools-live') {
 }
 
 test(
+  'action list keys skip unavailable commands and leave commands idle until activated',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const focus = app.getByTestId('focus')
+
+    await tab('Actions')
+    await tap('Configure Save')
+    await tap('Back to actions')
+    await tap('ArrowUp')
+    await expect(focus).toHaveText('Run Refresh')
+    await tap('End')
+    await expect(focus).toHaveText('Configure Save')
+    await tap('ArrowDown')
+    await expect(focus).toHaveText('Configure Save')
+    await expect(app.getByRole('button', { name: 'Results' })).toHaveCount(0)
+    await tap('Home')
+    await expect(focus).toHaveText('Run Refresh')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'keyboard navigates the rail, discards drafts and submits live values',
   async () => {
     const { app, tap, tab } = await workspace()
@@ -79,7 +101,17 @@ test(
     await app.getByText('Navigate to route').tap()
     await tap('Escape')
     await tap('Read focus')
-    expect((await app.getByTestId('focus').text()).includes('Navigate to route')).toBe(true)
+
+    const focus = app.getByTestId('focus')
+
+    await expect(focus).toHaveText('Configure Navigate to route')
+    await tap('ArrowDown')
+    await expect(focus).toHaveText('Run Inspect app state')
+    await tap('ArrowDown')
+    await expect(focus).toHaveText('Configure Emit log message')
+    await tap('End')
+    await expect(focus).toHaveText('Run Check readiness')
+    await expect(app.getByRole('button', { name: 'Results' })).toHaveCount(0)
   },
   { targets: ['web'] },
 )

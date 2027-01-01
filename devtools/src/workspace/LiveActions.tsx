@@ -1,4 +1,4 @@
-import { ActionRow } from './ActionRow.js'
+import { ActionRow, ActionRows } from './ActionRow.js'
 import { useActionFilter } from './useActionFilter.js'
 import { ResultDetails } from './ResultDetails.js'
 import { ActionArguments } from './ActionArguments.js'
@@ -302,7 +302,7 @@ function ActionList({
   launch(action: LiveCommand): void
 }) {
   return (
-    <>
+    <ActionRows>
       {groups.map(({ title: group, actions: items }) => (
         <section key={group}>
           {(group !== 'General' || groups.length > 1) && (
@@ -345,7 +345,7 @@ function ActionList({
           })}
         </section>
       ))}
-    </>
+    </ActionRows>
   )
 }
 
