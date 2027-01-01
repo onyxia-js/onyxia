@@ -450,7 +450,14 @@ test(
     const checkMute = async (muted: boolean) => {
       await app.clock.settle()
       await button('Measure panel').tap()
-      await expect(app.getByTestId('panel-metrics')).toHaveText(`Muted ${muted}, pressed ${muted}`)
+
+      const icons = `play backFive forwardFive ${muted ? 'muted' : 'volume'}`
+
+      expect(
+        (await app.getByTestId('panel-metrics').text()).startsWith(
+          `Muted ${muted}, pressed ${muted}, ${icons}`,
+        ),
+      ).toBe(true)
     }
 
     await button('Catalog').tap()

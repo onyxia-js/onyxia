@@ -247,7 +247,8 @@ export function LogsPanel({
               type="button"
               onClick={() => showContext(match.id, matchRow.current)}
             >
-              Show in context
+              <Icon name="pick" />
+              <span>Show in context</span>
             </button>
           )}
           <button
@@ -258,7 +259,8 @@ export function LogsPanel({
               search?.current?.focus()
             }}
           >
-            Clear filter
+            <Icon name="close" />
+            <span>Clear filter</span>
           </button>
         </div>
       ) : selected.length === 1 && visible.length > 1 && following ? (

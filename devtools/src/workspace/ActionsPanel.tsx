@@ -120,7 +120,8 @@ export function ActionsPanel({
                     }}
                   >
                     <span>{item.title}</span>
-                    <span className={styles.meta}>
+                    <span className={cx(styles.meta, styles.inline)}>
+                      {!outcome && <Icon name={item.fields ? 'tweaks' : 'play'} />}
                       {outcome
                         ? outcome.failed
                           ? 'Failed'
@@ -186,12 +187,18 @@ function Result({ result, close }: { result: ActionResult; close?: () => void })
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
+            <Icon name={expanded ? 'down' : 'right'} />
             {expanded ? 'Hide details' : 'Details'}
           </button>
         )}
         {close && (
-          <button type="button" className={styles.button} onClick={close}>
-            Dismiss
+          <button
+            type="button"
+            className={cx(styles.button, styles.iconButton)}
+            aria-label="Dismiss"
+            onClick={close}
+          >
+            <Icon name="close" />
           </button>
         )}
       </div>

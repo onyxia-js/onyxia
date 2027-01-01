@@ -1,7 +1,7 @@
 import { type } from 'arktype'
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
-import { Video } from 'onyxia/video'
+import { Video, VideoControls } from 'onyxia/video'
 import { useEffect, useRef, useState } from 'react'
 import styles from './gallery.module.css'
 
@@ -203,20 +203,27 @@ export function GalleryCatalog({
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
             />
-            {query && <button onClick={clearSearch}>Clear search</button>}
+            {query && (
+              <button onClick={clearSearch} aria-label="Clear search">
+                <Icon name="close" size={16} />
+              </button>
+            )}
           </>
         )}
         {current && (
           <button ref={back} disabled={exporting} onClick={returnToGallery}>
-            Back to gallery
+            <Icon name="left" />
+            <span>Back to gallery</span>
           </button>
         )}
         {current?.media && (
           <button disabled={busy || exporting} onClick={() => void exportMedia(current.media!)}>
+            <Icon name="download" />
             {exporting ? 'Exporting…' : 'Export'}
           </button>
         )}
         <button disabled={busy || exporting} onClick={() => void load()}>
+          <Icon name="refresh" />
           {busy ? 'Loading…' : 'Reload'}
         </button>
       </header>
@@ -331,6 +338,25 @@ function CaptureVideo({ url, title }: { url: string; title: string }) {
       muted={muted}
       onMutedChange={setMuted}
       src={url}
+      controls={(player) => (
+        <VideoControls
+          player={player}
+          className={styles.transport}
+          icons={{
+            play: <Icon name="play" size={18} />,
+            pause: <Icon name="pause" size={18} />,
+            back: <Icon name="backFive" size={18} />,
+            forward: <Icon name="forwardFive" size={18} />,
+            mute: <Icon name="volume" size={17} />,
+            muted: <Icon name="muted" size={17} />,
+            retry: (
+              <>
+                <Icon name="refresh" /> Retry
+              </>
+            ),
+          }}
+        />
+      )}
       style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
       surfaceStyle={{ width: '100%', aspectRatio: 1.5, maxHeight: 360 }}
     />

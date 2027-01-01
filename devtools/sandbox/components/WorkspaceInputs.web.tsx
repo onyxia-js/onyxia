@@ -92,7 +92,15 @@ export function WorkspaceInputs() {
     const mute = document.querySelector('[data-video-control="mute"]')
 
     if (video && mute) {
-      setMetrics(`Muted ${video.muted}, pressed ${mute.getAttribute('aria-pressed')}`)
+      const icons = Array.from(
+        document.querySelectorAll('[data-video-control] svg[aria-hidden="true"]'),
+        (icon) => icon.getAttribute('data-icon'),
+      )
+
+      setMetrics(
+        `Muted ${video.muted}, pressed ${mute.getAttribute('aria-pressed')}, ${icons.join(' ')}`,
+      )
+
       return
     }
 

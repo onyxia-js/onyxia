@@ -472,7 +472,8 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
           {visible.length > 1 ? 'Reset all' : 'Reset'}
         </button>
         <button className={styles.button} onClick={() => void request('reload')}>
-          Reload
+          <Icon name="refresh" />
+          <span>Reload</span>
         </button>
       </ProjectBar>
       <div className={styles.previewBody}>
@@ -613,7 +614,8 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
           disabled={!active}
           onClick={() => void request('source=' + encodeURIComponent(active.source))}
         >
-          Open source
+          <Icon name="code" />
+          <span>Open source</span>
         </button>
       </footer>
     </main>

@@ -190,7 +190,8 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
           {!busy && drafts.has(action.editorKey) && (
             <button type="button" className={styles.button} onClick={() => edit(action)}>
-              Discard draft
+              <Icon name="trash" />
+              <span>Discard draft</span>
             </button>
           )}
           {busy && <span role="status">Running {action.title}…</span>}
@@ -256,7 +257,8 @@ function ActionList({
           {items.map((item) => {
             const config = hasFields(item)
             const outcome = outcomes.get(item.editorKey)
-            let status = config ? 'Configure' : 'Run'
+            const intent = config ? 'Configure' : 'Run'
+            let status: string = intent
 
             if (outcome) {
               status = outcome.ok ? 'Succeeded' : 'Failed'
@@ -279,12 +281,17 @@ function ActionList({
                 key={item.editorKey}
                 type="button"
                 className={styles.actionRow}
-                aria-label={`${config ? 'Configure' : 'Run'} ${item.title}, ${status}`}
+                aria-label={`${intent} ${item.title}, ${status}`}
                 disabled={!item.availability.ready || pending}
                 onClick={() => launch(item)}
               >
                 <span>{item.title}</span>
-                <span className={styles.meta}>{status}</span>
+                <span className={cx(styles.meta, styles.inline)}>
+                  {item.availability.ready && status === intent && (
+                    <Icon name={config ? 'tweaks' : 'play'} />
+                  )}
+                  {status}
+                </span>
               </button>
             )
           })}
@@ -333,12 +340,18 @@ function LiveOutcome({
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
+            <Icon name={expanded ? 'down' : 'right'} />
             {expanded ? 'Hide details' : 'Details'}
           </button>
         )}
         {dismiss && (
-          <button type="button" className={styles.button} onClick={dismiss}>
-            Dismiss
+          <button
+            type="button"
+            className={cx(styles.button, styles.iconButton)}
+            aria-label="Dismiss"
+            onClick={dismiss}
+          >
+            <Icon name="close" />
           </button>
         )}
       </div>

@@ -114,6 +114,7 @@ export function PreviewCommand({
           aria-label={'Run ' + title}
           onClick={() => void run()}
         >
+          <Icon name="play" />
           {pending ? 'Running…' : 'Run action'}
         </button>
         <button
@@ -122,7 +123,8 @@ export function PreviewCommand({
           disabled={pending}
           onClick={() => setEditor({})}
         >
-          Cancel
+          <Icon name="close" />
+          <span>Cancel</span>
         </button>
       </div>
     </form>

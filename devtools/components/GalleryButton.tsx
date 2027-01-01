@@ -1,3 +1,4 @@
+import { Icon } from '@onyxia-js/devtools/ui'
 import { useCommand } from 'one'
 import { openWindow, useWindow } from 'one/desktop'
 import { useEffect } from 'react'
@@ -36,7 +37,8 @@ export function GalleryButton() {
   useCommand('gallery', showGallery)
   return (
     <button onClick={showGallery} className={styles.launcher}>
-      Open Gallery
+      <Icon name="photo" size={16} />
+      <span>Open Gallery</span>
     </button>
   )
 }
