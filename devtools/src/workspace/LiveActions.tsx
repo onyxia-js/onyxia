@@ -2,7 +2,7 @@ import { ActionArguments } from './ActionArguments.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { Menu } from '../ui/menu.js'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AppCommandInfo } from 'onyxia/app-commands'
 import {
   type ArgumentsDraft,
@@ -244,8 +244,14 @@ function LiveOutcome({
 }) {
   const [expanded, setExpanded] = useState(false)
 
+  const section = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    section.current?.scrollIntoView({ block: 'nearest' })
+  }, [outcome, expanded])
+
   return (
-    <section className={styles.outcome}>
+    <section ref={section} className={styles.outcome}>
       <div className={styles.inline}>
         <strong
           className={cx(

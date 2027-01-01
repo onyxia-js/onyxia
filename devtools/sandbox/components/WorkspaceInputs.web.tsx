@@ -59,6 +59,21 @@ export function WorkspaceInputs() {
     setMetrics([...sizes].sort().join(', '))
   }
 
+  function measureStatus() {
+    const status = document.querySelector('[role="tabpanel"] form [role="status"]')
+
+    if (!status) {
+      return
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      observer.disconnect()
+      setMetrics(entry.intersectionRatio >= 0.99 ? 'Status visible' : 'Status clipped')
+    })
+
+    observer.observe(status)
+  }
+
   // Separate toolbar taps would dismiss the open list on outside pointer down.
   async function choiceKeys(last: 'Enter' | 'Escape') {
     for (const name of ['ArrowDown', 'End', last]) {
@@ -80,6 +95,7 @@ export function WorkspaceInputs() {
         </button>
       ))}
       <button onClick={() => key('f', 'meta')}>Cmd+f</button>
+      <button onClick={measureStatus}>Check status</button>
       <button onClick={measurePanel}>Measure panel</button>
       <button onClick={() => choiceKeys('Escape')}>ArrowDown, End, Escape</button>
       <button onClick={() => choiceKeys('Enter')}>ArrowDown, End, Enter</button>

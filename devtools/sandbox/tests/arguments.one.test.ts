@@ -117,3 +117,26 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'short action panels reveal validation and the latest outcome after a run',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs', width: 380, height: 555 })
+    const button = (name: string) => app.getByRole('button', { name })
+
+    await button('Show argument example').tap()
+    await app.getByRole('tab', { name: 'Actions' }).tap()
+    await button('Configure Create profiles, Configure').tap()
+    await button('Run Create profiles').tap()
+    await expect(app.getByText('Enter a value for Profile.name.')).toExist()
+    await app.getByRole('textbox', { name: 'Profile.name' }).fill('Finley')
+    await button('Run Create profiles').tap()
+    await app.clock.settle()
+    await button('Check status').tap()
+    await app.clock.advance(100)
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Status visible')
+    await button('Details').tap()
+    await expect(button('Hide details')).toExist()
+  },
+  { targets: ['web'] },
+)
