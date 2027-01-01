@@ -15,6 +15,18 @@ test('agents can list missing and supplied media without an app or capture drive
       },
     )
 
+  function list() {
+    const { stdout, stderr, exitCode, signalCode } = run('list')
+
+    if (exitCode !== 0 || !stdout.length) {
+      throw new Error(
+        `Gallery list returned no catalog (exit ${exitCode}, signal ${signalCode}). ${stderr.toString()}`,
+      )
+    }
+
+    return JSON.parse(stdout.toString())
+  }
+
   try {
     await mkdir(join(cwd, 'src'))
     await writeFile(join(cwd, 'package.json'), '{"name":"Example"}')
@@ -34,7 +46,7 @@ test('agents can list missing and supplied media without an app or capture drive
 
     const output = 'artifacts/gallery/ios/dark/news.retry.mp4'
 
-    expect(JSON.parse(run('list').stdout.toString())).toMatchObject([
+    expect(list()).toMatchObject([
       {
         status: 'missing',
         scenario: 'offline',
@@ -48,9 +60,7 @@ test('agents can list missing and supplied media without an app or capture drive
     ])
 
     await Bun.write(join(cwd, output), 'placeholder')
-    expect(JSON.parse(run('list').stdout.toString())).toMatchObject([
-      { status: 'ready', media: 'news.retry.mp4' },
-    ])
+    expect(list()).toMatchObject([{ status: 'ready', media: 'news.retry.mp4' }])
 
     expect(run('capture').exitCode).not.toBe(0)
     expect(run('check').exitCode).not.toBe(0)
