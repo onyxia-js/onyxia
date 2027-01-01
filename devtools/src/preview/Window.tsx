@@ -582,6 +582,11 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
     groups.set(item.groupId, list)
   }
 
+  function openExample(item: Entry) {
+    select({ example: item.id })
+    focus(item.id)
+  }
+
   const comparing = selection && 'group' in selection ? selection.group : undefined
   const chosen = previews.filter((entry) =>
     selection && 'example' in selection
@@ -665,9 +670,27 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               value={query}
               onChange={(event) => search(event.currentTarget.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Escape' && query && !event.nativeEvent.isComposing) {
+                if (event.defaultPrevented || event.nativeEvent.isComposing || !query) {
+                  return
+                }
+
+                if (event.key === 'Escape') {
                   event.preventDefault()
                   search('')
+                } else if (
+                  event.key === 'Enter' &&
+                  query.trim() &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey
+                ) {
+                  const first = groups.values().next().value?.[0]
+
+                  if (first) {
+                    event.preventDefault()
+                    openExample(first)
+                  }
                 }
               }}
             />
@@ -730,10 +753,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                   key={item.id}
                   className={cx(styles.button, styles.previewItem, styles.previewChild)}
                   aria-pressed={active === item && visible.length === 1}
-                  onClick={() => {
-                    select({ example: item.id })
-                    focus(item.id)
-                  }}
+                  onClick={() => openExample(item)}
                 >
                   {item.name}
                 </button>

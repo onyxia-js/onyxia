@@ -139,6 +139,39 @@ test(
 )
 
 test(
+  'Enter opens the first matching preview and ignores unfinished input and empty results',
+  async () => {
+    const app = await open({ path: path + '?inputs=ime', width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const search = app.getByRole('textbox', { name: 'Search' })
+
+    await button('Examples').tap()
+    await button('Working').tap()
+    await search.fill('Compact')
+    await button('IME Enter').tap()
+    await expect(app.getByText('Samples / Working')).toExist()
+    await button('Enter').tap()
+    await expect(app.getByText('Badge / Compact')).toExist()
+    await expect(app.getByTestId('focus')).toHaveText('Search')
+    await search.fill('no-match')
+    await button('Enter').tap()
+    await expect(app.getByText('Badge / Compact')).toExist()
+    await search.fill('Samples')
+    await button('Shift+Enter').tap()
+    await expect(app.getByText('Badge / Compact')).toExist()
+    await button('Enter').tap()
+    await expect(app.getByText('Samples / Removed')).toExist()
+    await search.fill('Working')
+    await button('Enter').tap()
+    await expect(app.getByText('Samples / Working')).toExist()
+    await button('Escape').tap()
+    await button('Enter').tap()
+    await expect(app.getByText('Samples / Working')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
   'clearing component search returns focus and Escape restores all preview names',
   async () => {
     const app = await open({ path: path + '?inputs=search', width: 840, height: 480 })
