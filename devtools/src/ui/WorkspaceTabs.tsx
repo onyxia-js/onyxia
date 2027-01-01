@@ -1,3 +1,4 @@
+import { focusSearch } from './focusSearch.js'
 import { Tabs as TabParts } from 'one/ui'
 import { Tooltip as TooltipParts } from 'one/ui'
 import { useEffect, useRef, useState } from 'react'
@@ -81,22 +82,7 @@ export function WorkspaceTabs(
       className={styles.tabs}
       orientation="vertical"
       value={selected}
-      onKeyDown={(event) => {
-        if (
-          event.defaultPrevented ||
-          event.altKey ||
-          event.shiftKey ||
-          !(event.metaKey || event.ctrlKey) ||
-          event.key.toLowerCase() !== 'f'
-        ) {
-          return
-        }
-
-        if (search.current) {
-          event.preventDefault()
-          search.current.focus()
-        }
-      }}
+      onKeyDown={(event) => focusSearch(event, search.current)}
       onValueChange={(id) => select(id ?? undefined)}
     >
       <TabParts.List className={styles.rail} aria-label="DevTools panels">

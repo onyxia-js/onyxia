@@ -1,3 +1,4 @@
+import { focusSearch } from '../src/ui/focusSearch.js'
 import { type } from 'arktype'
 import { Icon } from '@onyxia-js/devtools/ui'
 import type { SaveResult } from 'onyxia/files'
@@ -192,6 +193,7 @@ export function GalleryCatalog({
           : undefined
       }
       onKeyDown={(event) => {
+        focusSearch(event, searchInput.current)
         if (event.key === 'Escape' && !event.defaultPrevented && current && !exporting) {
           event.preventDefault()
           returnToGallery()

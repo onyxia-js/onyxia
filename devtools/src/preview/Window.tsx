@@ -1,3 +1,4 @@
+import { focusSearch } from '../ui/focusSearch.js'
 import {
   Component,
   createElement,
@@ -493,7 +494,10 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   }
 
   return (
-    <main className={styles.previewShell}>
+    <main
+      className={styles.previewShell}
+      onKeyDown={(event) => focusSearch(event, searchInput.current)}
+    >
       <ProjectBar onKeepOnTopChange={onKeepOnTopChange}>
         {previews.length > 0 && (
           <div className={cx(styles.inline, styles.previewSearch)}>
@@ -505,7 +509,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               value={query}
               onChange={(event) => search(event.currentTarget.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Escape' && query) {
+                if (event.key === 'Escape' && query && !event.nativeEvent.isComposing) {
                   event.preventDefault()
                   search('')
                 }
