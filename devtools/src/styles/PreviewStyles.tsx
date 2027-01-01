@@ -1,3 +1,4 @@
+import { wordFilter } from '../ui/wordFilter.js'
 import { Menu } from '../ui/menu.js'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from 'onyxia/cx'
@@ -97,6 +98,14 @@ function StyleProperties({
   children: ReactNode
 }) {
   const edits = useEdits(properties, sessionId)
+  const filter = query.trim()
+  const [search, setSearch] = useState({ filter, sessionId, values: edits.values })
+
+  // Keep rows stable while typing over a value that matched the search.
+  if (search.filter !== filter || search.sessionId !== sessionId) {
+    setSearch({ filter, sessionId, values: edits.values })
+  }
+
   const [drafts, setDrafts] = useState<Partial<Record<Session['id'], PropertyDraft>>>({})
   const draft = drafts[sessionId]
   const addButton = useRef<HTMLButtonElement>(null)
@@ -118,8 +127,10 @@ function StyleProperties({
     return null
   }
 
-  const filter = query.trim().toLowerCase()
-  const visible = Object.entries(edits.values).filter(([key]) => key.toLowerCase().includes(filter))
+  const matches = wordFilter(filter)
+  const visible = Object.entries(edits.values).filter(([key]) =>
+    matches(key, search.values[key] ?? ''),
+  )
 
   return (
     <>

@@ -1,3 +1,4 @@
+import { wordFilter } from '../ui/wordFilter.js'
 import { PanelSearch } from '../ui/panel-search.js'
 import { cx } from 'onyxia/cx'
 import { useCopyFeedback } from '../ui/useCopyFeedback.js'
@@ -46,9 +47,10 @@ export function LogsPanel({
   const search = useContext(PanelSearch)
   const rows = useRef(new Map<number, HTMLButtonElement>())
   const contextRow = useRef<HTMLButtonElement>(null)
-  const filter = query.trim().toLowerCase()
+  const filter = query.trim()
+  const matches = wordFilter(filter)
   const visible = logs.filter((record) =>
-    `${displayTime(record.at)} ${record.level} ${record.line}`.toLowerCase().includes(filter),
+    matches(displayTime(record.at), record.level, record.line),
   )
 
   const selected = selection

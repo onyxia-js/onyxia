@@ -1,3 +1,4 @@
+import { wordFilter } from '../ui/wordFilter.js'
 import { PanelFilter } from '../ui/Editors.js'
 import { useState } from 'react'
 import { StyleCallDetails } from '../ui/StyleCallDetails.js'
@@ -14,12 +15,9 @@ export function StyleCalls({
   picking?: boolean
 }) {
   const [query, setQuery] = useState('')
-  const filter = query.trim().toLowerCase()
-  const visible = calls.filter((call) =>
-    [call.location, call.source, call.className].some((text) =>
-      text.toLowerCase().includes(filter),
-    ),
-  )
+  const filter = query.trim()
+  const matches = wordFilter(filter)
+  const visible = calls.filter((call) => matches(call.location, call.source, call.className))
 
   return (
     <div className={embedded ? undefined : styles.content}>
@@ -34,7 +32,8 @@ export function StyleCalls({
         />
       )}
       {visible.map((call) => {
-        const match = !!filter && call.className.toLowerCase().includes(filter)
+        // Reveal generated classes when they explain why the call matched.
+        const match = !!filter && (matches(call.className) || !matches(call.location, call.source))
 
         return (
           <StyleCallDetails

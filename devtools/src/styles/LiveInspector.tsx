@@ -1,3 +1,4 @@
+import { wordFilter } from '../ui/wordFilter.js'
 import { PanelFilter } from '../ui/Editors.js'
 import { useState } from 'react'
 import { cx } from 'onyxia/cx'
@@ -142,10 +143,9 @@ function ElementInspector({
 }) {
   const edit = useTweakCommands(send, tweaks)
   const [query, setQuery] = useState('')
-  const filter = query.trim().toLowerCase()
-  const computed = Object.entries(element.styles).filter(
-    ([key, value]) => key.includes(filter) || value.toLowerCase().includes(filter),
-  )
+  const filter = query.trim()
+  const matches = wordFilter(filter)
+  const computed = Object.entries(element.styles).filter(([key, value]) => matches(key, value))
 
   const classes = new Set(element.classes)
   const sources = calls.filter(({ className }) => {
