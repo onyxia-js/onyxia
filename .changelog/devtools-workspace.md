@@ -39,7 +39,7 @@ Cmd+F and Ctrl+F focus search in Component Previews and the Gallery grid. Compon
 bun run preview
 ```
 
-Run a [component preview test](https://github.com/onyxia-js/onyxia/blob/main/devtools/scripts/preview-tests/window.ts) on macOS. DevTools builds a temporary app connected to the preview catalog. A failed reload now preserves your edits.
+Run a [component preview test](https://github.com/onyxia-js/onyxia/blob/main/devtools/scripts/preview-tests/window.ts) on macOS. DevTools builds a temporary app connected to the preview catalog. The test host blocks **Open source** from launching an editor. A failed reload now preserves your edits.
 
 ```sh
 bun run onyxia-preview --test tests/window.one.test.ts --target macos

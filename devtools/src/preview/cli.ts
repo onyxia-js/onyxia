@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { devtoolsPlugin } from '../index.js'
 
+const test = process.argv[2] === '--test'
 const root = process.cwd()
 const config = (await import(pathToFileURL(resolve(root, 'one.config.ts')).href)).default
 const generate = config.bun?.plugins?.find(
@@ -56,6 +57,11 @@ try {
         return new Response(null, { status: 404 })
       }
 
+      // Browser tests can reach this host even when their windows are headless.
+      if (test) {
+        return new Response(null, { status: 403 })
+      }
+
       const status = await Bun.spawn(['open', '-t', path]).exited
 
       return new Response(null, { status: status === 0 ? 204 : 500 })
@@ -102,7 +108,6 @@ try {
  export default {bun:{...config.bun,plugins:previewPlugins(config.bun.plugins)},app:{name:'Component Previews'}}`,
   )
 
-  const test = process.argv[2] === '--test'
   const testArgs = process.argv.slice(4)
 
   if (test) {

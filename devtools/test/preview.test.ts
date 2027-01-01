@@ -89,3 +89,52 @@ test('helper keeps callbacks and defaults local', () => {
   expect(Primary().props.onClick).toBe(onClick)
   expect(Primary.preview.Component).toBe(Button)
 })
+
+test('the generated test host rejects source requests before invoking an editor', async () => {
+  const root = await mkdtemp(join(import.meta.dir, '.preview-host-'))
+
+  try {
+    await writeFile(
+      join(root, 'one.config.ts'),
+      `
+      const previewCatalog = () => ({ contents: '', sources: new Map([['Card.tsx', 'Card.tsx']]) })
+      export default { bun: { plugins: [{ previewCatalog }] } }
+    `,
+    )
+
+    await writeFile(join(root, 'test.ts'), '')
+    // The child stands in for One. Its PATH contains only these two local executables.
+    await writeFile(
+      join(root, 'one'),
+      `#!${process.execPath}
+      const app = await Bun.file('App.tsx').text()
+      const endpoint = app.match(/endpoint="([^"]+)"/)?.[1]
+      if (!endpoint) process.exit(2)
+      const response = await fetch(endpoint + '?source=Card.tsx', {method: 'POST'})
+      process.exit(response.status === 403 ? 0 : 1)
+    `,
+      { mode: 0o755 },
+    )
+
+    await writeFile(
+      join(root, 'open'),
+      `#!${process.execPath}
+      await Bun.write('../editor-called', '')
+    `,
+      { mode: 0o755 },
+    )
+
+    const child = Bun.spawn(
+      [process.execPath, join(import.meta.dir, '../dist/preview/cli.js'), '--test', 'test.ts'],
+      {
+        cwd: root,
+        env: { ...process.env, PATH: root },
+      },
+    )
+
+    expect(await child.exited).toBe(0)
+    expect(await Bun.file(join(root, 'editor-called')).exists()).toBe(false)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
