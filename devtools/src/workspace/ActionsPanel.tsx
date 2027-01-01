@@ -1,3 +1,4 @@
+import { ResultDetails } from './ResultDetails.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { Menu } from '../ui/menu.js'
@@ -202,11 +203,7 @@ function Result({ result, close }: { result: ActionResult; close?: () => void })
           </button>
         )}
       </div>
-      {(expanded || result.failed) && (
-        <pre>
-          {typeof result.data === 'string' ? result.data : JSON.stringify(result.data, null, 2)}
-        </pre>
-      )}
+      {(expanded || result.failed) && <ResultDetails value={result.data} />}
     </section>
   )
 }

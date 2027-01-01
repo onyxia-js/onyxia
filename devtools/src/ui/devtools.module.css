@@ -690,6 +690,17 @@ input.input,
   background-color: var(--dt-color-surface-raised);
 }
 
+.resultDetails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.resultDetails p {
+  width: 100%;
+}
+
 .outcome pre {
   margin-top: 2px;
   color: var(--dt-color-text-code);

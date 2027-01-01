@@ -1,3 +1,4 @@
+import { ResultDetails } from './ResultDetails.js'
 import { ActionArguments } from './ActionArguments.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
@@ -361,9 +362,7 @@ function LiveOutcome({
         )}
       </div>
       {!outcome.ok && <p className={styles.error}>{outcome.message}</p>}
-      {expanded && outcome.ok && outcome.result && (
-        <pre>{JSON.stringify(outcome.result, null, 2)}</pre>
-      )}
+      {expanded && outcome.ok && outcome.result && <ResultDetails value={outcome.result} />}
     </section>
   )
 }

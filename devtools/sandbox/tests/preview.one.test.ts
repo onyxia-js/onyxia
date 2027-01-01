@@ -266,7 +266,7 @@ test(
 test(
   'viewer preview replaces a stale result when another action runs',
   async () => {
-    const app = await open({ path, width: 380, height: 360 })
+    const app = await open({ path, width: 380, height: 360, clipboard: '' })
     const oldResult = app.getByRole('region', { name: 'Reload app result' })
     const newResult = app.getByRole('region', { name: 'Check readiness result' })
 
@@ -280,6 +280,8 @@ test(
     await expect(newResult).toExist()
     await app.getByRole('button', { name: 'Details' }).tap()
     expect((await newResult.text()).includes('"ready": true')).toBe(true)
+    await app.getByRole('button', { name: 'Copy result' }).tap()
+    await expect(app.getByRole('button', { name: 'Result copied' })).toExist()
   },
   { targets: ['web'] },
 )

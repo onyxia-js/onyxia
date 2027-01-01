@@ -360,3 +360,36 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'action details copy nested results and allow retry after clipboard denial',
+  async () => {
+    const { app, button, field, run } = await openProfileAction(
+      'Create profiles',
+      '/devtools-live?inputs=clipboard',
+    )
+
+    const copy = button('Copy result')
+
+    await field('Profile.name').fill('Taylor')
+    await run.tap()
+    await expect(copy).toHaveCount(0)
+    await button('Details').tap()
+    await copy.tap()
+    await expect(app.getByRole('alert')).toHaveText('Could not copy result')
+    await copy.tap()
+    await expect(button('Result copied')).toExist()
+    await expect(app.getByText('Could not copy result')).toHaveCount(0)
+    expect(JSON.parse(await app.getByTestId('panel-metrics').text())).toEqual({
+      Count: 2,
+      Profile: { name: 'Taylor' },
+      Active: false,
+      Choice: 'Member',
+      Tags: [],
+    })
+
+    await button('Hide details').tap()
+    await expect(button('Result copied')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)

@@ -1,34 +1,9 @@
 import { cx } from 'onyxia/cx'
 import styles from './devtools.module.css'
-import { One } from 'one'
+import { useCopyFeedback } from './useCopyFeedback.js'
 import { Menu } from './menu.js'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Icon } from './Icon.js'
-
-function useCopyFeedback() {
-  const [copied, setCopied] = useState<boolean>()
-
-  useEffect(() => {
-    if (copied === undefined) {
-      return
-    }
-
-    const timer = setTimeout(() => setCopied(undefined), 2500)
-
-    return () => clearTimeout(timer)
-  }, [copied])
-
-  async function copy(value: string) {
-    setCopied(undefined)
-    try {
-      setCopied(await One.Clipboard.setString(value))
-    } catch {
-      setCopied(false)
-    }
-  }
-
-  return { copied, copy }
-}
 
 const sandboxCommand = 'bun run sandbox'
 
