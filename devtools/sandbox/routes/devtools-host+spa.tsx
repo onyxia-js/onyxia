@@ -1,3 +1,4 @@
+import { SessionFixture } from '../components/SessionFixture'
 import type { SaveResult } from 'onyxia/files'
 import { useAppCommand } from 'onyxia/app-commands'
 import { WorkspaceInputs } from '../components/WorkspaceInputs'
@@ -66,6 +67,10 @@ export default function HostFixture() {
   const [finishSave, setFinishSave] = useState<(result: SaveResult) => void>()
   const [pinned, setPinned] = useState(false)
 
+  if (screen === 'viewer') {
+    return <SessionFixture />
+  }
+
   if (screen === 'connection') {
     return <SandboxCommand />
   }
@@ -115,6 +120,7 @@ export default function HostFixture() {
 
   return (
     <main>
+      <button onClick={() => setScreen('viewer')}>Viewer</button>
       <button onClick={() => setScreen('connection')}>Connection</button>
       <button onClick={() => setScreen('catalog')}>Catalog</button>
       <button onClick={() => setScreen('empty')}>Empty previews</button>

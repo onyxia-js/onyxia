@@ -108,7 +108,7 @@ From `devtools/`, run the web preview with sample data. The **Preview** badge id
 bun run web
 ```
 
-Run the checks from `devtools/`. The test command builds the package and runs Bun, headless One and headless Chromium tests in the background, including the paired live check. Use `bun run test:web` to repeat just the Chromium tests after a build.
+Run the checks from `devtools/`. The test command builds the package and runs Bun, headless One and headless Chromium tests in the background, including the paired live check. The viewer tests use controlled sessions for switching, disconnecting and routing actions. The paired check uses a real relay. Use `bun run test:web` to repeat just the Chromium tests after a build.
 
 ```sh
 bun run check

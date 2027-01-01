@@ -4,8 +4,7 @@ import { Menu } from './menu.js'
 import { SandboxCommand } from './Chrome.js'
 import { Icon, ProjectBar, WorkspaceTabs } from './index.js'
 import { useEffect, useState } from 'react'
-import type { LiveSession } from './live-client.js'
-import type { useLiveConnection } from './live-client.js'
+import type { LiveSession, useLiveConnection } from './live-client.js'
 
 const sessionKey = (session: LiveSession) => `${session.relayId}:${session.id}`
 
@@ -17,9 +16,31 @@ export function LiveDevtools({
   supportsKeepOnTop: boolean
 }) {
   const { setLevel, setTitle } = useWindow()
-  const { sessions, relayReady, send } = useConnection()
+  const connection = useConnection()
+
+  return (
+    <SessionViewer
+      connection={connection}
+      setTitle={setTitle}
+      onKeepOnTopChange={
+        supportsKeepOnTop ? (pinned) => setLevel(pinned ? 'floating' : 'normal') : undefined
+      }
+    />
+  )
+}
+
+export function SessionViewer({
+  connection: { sessions, relayReady, send },
+  setTitle,
+  onKeepOnTopChange,
+}: {
+  connection: ReturnType<typeof useLiveConnection>
+  setTitle(title: string): void
+  onKeepOnTopChange?(pinned: boolean): void
+}) {
   const [selected, setSelected] = useState<string>()
   const current = sessions.find((session) => sessionKey(session) === selected)
+
   function needsId(session: LiveSession) {
     return sessions.some(
       (other) =>
@@ -53,11 +74,7 @@ export function LiveDevtools({
 
   return (
     <main className={styles.devtools}>
-      <ProjectBar
-        onKeepOnTopChange={
-          supportsKeepOnTop ? (pinned) => setLevel(pinned ? 'floating' : 'normal') : undefined
-        }
-      >
+      <ProjectBar onKeepOnTopChange={onKeepOnTopChange}>
         {current && sessions.length > 1 ? (
           <Menu
             label="App session"
