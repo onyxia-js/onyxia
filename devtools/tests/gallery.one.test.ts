@@ -45,6 +45,7 @@ test(
     let entries = [shot, missing, video]
     let project = 'Gallery fixture'
     let online = false
+    let videoAvailable = false
     let exported = false
     const server = Bun.serve({
       hostname: '127.0.0.1',
@@ -63,7 +64,9 @@ test(
         }
 
         if (url.pathname === '/pay.mp4') {
-          return new Response(Bun.file('../sandbox/public/video/clip.mp4'))
+          return videoAvailable
+            ? new Response(Bun.file('../sandbox/public/video/clip.mp4'))
+            : new Response(null, { status: 404 })
         }
 
         return online ? Response.json({ project, entries }) : new Response(null, { status: 503 })
@@ -104,9 +107,21 @@ test(
       await button('Payment flow').tap()
       await expect(button('Export')).toExist()
       await expect(app.getByText('stale')).toExist()
-      await expect(button('Play')).toExist()
+      await waitFor(button('Retry'), 'unavailable clip')
+      videoAvailable = true
+      await button('Retry').tap()
       await button('Play').tap()
-      await waitFor(button('Pause'), 'video playback')
+      await waitFor(button('Pause'), 'video playback after retry')
+      await button('Pause').tap()
+      await expect(button('Retry')).toHaveCount(0)
+      await expect(app.getByRole('slider', { name: 'Seek in seconds' })).toExist()
+      // Both jumps are longer than the two-second fixture. Go to the end and back.
+      await button('Forward 5 seconds').tap()
+      await app.clock.settle()
+      await button('Back 5 seconds').tap()
+      await app.clock.settle()
+      await button('Play').tap()
+      await waitFor(button('Pause'), 'video playback after seeking')
       await button('Pause').tap()
       await button('Mute').tap()
       await app.clock.settle()
