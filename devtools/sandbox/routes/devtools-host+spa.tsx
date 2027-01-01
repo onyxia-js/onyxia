@@ -231,7 +231,7 @@ export default function HostFixture() {
           return {
             ...entry,
             load: () => {
-              throw new Error('Loader unavailable')
+              throw new TypeError('CheckoutConfirmationComponentUnavailable')
             },
           }
         }

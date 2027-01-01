@@ -39,7 +39,7 @@ test(
 
     await button('Examples').tap()
     await app.clock.settle()
-    await expect(app.getByRole('alert')).toHaveText('Error: Missing Removed')
+    await expect(app.getByRole('alert')).toHaveText('Missing export “Removed”')
     await button('Open source').tap()
     await app.clock.settle()
     await expect(app.getByText('Cannot open source')).toExist()
@@ -63,7 +63,7 @@ test(
     const size = app.getByRole('combobox', { name: 'size' })
 
     await button('Examples').tap()
-    await expect(failure).toHaveText('Error: Missing Removed')
+    await expect(failure).toHaveText('Missing export “Removed”')
     await button('Refresh exports').tap()
     await expect(app.getByText('Size small')).toExist()
     await expect(failure).toHaveCount(0)
@@ -71,7 +71,7 @@ test(
     await app.getByRole('option', { name: 'large' }).tap()
     await expect(app.getByText('Size large')).toExist()
     await button('Reset exports').tap()
-    await expect(failure).toHaveText('Error: Missing Removed')
+    await expect(failure).toHaveText('Missing export “Removed”')
     await expect(app.getByText('Size large')).toHaveCount(0)
     await expect(size).toHaveCount(0)
     await expect(app.getByTestId('preview-heading-props')).toHaveCount(0)
@@ -154,7 +154,7 @@ test(
 
     await tap('Examples')
     await app.clock.settle()
-    await expect(app.getByRole('alert')).toHaveText('Error: Missing Removed')
+    await expect(app.getByRole('alert')).toHaveText('Missing export “Removed”')
     await tap('Samples · Compare')
     await tap('Inspect Working')
     await app.getByRole('combobox', { name: 'size' }).tap()
@@ -584,7 +584,13 @@ test(
     const tap = (name: string) => app.getByRole('button', { name }).tap()
 
     await tap('Examples')
-    await expect(app.getByRole('alert')).toHaveText('Error: Loader unavailable')
+    await expect(app.getByRole('alert')).toHaveText(
+      'TypeError: CheckoutConfirmationComponentUnavailable',
+    )
+
+    await app.getByRole('spinbutton', { name: 'Width' }).fill('96')
+    await tap('Measure panel')
+    await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
     await tap('Compact')
     await expect(app.getByRole('alert')).toHaveText('Could not load Compact.')
     await tap('Working')
@@ -607,7 +613,7 @@ test(
     await button('Examples').tap()
     await button('Working').tap()
     await size('invalid')
-    await expect(app.getByRole('alert')).toHaveText('Error: Unsupported size')
+    await expect(app.getByRole('alert')).toHaveText('Unsupported size')
     await size('large')
     await expect(app.getByText('Size large')).toExist()
     await size('blank')

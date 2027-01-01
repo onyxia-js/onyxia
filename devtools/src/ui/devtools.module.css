@@ -1267,6 +1267,21 @@ input.input,
   border: 1px solid var(--dt-color-border-control);
 }
 
+.previewFailure {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px;
+  font: 13px / 18px system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.previewFailure > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--dt-color-error-text);
+}
+
 .previewSelected {
   border-color: var(--dt-color-tab-active);
 }

@@ -166,6 +166,14 @@ export function WorkspaceInputs({
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    if (inputs === 'broken') {
+      const alert = document.querySelector('[role="group"] [role="alert"]')
+      const frame = alert?.closest('[role="group"]')
+
+      setMetrics(frame && frame.scrollWidth <= frame.clientWidth ? 'Fits' : 'Clipped')
+      return
+    }
+
     if (inputs === 'compare') {
       const caption = document.querySelector('button[aria-label^="Inspect "][aria-pressed="true"]')
 

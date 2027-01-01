@@ -61,9 +61,20 @@ type Example = ComponentType & {
 type BoundaryProps = { children: ReactNode; inputs: Record<string, unknown> }
 
 function previewError(error: unknown, fallback: string) {
-  const message = error instanceof Error ? String(error) : typeof error === 'string' ? error : ''
+  if (error instanceof Error) {
+    return (error.name === 'Error' ? error.message.trim() : String(error)) || fallback
+  }
 
-  return message.trim() || fallback
+  return typeof error === 'string' && error.trim() ? error.trim() : fallback
+}
+
+function PreviewFailure({ message }: { message: string }) {
+  return (
+    <div role="alert" className={styles.previewFailure}>
+      <Icon name="error" size={16} />
+      <span>{message}</span>
+    </div>
+  )
 }
 
 class Boundary extends Component<BoundaryProps> {
@@ -77,8 +88,13 @@ class Boundary extends Component<BoundaryProps> {
   static getDerivedStateFromError(error: unknown) {
     return { message: previewError(error, 'Could not render this preview.') }
   }
+
   render() {
-    return this.state.message ? <p role="alert">{this.state.message}</p> : this.props.children
+    return this.state.message ? (
+      <PreviewFailure message={this.state.message} />
+    ) : (
+      this.props.children
+    )
   }
 }
 
@@ -340,7 +356,7 @@ function Card({
         const item = module[entry.exportName]
 
         if (!item) {
-          throw Error('Missing ' + entry.exportName)
+          throw new Error('Missing export “' + entry.exportName + '”')
         }
 
         if (active) {
@@ -553,7 +569,7 @@ function Card({
           color: dark ? 'white' : '#15161a',
         }}
       >
-        {error && <p role="alert">{error}</p>}
+        {error && <PreviewFailure message={error} />}
         <Boundary inputs={props}>
           <PreviewContext.Provider value={scope}>
             <TweakProvider store={store}>{content}</TweakProvider>
