@@ -197,6 +197,11 @@ export function WorkspaceInputs() {
     const video = document.querySelector('video')
     const mute = document.querySelector('[data-video-control="mute"]')
 
+    if (video && inputs === 'playback') {
+      setMetrics(video.paused ? 'Paused at ' + video.currentTime : 'Playing')
+      return
+    }
+
     if (video && mute) {
       const icons = Array.from(
         document.querySelectorAll('[data-video-control] svg[aria-hidden="true"]'),

@@ -2,6 +2,7 @@ import { SessionFixture } from '../components/SessionFixture'
 import type { SaveResult } from 'onyxia/files'
 import { useAppCommand } from 'onyxia/app-commands'
 import { WorkspaceInputs } from '../components/WorkspaceInputs'
+import { useParams } from 'one'
 import { Fragment, useState } from 'react'
 import { preview } from '@onyxia-js/devtools/preview'
 import { PreviewWindow } from '@onyxia-js/devtools/preview/window'
@@ -61,6 +62,7 @@ function RenameCommand() {
 
 // Exercise host callbacks with inert destinations. one/test supplies the HTTP responses.
 export default function HostFixture() {
+  const { mediaPort } = useParams<{ mediaPort?: string }>()
   const [entries] = useState(createExamples)
   const [screen, setScreen] = useState('')
   const [receipt, setReceipt] = useState('')
@@ -88,7 +90,11 @@ export default function HostFixture() {
           </>
         )}
         <GalleryCatalog
-          host="https://gallery.invalid"
+          host={
+            mediaPort && /^\d{1,5}$/.test(mediaPort)
+              ? 'http://127.0.0.1:' + mediaPort
+              : 'https://gallery.invalid'
+          }
           save={async (name, bytes) => {
             setReceipt(name + ' ' + Array.from(bytes).join(','))
 

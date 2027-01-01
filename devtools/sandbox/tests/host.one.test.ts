@@ -462,23 +462,23 @@ test(
   { targets: ['headless', 'web'] },
 )
 
+const clip = {
+  group: 'Feed',
+  id: 'Feed.clip',
+  title: 'Scroll',
+  source: 'feed.gallery.ts',
+  output: 'Feed.clip.mp4',
+  media: 'Feed.clip.mp4',
+  kind: 'video',
+  platform: 'web',
+  appearance: 'light',
+  status: 'ready',
+  updated: 1,
+}
+
 test(
   'Gallery videos start muted and the Mute control updates the playback surface',
   async () => {
-    const clip = {
-      group: 'Feed',
-      id: 'Feed.clip',
-      title: 'Scroll',
-      source: 'feed.gallery.ts',
-      output: 'Feed.clip.mp4',
-      media: 'Feed.clip.mp4',
-      kind: 'video',
-      platform: 'web',
-      appearance: 'light',
-      status: 'ready',
-      updated: 1,
-    }
-
     const app = await open({
       path: path + '?inputs',
       fetch: {
@@ -718,4 +718,62 @@ test(
     await expect(request).toHaveText('111111-aaaa refresh')
   },
   { targets: ['headless', 'web'] },
+)
+
+test(
+  'Gallery retries a missing clip and plays, pauses and seeks in the browser',
+  async () => {
+    let attempts = 0
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch(request) {
+        const { pathname } = new URL(request.url)
+        const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }
+
+        if (pathname === '/') {
+          return Response.json({ project: 'Store', entries: [clip] }, { headers })
+        }
+
+        if (pathname === '/' + clip.media) {
+          attempts++
+          if (attempts > 1) {
+            return new Response(Bun.file('../../sandbox/public/video/clip.mp4'), { headers })
+          }
+        }
+
+        return new Response(null, { status: 404, headers })
+      },
+    })
+
+    try {
+      const app = await open({ path: path + '?inputs=playback&mediaPort=' + server.port })
+      const button = (name: string) => app.getByRole('button', { name })
+
+      await button('Catalog').tap()
+      await button('Retry').tap()
+      await button('Play').tap()
+      await button('Measure panel').tap()
+      await expect(app.getByTestId('panel-metrics')).toHaveText('Playing')
+      await button('Pause').tap()
+      await expect(app.getByRole('slider', { name: 'Seek in seconds' })).toExist()
+
+      const position = async (seconds: number) => {
+        await app.clock.settle()
+        await button('Measure panel').tap()
+        await expect(app.getByTestId('panel-metrics')).toHaveText('Paused at ' + seconds)
+      }
+
+      await button('Forward 5 seconds').tap()
+      await position(2)
+      await button('Back 5 seconds').tap()
+      await position(0)
+      await button('Play').tap()
+      await button('Pause').tap()
+      await expect(button('Retry')).toHaveCount(0)
+    } finally {
+      server.stop(true)
+    }
+  },
+  { targets: ['web'] },
 )
