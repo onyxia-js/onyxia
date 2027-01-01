@@ -1,0 +1,36 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: #2456bd;
+  color: white;
+  font: 600 12px / 18px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.button[data-variant="secondary"] {
+  border-color: light-dark(#bbc9e6, #455982);
+  background-color: light-dark(#edf3ff, #253554);
+  color: light-dark(#194398, #c6d8ff);
+}
+
+.button svg {
+  flex-shrink: 0;
+}
+
+.button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

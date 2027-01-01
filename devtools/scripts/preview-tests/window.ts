@@ -133,6 +133,17 @@ test(
     await expect(app.getByText('SaveButton / Long Label')).toExist()
     await expect(app.getByText('components/SaveButton.preview.tsx:14')).toExist()
 
+    const variant = app.getByTestId('choice-trigger-variant')
+
+    await expect(variant).toHaveText('secondary')
+    await variant.tap()
+    await app.getByRole('option', { name: 'primary' }).tap()
+    await expect(variant).toHaveText('primary')
+    await app.getByRole('switch', { name: 'disabled' }).tap()
+    await app.getByRole('button', { name: 'Revert disabled' }).tap()
+    await app.getByRole('button', { name: 'Revert variant' }).tap()
+    await expect(variant).toHaveText('secondary')
+
     const children = app.getByRole('textbox', { name: 'children' })
 
     await children.fill('Publish\nand return')

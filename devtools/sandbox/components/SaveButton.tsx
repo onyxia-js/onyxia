@@ -1,3 +1,6 @@
+import { Icon } from '@onyxia-js/devtools/ui'
+import styles from './SaveButton.module.css'
+
 export function SaveButton({
   children,
   disabled,
@@ -11,16 +14,14 @@ export function SaveButton({
 }) {
   return (
     <button
+      type="button"
+      className={styles.button}
+      data-variant={variant}
       disabled={disabled}
       onClick={onSave}
-      style={{
-        backgroundColor: variant === 'primary' ? '#2354bb' : '#505969',
-        color: 'white',
-        padding: 12,
-        borderRadius: 6,
-      }}
     >
-      {children}
+      <Icon name="save" size={16} />
+      <span>{children}</span>
     </button>
   )
 }
