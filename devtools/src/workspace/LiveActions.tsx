@@ -1,3 +1,4 @@
+import { ActionArguments } from './ActionArguments.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { Menu } from '../ui/menu.js'
@@ -287,34 +288,9 @@ function ActionEditor({
       <h2>{action.title}</h2>
       {action.description && <p className={styles.meta}>{action.description}</p>}
       {action.effects?.summary && <p className={styles.meta}>{action.effects.summary}</p>}
-      <label className={styles.field}>
-        Arguments (JSON)
-        <textarea
-          className={styles.input}
-          rows={Math.min(12, actionFields(action).length + 2)}
-          aria-invalid={Boolean(error)}
-          aria-label={`${action.title} arguments (JSON)`}
-          disabled={pending || !action.availability.ready}
-          value={input}
-          onInput={(event) => setInput(event.currentTarget.value)}
-        />
-      </label>
-      {!action.availability.ready && <p>{action.availability.reason ?? 'Action unavailable.'}</p>}
-      {error && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
-      {outcome && <LiveOutcome outcome={outcome} />}
-      {actionFields(action).map(({ name, type, description, defaultValue }) => (
-        <div key={name}>
-          <strong>{name}</strong>{' '}
-          <span className={styles.meta}>
-            {type} · {defaultValue === undefined ? 'Required' : 'Optional'}
-          </span>
-          {description && <p className={styles.meta}>{description}</p>}
-        </div>
-      ))}
+      <ActionArguments {...{ action, input, setInput, pending, error }}>
+        {outcome && <LiveOutcome outcome={outcome} />}
+      </ActionArguments>
     </form>
   )
 }

@@ -1,0 +1,110 @@
+import { useState } from 'react'
+import { runAppCommand, type AppCommandInfo } from 'onyxia/app-commands'
+import { cx } from 'onyxia/cx'
+import styles from '../ui/devtools.module.css'
+import { Icon } from '../ui/Icon.js'
+import { actionFields, initialArguments, parseArguments } from '../workspace/action-input.js'
+import { ActionArguments } from '../workspace/ActionArguments.js'
+
+type Editor = { input?: string; pending?: boolean; error?: string }
+
+export function PreviewCommand({
+  action,
+  log,
+}: {
+  action: AppCommandInfo
+  log(message: string): void
+}) {
+  const [editor, setEditor] = useState<Editor>({})
+  const { input, pending = false, error } = editor
+  const configure = actionFields(action).length > 0
+  const { title, availability } = action
+
+  async function run() {
+    if (!availability.ready || pending) {
+      return
+    }
+
+    const args = parseArguments(action, input ?? '{}')
+
+    if (!args.value) {
+      setEditor({ input, error: args.error })
+      return
+    }
+
+    setEditor({ input, pending: true })
+    try {
+      const result = await runAppCommand(action.id, args.value)
+
+      log(title + ' · ' + result.status)
+      if (result.status === 'succeeded') {
+        setEditor({})
+      } else {
+        setEditor({ input, error: result.error?.message ?? result.status })
+      }
+    } catch {
+      setEditor({ input, error: 'Could not run ' + title + '.' })
+    }
+  }
+
+  if (input === undefined) {
+    return (
+      <>
+        <button
+          className={styles.button}
+          aria-label={configure ? 'Configure ' + title : title}
+          disabled={pending || !availability.ready}
+          onClick={() => (configure ? setEditor({ input: initialArguments(action) }) : void run())}
+        >
+          <Icon name={configure ? 'tweaks' : 'play'} />
+          {pending ? 'Running ' + title + '…' : title}
+        </button>
+        {!availability.ready && <span className={styles.meta}>{availability.reason}</span>}
+        {error && (
+          <span className={styles.error} role="alert">
+            {error}
+          </span>
+        )}
+      </>
+    )
+  }
+
+  return (
+    <form
+      className={cx(styles.form, styles.previewCommand)}
+      aria-label={title}
+      onSubmit={(event) => event.preventDefault()}
+      onKeyDown={(event) => {
+        if (!pending && event.key === 'Escape') {
+          setEditor({})
+        }
+      }}
+    >
+      <strong>{title}</strong>
+      {action.effects?.summary && <span className={styles.meta}>{action.effects.summary}</span>}
+      <ActionArguments
+        {...{ action, input, pending, error }}
+        setInput={(value) => setEditor({ input: value })}
+      />
+      <div className={styles.inline}>
+        <button
+          type="button"
+          className={cx(styles.button, styles.primary)}
+          disabled={pending || !availability.ready}
+          aria-label={'Run ' + title}
+          onClick={() => void run()}
+        >
+          {pending ? 'Running…' : 'Run action'}
+        </button>
+        <button
+          type="button"
+          className={styles.button}
+          disabled={pending}
+          onClick={() => setEditor({})}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}

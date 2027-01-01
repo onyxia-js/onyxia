@@ -11,7 +11,7 @@ import {
 } from 'react'
 
 import { createTweakStore, TweakProvider, type TweakStore } from 'onyxia/tweaks'
-import { listAppCommands, runAppCommand } from 'onyxia/app-commands'
+import { listAppCommands } from 'onyxia/app-commands'
 import { subscribeConsole } from '../bridge/console.js'
 import { styleCalls } from '../style-calls.js'
 import { cx } from 'onyxia/cx'
@@ -19,6 +19,7 @@ import { ProjectBar } from '../ui/Chrome.js'
 import { Icon } from '../ui/Icon.js'
 import { EditorRow } from '../ui/Editors.js'
 import styles from '../ui/devtools.module.css'
+import { PreviewCommand } from './PreviewCommand.js'
 import { PreviewContext } from './index.js'
 
 type Entry = {
@@ -328,15 +329,8 @@ function Card({
           </button>
         ))}
         {single &&
-          commands.map((c) => (
-            <button
-              className={styles.button}
-              key={c.id}
-              onClick={() => void runAppCommand(c.id).then((result) => scope.log(result.status))}
-            >
-              <Icon name="play" />
-              {c.title}
-            </button>
+          commands.map((command) => (
+            <PreviewCommand key={command.id} action={command} log={scope.log} />
           ))}
         <h2 className={styles.heading}>Logs</h2>
         {!logs.length && <span className={styles.meta}>No messages</span>}

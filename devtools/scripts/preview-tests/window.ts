@@ -168,7 +168,7 @@ test(
     await app.getByRole('button', { name: 'Double starting value' }).tap()
     await app.clock.settle()
     await expect(app.getByText('Count 84')).toExist()
-    await expect(app.getByText('succeeded')).toExist()
+    await expect(app.getByText('Double starting value · succeeded')).toExist()
     await app.getByText('Counter · Compare').tap()
     await app.clock.settle()
     await expect(frame('Primary, 300 by 320, light')).toExist()
@@ -191,7 +191,7 @@ test(
     await expect(app.getByText('No actions')).toExist()
     await app.getByRole('button', { name: 'Inspect Interactive' }).tap()
     await app.clock.settle()
-    await expect(app.getByText('succeeded')).toExist()
+    await expect(app.getByText('Double starting value · succeeded')).toExist()
     await expect(app.getByText('Count 84')).toExist()
   },
   { targets: ['headless', 'web'] },
@@ -254,4 +254,48 @@ test(
     await expect(app.getByText('Count 1')).toExist()
   },
   { targets: ['macos'] },
+)
+
+test(
+  'preview commands validate arguments, explain blocked actions and recover when ready',
+  async () => {
+    const app = await open('/')
+    const button = (name: string) => app.getByRole('button', { name })
+    const args = app.getByRole('textbox', { name: 'Set starting value arguments (JSON)' })
+    const blocked = app.getByText('Set a nonzero starting value first.')
+
+    await button('Interactive').tap()
+    await app.clock.settle()
+    await app.clock.advance(1100)
+    await button('Configure Set starting value').tap()
+    await button('Run Set starting value').tap()
+    await expect(app.getByText('Enter a value for start (integer).')).toExist()
+    await args.fill('{"start":"seven"}')
+    await button('Run Set starting value').tap()
+    await app.clock.settle()
+    await expect(app.getByText('input.start: expected integer, got string')).toExist()
+    await args.fill('{"start":7}')
+    await expect(app.getByText('input.start: expected integer, got string')).toHaveCount(0)
+    await button('Cancel').tap()
+    await expect(args).toHaveCount(0)
+    await expect(app.getByText('Count 42')).toExist()
+
+    await button('Configure Set starting value').tap()
+    await args.fill('{"start":0}')
+    await button('Run Set starting value').tap()
+    await app.clock.settle()
+    await expect(app.getByText('Count 0')).toExist()
+    await app.clock.advance(1100)
+    await expect(blocked).toExist()
+    await button('Configure Set starting value').tap()
+    await args.fill('{"start":7}')
+    await button('Run Set starting value').tap()
+    await app.clock.settle()
+    await app.clock.advance(1100)
+    await expect(blocked).toHaveCount(0)
+    await button('Double starting value').tap()
+    await app.clock.settle()
+    await expect(app.getByText('Count 14')).toExist()
+  },
+  { targets: ['headless', 'web', 'macos'] },
 )

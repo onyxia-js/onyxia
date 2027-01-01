@@ -26,7 +26,7 @@ cd devtools
 bun run web
 ```
 
-In Component Previews, choose **Fit width** to reflow oversized examples in a narrow window. Toggle it off to restore your requested width without resetting the examples.
+In Component Previews, choose **Fit width** to reflow oversized examples in a narrow window. Toggle it off to restore your requested width without resetting the examples. In a single preview, run app commands with JSON arguments. Try **Counter → Interactive → Set starting value** with `{"start":7}` in the sandbox.
 
 ```sh
 bun run preview

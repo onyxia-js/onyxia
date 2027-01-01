@@ -52,9 +52,23 @@ export function Interactive() {
     id: 'counter.double-start',
     title: 'Double starting value',
     description: 'Double the initial count without clearing any clicks.',
+    availability: {
+      ready: () =>
+        start === 0 ? { ready: false, reason: 'Set a nonzero starting value first.' } : true,
+    },
     effects: { summary: 'Changes the count', appState: true },
     run() {
       setStart((current) => current * 2)
+    },
+  })
+
+  useAppCommand({
+    id: 'counter.set-start',
+    title: 'Set starting value',
+    input: { fields: { start: { type: 'integer', description: 'Initial count' } } },
+    effects: { summary: 'Keeps clicks and changes the initial count.', appState: true },
+    run(input) {
+      setStart(Number(input.start))
     },
   })
 

@@ -1075,6 +1075,22 @@
   justify-content: flex-start;
 }
 
+.form.previewCommand {
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  background-color: var(--dt-color-surface-raised);
+}
+
+.previewCommand p {
+  margin: 0;
+}
+
+.previewCommand textarea.input {
+  min-height: 78px;
+  box-sizing: border-box;
+}
+
 .previewLog,
 .previewPath {
   font-family: var(--mono);
