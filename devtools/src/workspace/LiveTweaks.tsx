@@ -177,7 +177,7 @@ function TweakEditor({
     <div>
       <div className={cx(styles.editorRow, tweak.override !== null && styles.dirty)}>
         <span className={styles.fill}>{name}</span>
-        <div className={styles.editorValue}>
+        <div className={cx(styles.editorValue, styles.liveValue)}>
           {input.type === 'boolean' ? (
             <Switch
               size="small"
@@ -246,7 +246,7 @@ function TweakEditor({
                 }}
               />
               <button
-                className={styles.button}
+                className={cx(styles.button, number && styles.iconButton)}
                 type="button"
                 disabled={pending || draft === undefined}
                 aria-label={`Apply ${name}`}
@@ -256,7 +256,7 @@ function TweakEditor({
                   }
                 }}
               >
-                Apply
+                {number ? <Icon name="check" /> : 'Apply'}
               </button>
             </>
           )}
