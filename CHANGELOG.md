@@ -1,5 +1,234 @@
 # Changelog
 
+## 1.0.0-beta.11 (2027-01-01)
+
+### Compare component states in the browser and on macOS
+
+Try two checkout flows side by side with separate in-memory carts. In the [browser mockup](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#review-a-mockup-in-a-browser), each named export gets its own module instances. Add this plugin to `one.config.ts` to replace the checkout service only in previews.
+
+```ts
+import { devtoolsPlugin } from '@onyxia-js/devtools'
+
+const plugin = devtoolsPlugin({
+  root: import.meta.dir,
+  modules: ['@onyxia-js/devtools/preview'],
+  previews: { mocks: { './app/checkout': './mocks/checkout.ts' } },
+})
+```
+
+Open the [checkout draft](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#open-and-revise-the-draft) from your app directory.
+
+```sh
+bun run onyxia-preview open temp/mockups/Checkout.preview.tsx
+# When finished
+bun run onyxia-preview stop
+```
+
+In the [macOS preview window](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#component-previews-on-macos), open a single example to run commands with inputs and inspect Panda CSS classes. Try **Counter → Interactive** in the sandbox, set **start** to `7` in **Set starting value** and run it. **Clear logs** clears the messages while the counter stays at 7.
+
+```sh
+cd devtools
+bun run preview
+```
+
+Try a [color tweak](https://github.com/onyxia-js/onyxia/blob/main/src/tweaks/README.md) and an async action in the same preview. **Refresh** stays busy until the promise settles. If it fails, the error appears beside the action so you can retry.
+
+```tsx
+import { usePreview } from '@onyxia-js/devtools/preview'
+import { useTweak } from 'onyxia/tweaks'
+import { useEffect } from 'react'
+
+function Report({ refresh }: { refresh: () => Promise<void> }) {
+  const color = useTweak('#2563eb', { name: 'Accent', input: { type: 'color' } })
+  const scope = usePreview()
+  useEffect(() => scope.register('Refresh', refresh), [scope, refresh])
+  return <span style={{ color }}>Report</span>
+}
+```
+
+#### Limitations
+
+Browser canvases share same-origin storage and cookies. Unmocked services can still run. The native preview window requires macOS. Its inspector skips style calls that exceed the snapshot limit.
+
+### Search startup logs and inspect web layouts in DevTools
+
+Reload a paired app with **Logs** open to start a fresh search. Search by level, time or message, then choose **Show in context** to read the entries around a match. For layout issues, use **Styles → Pick element** to check a web element’s selector and dimensions. Enable both in your [development bridge](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md).
+
+```ts
+import { connectDevtoolsBridge, type DevtoolsBridgeOptions } from '@onyxia-js/devtools/bridge'
+import { createWebDevtoolsInspector } from '@onyxia-js/devtools/bridge/web'
+
+export function inspectDevelopmentApp(options: DevtoolsBridgeOptions) {
+  return connectDevtoolsBridge({
+    ...options,
+    captureConsole: true,
+    inspector: createWebDevtoolsInspector(),
+  })
+}
+```
+
+In the [sample viewer](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#preview-and-test), search **Tweaks** for `radius appearance` to find Corner radius. Filter **Actions** or **Tweaks** without losing a draft. In **Actions**, browse with Up and Down, paste multiline inputs and choose **Copy result** to share the response or error.
+
+```sh
+cd devtools
+bun run web
+```
+
+#### Limitations
+
+Open the viewer before pairing to receive up to 32 startup console entries. Sample edits last until the page reloads.
+
+### Capture and review multi-step flows in Gallery
+
+Use [`waitForAbsence`](https://github.com/onyxia-js/onyxia/blob/main/src/gallery/README.md#wait-for-a-sheet-to-close) to wait until the settings sheet disappears before tapping **Manage** again. This works even when the button stays visible behind the sheet.
+
+```ts
+import { gallery } from 'onyxia/gallery'
+
+export default gallery('settings', {
+  reopen: {
+    kind: 'video', title: 'Reopen settings', open: '/',
+    ready: { testId: 'settings-sheet' },
+    play: [
+      { tap: { button: 'Cancel' } },
+      { waitForAbsence: { testId: 'settings-sheet' } },
+      { tap: { button: 'Manage' } },
+    ],
+  },
+})
+```
+
+To [review a failed export and its retry](https://github.com/onyxia-js/onyxia/blob/main/devtools/docs/gallery.md#review-devtools-in-gallery), run the DevTools example from the repository. Choose **Open Gallery**, search for `export` and open a screenshot. **Fit width** stays on as you step through the results.
+
+```sh
+cd devtools
+bun run gallery:capture
+bun run gallery:serve --appearance dark
+```
+
+#### Limitations
+
+Drivers must implement `waitForAbsence` to replay this step. A missing or ambiguous scope cannot prove absence.
+
+### Extract video posters on Android
+
+Use [`onyxia/video-frame`](https://github.com/onyxia-js/onyxia/blob/main/src/video-frame/README.md) to extract an orientation-corrected JPEG from a finalized local video on Android. This includes decodable fragmented MP4s that report zero duration. The poster fits both bounds without enlarging smaller frames.
+
+```ts
+import { extractVideoFrame } from 'onyxia/video-frame'
+
+async function poster(uri: string) {
+  return extractVideoFrame({
+    source: { uri },
+    timeMs: 0,
+    maxWidth: 640,
+    maxHeight: 640,
+    quality: 0.85,
+  })
+}
+```
+
+#### Limitations
+
+Android requires a new native build and a readable local `file:` URL. The device must support the video codec. Android omits `actualTimeMs`.
+
+### Customize playback buttons and preview seek times
+
+[VideoControls](https://github.com/onyxia-js/onyxia/blob/main/src/video/README.md#use-icons-on-playback-buttons) can show your icons while keeping accessible button names. Omitted icons leave the text visible.
+
+```tsx
+import Play from 'icons:heroicons/play'
+import Pause from 'icons:heroicons/pause'
+import { VideoControls, type VideoController } from 'onyxia/video'
+
+function ClipControls({ player }: { player: VideoController }) {
+  return (
+    <VideoControls
+      player={player}
+      labels={{ play: 'Play clip', pause: 'Pause clip' }}
+      icons={{
+        play: <Play width={18} height={18} aria-hidden />,
+        pause: <Pause width={18} height={18} aria-hidden />,
+      }}
+    />
+  )
+}
+```
+
+For a custom timeline, connect the same player to [Slider](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#preview-a-timeline-position). Hover to see the time without seeking. `onTrackPreview` reports a fraction from 0 to 1 and sends `null` when the pointer leaves.
+
+```tsx
+import { Slider } from 'onyxia/controls'
+import { useSnapshot } from 'onyxia/valtio'
+import type { VideoController } from 'onyxia/video'
+import { useState } from 'react'
+
+function Timeline({ player }: { player: VideoController }) {
+  const seek = player.getSeekProps(useSnapshot(player.state$))
+  const [fraction, setFraction] = useState<number | null>(null)
+  return (
+    <>
+      <Slider label="Position" {...seek} onTrackPreview={setFraction} />
+      {fraction !== null && <output>{seek.format(fraction * seek.max)}</output>}
+    </>
+  )
+}
+```
+
+#### Limitations
+
+Hover requires pointer support. Pressing or dragging still changes the value, including on touchscreens.
+
+### Keep plain fields readable across mixed themes
+
+With `onyxia/reset` or `pandaReset`, text fields, textareas and selects use matching theme colors for text and background. That keeps light fields readable inside dark cards. To [match the card](https://github.com/onyxia-js/onyxia/blob/main/src/reset/README.md#keep-a-custom-field-surface), inherit its text color and make the field background transparent.
+
+```css
+.cardField {
+  color: inherit;
+  background-color: transparent;
+}
+```
+
+### Clear a route’s own scenario on unmount
+
+Call [`disposeAndClearOwned()`](https://github.com/onyxia-js/onyxia/blob/main/src/scenarios/README.md#release-a-routes-own-scenario) when a route unmounts to unregister its scenarios and stop any setup or session they own. If another route has activated a different definition with the same ID, its session keeps running.
+
+```ts
+import { useEffect } from 'react'
+import { registerScenarios, type Scenario } from 'onyxia/scenarios'
+
+export function useRouteScenario(scenario: Scenario) {
+  useEffect(() => {
+    const catalog = registerScenarios([scenario])
+    return () => {
+      void catalog.disposeAndClearOwned().catch(error => console.error(error))
+    }
+  }, [scenario])
+}
+```
+
+### Customize motion replay buttons
+
+Pass `renderReplay` to [EasingEditor and SpringEditor](https://github.com/onyxia-js/onyxia/blob/main/src/controls/README.md#easing-editor) to use your own button. DevTools uses a circular play button beside the motion controls.
+
+```tsx
+import { EasingEditor, SpringEditor } from 'onyxia/controls'
+
+function renderReplay(label: string, replay: () => void) {
+  return <button type="button" aria-label={label} onClick={replay}>Preview</button>
+}
+
+function MotionSettings() {
+  return (
+    <>
+      <EasingEditor label="Fade" renderReplay={renderReplay} />
+      <SpringEditor label="Bounce" renderReplay={renderReplay} />
+    </>
+  )
+}
+```
+
 ## 1.0.0-beta.10 (2026-12-29)
 
 ### Record longer takes directly to a file
