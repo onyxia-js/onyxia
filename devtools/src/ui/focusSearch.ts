@@ -14,5 +14,6 @@ export function focusSearch(event: KeyEvent, input: HTMLInputElement | null) {
   ) {
     event.preventDefault()
     input.focus()
+    input.setSelectionRange?.(0, input.value.length)
   }
 }

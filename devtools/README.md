@@ -92,7 +92,7 @@ The window opens a single connected session automatically. If several apps are c
 
 In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next to **Increment**. The sandbox should show `Count 2`. Its step size follows the live tweak. Turn on **Emphasize count**, then choose **Revert step** to reset only the step size. **Unmount counter** removes the live controls and the Increment command. **Mount counter** registers them again with a fresh count.
 
-When multiple commands are available, use **Filter actions** to find one by title, group or ID. Cmd+F or Ctrl+F focuses the field. Use **Back to actions** or Escape to return to the same row with the filter intact. Both the live viewer and sample actions keep drafts. In the sample viewer, switch sessions and return to reopen a draft.
+When multiple commands are available, use **Filter actions** to find one by title, group or ID. Cmd+F or Ctrl+F focuses the field and selects the current query. Use **Back to actions** or Escape to return to the same row with the filter intact. Both the live viewer and sample actions keep drafts. In the sample viewer, switch sessions and return to reopen a draft.
 
 If the app changes a text, number, switch or menu default while you edit, your form keeps its values. **Discard draft** applies the latest defaults. Changes to field types or available options reset the editor.
 
@@ -192,7 +192,7 @@ Run `bun run preview` in `devtools/` to open the sandbox examples in a separate 
    }
    ```
 
-4. From the app directory, run `bun run onyxia-preview`. Select **Avatar · Compare** to mount both examples. Click a canvas or its title to inspect it. Press Cmd+F or Ctrl+F to focus toolbar search and filter the sidebar. **Compare** appears for components with multiple examples and includes the whole group. Press Escape in the search field or click **Clear search** to restore the list without resetting the canvas. Stop the launcher with Ctrl+C.
+4. From the app directory, run `bun run onyxia-preview`. Select **Avatar · Compare** to mount both examples. Click a canvas or its title to inspect it. Press Cmd+F or Ctrl+F to focus toolbar search and select the current query. **Compare** appears for components with multiple examples and includes the whole group. Press Escape in the search field or click **Clear search** to restore the list without resetting the canvas. Stop the launcher with Ctrl+C.
 
 ### Compare examples
 

@@ -103,6 +103,12 @@ export function WorkspaceInputs() {
     target?.dispatchEvent(new KeyboardEvent('keyup', options))
 
     readFocus()
+
+    const active = document.activeElement
+
+    if (key === 'f' && active instanceof HTMLInputElement) {
+      setMetrics(active.value.slice(active.selectionStart ?? 0, active.selectionEnd ?? 0))
+    }
   }
 
   function readFocus() {

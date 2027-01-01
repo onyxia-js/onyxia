@@ -148,6 +148,8 @@ test(
     await button('Cmd+f').tap()
     await expect(app.getByTestId('focus')).toHaveText('Search')
     await search.fill('no-match')
+    await button('Cmd+f').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('no-match')
     await button('Clear search').tap()
     await button('Home').tap()
     await expect(app.getByTestId('focus')).toHaveText('Search')

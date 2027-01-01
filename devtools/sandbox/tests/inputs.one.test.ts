@@ -165,7 +165,10 @@ test(
     await tap('Clear selection')
     await find('Styles', 'Filter CSS calls')
     await find('Actions', 'Filter actions')
+    await app.getByRole('textbox', { name: 'Filter actions' }).fill('save')
     await find('Sessions', 'Sessions')
+    await find('Actions', 'Filter actions')
+    await expect(app.getByTestId('panel-metrics')).toHaveText('save')
     await find('Logs', 'Find in logs')
   },
   { targets: ['web'] },

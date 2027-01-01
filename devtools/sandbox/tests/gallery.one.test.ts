@@ -229,6 +229,8 @@ test(
     await search.tap()
     await search.fill('unknown')
     await expect(app.getByText('No matching captures.')).toExist()
+    await button('Ctrl+f').tap()
+    await expect(app.getByTestId('panel-metrics')).toHaveText('unknown')
     await button('Escape').tap()
     await expect(card).toExist()
     await expect(button('Empty, Cart.empty')).toHaveCount(0)
