@@ -100,6 +100,8 @@ When an action returns data, open **Details** and choose **Copy result**. This c
 
 In **Sessions**, confirm the paired sandbox is listed. Open **Logs**, then run `console.warn('DevTools log check')` in the paired browser tab's console and search for `DevTools log check`. Reload the paired tab to reconnect to its session with fresh app state.
 
+With a log row focused, use Up and Down to move between visible records, or Home and End to reach the first and last. Hold Shift to extend the selection. Escape deselects the rows. In the search field, Up and Down cycle through matches and Enter shows the selected record in context.
+
 ## Preview and test
 
 From `devtools/`, run the web preview with sample data. The **Preview** badge identifies this mode. Each sample session keeps its own edits until you reload the page. In **Styles**, enter `padding` in **Filter properties** to focus on matching styles. Clear the filter to see the other sections again. Select **Add property** and enter a name and value. The draft stays with the selected element when you switch elements or sessions. Choose **Add** or **Update** to include it in **Save in preview**, or press Escape to cancel it.

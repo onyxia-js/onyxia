@@ -89,13 +89,14 @@ export function WorkspaceInputs() {
     return null
   }
 
-  function key(key: string, modifier?: 'ctrl' | 'meta' | 'composition') {
+  function key(key: string, modifier?: 'ctrl' | 'meta' | 'composition' | 'shift') {
     const target = document.activeElement
     const options = {
       key,
       isComposing: modifier === 'composition',
       ctrlKey: modifier === 'ctrl',
       metaKey: modifier === 'meta',
+      shiftKey: modifier === 'shift',
       bubbles: true,
     }
 
@@ -351,6 +352,12 @@ export function WorkspaceInputs() {
           Ctrl+{name}
         </button>
       ))}
+      {inputs === 'log-keys' && (
+        <>
+          <button onClick={() => key('ArrowDown', 'shift')}>Shift+Down</button>
+          <button onClick={() => key('ArrowUp', 'shift')}>Shift+Up</button>
+        </>
+      )}
       {inputs === 'ime' && (
         <>
           <button onClick={() => key('Enter', 'composition')}>IME Enter</button>

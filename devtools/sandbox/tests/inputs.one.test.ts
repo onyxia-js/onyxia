@@ -413,7 +413,7 @@ test(
     await expect(app.getByText('2 of 3')).toExist()
     await expect(focus).toHaveText('Find in logs')
     await tap('Enter')
-    await tap('Home')
+    await tap('Read focus')
     await expect(focus).toHaveText('10:15:01 warn: Slow refresh')
     await expect(app.getByRole('button', { name: 'Copy 1 row' })).toExist()
     await tap('Ctrl+f')
@@ -423,7 +423,7 @@ test(
     await expect(app.getByText('0 matches')).toExist()
     await search.fill('failed')
     await tap('Enter')
-    await tap('Home')
+    await tap('Read focus')
     await expect(focus).toHaveText('10:15:02 error: Request failed')
     await expect(app.getByText('Counter mounted')).toExist()
   },
@@ -514,6 +514,47 @@ test(
     await expect(app.getByTestId('panel-metrics')).toHaveText('Fits')
     await tap('Clear logs')
     await expect(app.getByText('No log records yet.')).toExist()
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'log rows support keyboard movement, range extension and deselection',
+  async () => {
+    const app = await open({ path: '/devtools-live?inputs=log-keys', width: 580, height: 740 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const focus = app.getByTestId('focus')
+    const first = '10:15:00 info: Counter mounted'
+    const last = '10:15:02 error: Request failed'
+
+    await app.getByRole('tab', { name: 'Logs' }).tap()
+    await button(first).tap()
+    await button('Shift+Down').tap()
+    await expect(button('Copy 2 rows')).toExist()
+    await button('Shift+Down').tap()
+    await expect(focus).toHaveText(last)
+    await expect(button('Copy 3 rows')).toExist()
+    await button('Shift+Up').tap()
+    await expect(button('Copy 2 rows')).toExist()
+    await button('Home').tap()
+    await expect(focus).toHaveText(first)
+    await expect(button('Copy 1 row')).toExist()
+    await button('End').tap()
+    await expect(focus).toHaveText(last)
+    await button('ArrowDown').tap()
+    await expect(focus).toHaveText(last)
+    await button('Escape').tap()
+    await expect(button('Copy 1 row')).toHaveCount(0)
+    await expect(button(first)).toExist()
+
+    await app.getByRole('textbox', { name: 'Find in logs' }).fill('ed')
+    await button(first).tap()
+    await button('Shift+Down').tap()
+    await expect(focus).toHaveText(last)
+    await expect(button('Copy 2 rows')).toExist()
+    await button('Escape').tap()
+    await expect(app.getByText('2 matches')).toExist()
+    await expect(button('Copy 2 rows')).toHaveCount(0)
   },
   { targets: ['web'] },
 )

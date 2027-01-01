@@ -16,6 +16,19 @@ function displayTime(at: string) {
   return at.length === 24 ? at.slice(11, 19) : at
 }
 
+function rowIndex(key: string, index: number, last: number) {
+  switch (key) {
+    case 'Home':
+      return 0
+    case 'End':
+      return last
+    case 'ArrowUp':
+      return Math.max(0, index - 1)
+    case 'ArrowDown':
+      return Math.min(last, index + 1)
+  }
+}
+
 export function LogsPanel({
   active,
   logs,
@@ -31,7 +44,7 @@ export function LogsPanel({
   const { copy: copyText, copied } = useCopyFeedback(selection)
   const scroll = useRef<HTMLDivElement>(null)
   const search = useContext(PanelSearch)
-  const matchRow = useRef<HTMLButtonElement>(null)
+  const rows = useRef(new Map<number, HTMLButtonElement>())
   const contextRow = useRef<HTMLButtonElement>(null)
   const filter = query.trim().toLowerCase()
   const visible = logs.filter((record) =>
@@ -71,7 +84,7 @@ export function LogsPanel({
 
   useLayoutEffect(() => {
     if (filter && selection) {
-      matchRow.current?.scrollIntoView({ block: 'nearest' })
+      rows.current.get(selection.end)?.scrollIntoView({ block: 'nearest' })
     }
   }, [filter, selection])
 
@@ -128,7 +141,7 @@ export function LogsPanel({
             moveMatch(event.key === 'ArrowDown' ? 1 : -1)
           } else if (event.key === 'Enter' && match) {
             event.preventDefault()
-            showContext(match.id, matchRow.current)
+            showContext(match.id, rows.current.get(match.id) ?? null)
           }
 
           return
@@ -188,14 +201,51 @@ export function LogsPanel({
         }}
       >
         {visible.length ? (
-          visible.map((record) => (
+          visible.map((record, index) => (
             <button
               key={record.id}
-              ref={filter && record === match ? matchRow : undefined}
+              ref={(row) => {
+                if (row) {
+                  rows.current.set(record.id, row)
+                } else {
+                  rows.current.delete(record.id)
+                }
+              }}
               type="button"
               className={cx(styles.log, logLevelClasses[record.level])}
               aria-label={`${record.at} ${record.level}: ${record.line}`}
               aria-pressed={selectedIds.has(record.id)}
+              onKeyDown={(event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.altKey ||
+                  event.nativeEvent.isComposing
+                ) {
+                  return
+                }
+
+                if (event.key === 'Escape' && selection) {
+                  event.preventDefault()
+                  setSelection(undefined)
+                  return
+                }
+
+                const next = rowIndex(event.key, index, visible.length - 1)
+
+                if (next !== undefined) {
+                  const target = visible[next]
+
+                  event.preventDefault()
+                  setSelection({
+                    anchor: event.shiftKey ? (selection?.anchor ?? record.id) : target.id,
+                    end: target.id,
+                  })
+
+                  rows.current.get(target.id)?.focus()
+                }
+              }}
               onDoubleClick={(event) => {
                 if (filter) {
                   showContext(record.id, event.currentTarget)
@@ -230,7 +280,7 @@ export function LogsPanel({
             <button
               className={cx(styles.button, styles.primary)}
               type="button"
-              onClick={() => showContext(match.id, matchRow.current)}
+              onClick={() => showContext(match.id, rows.current.get(match.id) ?? null)}
             >
               <Icon name="pick" />
               <span>Show in context</span>
