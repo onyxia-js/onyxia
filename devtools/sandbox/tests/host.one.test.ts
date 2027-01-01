@@ -408,3 +408,46 @@ test(
   },
   { targets: ['headless', 'web'] },
 )
+
+test(
+  'Gallery videos start muted and the Mute control updates the playback surface',
+  async () => {
+    const clip = {
+      group: 'Feed',
+      id: 'Feed.clip',
+      title: 'Scroll',
+      source: 'feed.gallery.ts',
+      output: 'Feed.clip.mp4',
+      media: 'Feed.clip.mp4',
+      kind: 'video',
+      platform: 'web',
+      appearance: 'light',
+      status: 'ready',
+      updated: 1,
+    }
+
+    const app = await open({
+      path: path + '?inputs',
+      fetch: {
+        'https://gallery.invalid/': {
+          body: JSON.stringify({ project: 'Store', entries: [clip] }),
+        },
+      },
+    })
+
+    const button = (name: string) => app.getByRole('button', { name })
+    const checkMute = async (muted: boolean) => {
+      await app.clock.settle()
+      await button('Measure panel').tap()
+      await expect(app.getByTestId('panel-metrics')).toHaveText(`Muted ${muted}, pressed ${muted}`)
+    }
+
+    await button('Catalog').tap()
+    await checkMute(true)
+    await button('Mute').tap()
+    await checkMute(false)
+    await button('Mute').tap()
+    await checkMute(true)
+  },
+  { targets: ['web'] },
+)

@@ -65,6 +65,14 @@ export function WorkspaceInputs() {
 
   // The Chromium driver exposes text and roles but no computed styles.
   function measurePanel() {
+    const video = document.querySelector('video')
+    const mute = document.querySelector('[data-video-control="mute"]')
+
+    if (video && mute) {
+      setMetrics(`Muted ${video.muted}, pressed ${mute.getAttribute('aria-pressed')}`)
+      return
+    }
+
     const fields = document.querySelectorAll(
       '[role="tabpanel"] input:not([type="range"], [type="checkbox"]), [role="tabpanel"] button[role="combobox"]',
     )

@@ -284,14 +284,7 @@ export function GalleryCatalog({
                 </button>
               )}
               {entry.media && entry.kind === 'video' && (
-                <Video
-                  key={url}
-                  label={entry.title}
-                  muted
-                  src={url}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-                  surfaceStyle={{ width: '100%', aspectRatio: 1.5, maxHeight: 360 }}
-                />
+                <CaptureVideo key={url} url={url} title={entry.title} />
               )}
               {current && (
                 <p>
@@ -305,5 +298,20 @@ export function GalleryCatalog({
         })}
       </section>
     </main>
+  )
+}
+
+function CaptureVideo({ url, title }: { url: string; title: string }) {
+  const [muted, setMuted] = useState(true)
+
+  return (
+    <Video
+      label={title}
+      muted={muted}
+      onMutedChange={setMuted}
+      src={url}
+      style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+      surfaceStyle={{ width: '100%', aspectRatio: 1.5, maxHeight: 360 }}
+    />
   )
 }
