@@ -156,6 +156,7 @@ export function createWebDevtoolsInspector(): DevtoolsInspector {
 
       overlay.setAttribute('aria-hidden', 'true')
       Object.assign(overlay.style, {
+        all: 'initial',
         position: 'fixed',
         pointerEvents: 'none',
         zIndex: '2147483647',
@@ -165,6 +166,24 @@ export function createWebDevtoolsInspector(): DevtoolsInspector {
         display: 'none',
       })
 
+      const label = document.createElement('span')
+
+      Object.assign(label.style, {
+        all: 'initial',
+        position: 'fixed',
+        pointerEvents: 'none',
+        boxSizing: 'border-box',
+        padding: '4px 8px',
+        borderRadius: '5px',
+        background: '#152236',
+        color: '#fff',
+        font: '12px/16px ui-monospace, monospace',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      })
+
+      overlay.append(label)
       document.documentElement.append(overlay)
 
       function target(event: Event) {
@@ -184,7 +203,23 @@ export function createWebDevtoolsInspector(): DevtoolsInspector {
           return
         }
 
-        const { left, top, width, height } = element.getBoundingClientRect()
+        const { left, top, bottom, width, height } = element.getBoundingClientRect()
+        const name = registrations.get(element)?.name || element.localName
+        const identity = element.id ? name + '#' + element.id : name
+        const size = `${Math.round(width)} × ${Math.round(height)}`
+
+        label.textContent = `${identity.slice(0, 40)}  ${size}`
+
+        // Anchor the badge to the nearer edge so it fits beside narrow targets.
+        const alignRight = left > window.innerWidth / 2
+        const inset = Math.max(4, alignRight ? window.innerWidth - left - width : left)
+
+        Object.assign(label.style, {
+          top: `${top >= 32 ? top - 28 : Math.max(4, Math.min(bottom + 4, window.innerHeight - 28))}px`,
+          maxWidth: `${window.innerWidth - inset - 4}px`,
+          left: alignRight ? 'auto' : `${inset}px`,
+          right: alignRight ? `${inset}px` : 'auto',
+        })
 
         Object.assign(overlay.style, {
           display: 'block',
@@ -236,6 +271,8 @@ export function createWebDevtoolsInspector(): DevtoolsInspector {
       window.addEventListener('click', pick, options)
       window.addEventListener('keydown', keydown, options)
       window.addEventListener('scroll', hide, options)
+      window.addEventListener('resize', hide, options)
+      window.addEventListener('blur', hide, options)
       window.addEventListener('pagehide', finish, options)
       document.documentElement.addEventListener('pointerleave', hide, options)
 
