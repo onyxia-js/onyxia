@@ -86,6 +86,11 @@
   background-color: var(--dt-color-surface);
 }
 
+/* The desktop window reserves a separate row for Open Gallery. */
+.devtools {
+  max-height: 100%;
+}
+
 .devtools *,
 [class~="devtools"] *,
 .menu *,
@@ -837,9 +842,20 @@ select.input,
   padding: 12px;
 }
 
+.tweakColorPopup.inlineColor {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 6px 6px;
+}
+
 .tweakColorPopup .colorControls {
   padding: 8px 0 0;
   gap: 4px;
+}
+
+.colorControls .colorSample {
+  width: 24px;
+  height: 24px;
 }
 
 .tweakColorPopup .colorArea {

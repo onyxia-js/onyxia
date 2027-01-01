@@ -124,6 +124,38 @@ async function withRelay(
                 ],
                 tweaks: [
                   {
+                    id: 'title',
+                    name: 'Title',
+                    value: 'Typography',
+                    override: null,
+                    input: { type: 'string' },
+                  },
+                  {
+                    id: 'scale',
+                    name: 'Scale',
+                    value: 1.25,
+                    override: null,
+                    input: { type: 'number', min: 0, max: 2, step: 0.1 },
+                  },
+                  {
+                    id: 'size',
+                    name: 'Size',
+                    value: 'Medium',
+                    override: null,
+                    input: { type: 'select', options: ['Small', 'Medium', 'Large'] },
+                  },
+                  {
+                    id: 'offset',
+                    name: 'Offset',
+                    value: { x: 0, y: 0 },
+                    override: null,
+                    input: {
+                      type: 'xy',
+                      xAxis: { min: -10, max: 10, step: 1 },
+                      yAxis: { min: -10, max: 10, step: 1 },
+                    },
+                  },
+                  {
                     id: 'accent',
                     name: 'Accent',
                     input: { type: 'color' },
@@ -255,6 +287,26 @@ test(
 )
 
 test(
+  'the macOS inspector filters tweaks and applies an exact numeric edit',
+  async () => {
+    await withRelay(async (connect) => {
+      const web = await connect('Web')
+      const app = await open('/')
+      const field = (name: string) => app.getByRole('textbox', { name })
+
+      await waitFor(field('Title'), 'title tweak')
+      await field('Filter tweaks').fill('scale')
+      await expect(field('Title')).toHaveCount(0)
+      await field('Scale').fill('1.5')
+      await app.getByRole('button', { name: 'Apply Scale' }).tap()
+      await waitFor(app.getByText('Scale set to 1.5'), 'scale change')
+      expect(await web.invocation).toEqual({ type: 'tweak.set', id: 'scale', value: 1.5 })
+    })
+  },
+  { targets: ['macos'] },
+)
+
+test(
   'the macOS color picker labels both channels and commits a transparent color',
   async () => {
     await withRelay(async (connect) => {
@@ -263,14 +315,14 @@ test(
       const edit = app.getByRole('button', { name: 'Edit Accent, #2563eb' })
 
       await waitFor(edit, 'accent tweak')
+      await app.clock.settle()
       await edit.tap()
-      // The native popover exposes accessible controls before its window takes focus.
-      await app.clock.advance(400)
       await app.clock.settle()
       await waitFor(app.getByText('Hue'), 'hue channel')
       await waitFor(app.getByText('Opacity'), 'alpha channel')
       await app.getByRole('textbox', { name: 'Color value' }).fill('#22334480')
-      await app.getByRole('textbox', { name: 'Filter tweaks' }).tap()
+      await app.getByRole('button', { name: 'Done' }).tap()
+      await expect(app.getByRole('textbox', { name: 'Color value' })).toHaveCount(0)
       await waitFor(app.getByText('Updated Accent'), 'color change')
       expect(await web.invocation).toEqual({ type: 'tweak.set', id: 'accent', value: '#22334480' })
     })

@@ -579,7 +579,7 @@ For a One web route with sample sessions, export the workspace preview. **Save i
 export { DevtoolsPreview as default } from '@onyxia-js/devtools/ui'
 ```
 
-For a numeric slider in DevTools, register both bounds with `useTweak(12, { name: 'Radius', input: { type: 'number', min: 0, max: 32, step: 1 } })`. Hex color defaults open a color picker, and boolean defaults render as switches. See the [workspace guide](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/workspace/README.md).
+For a numeric slider in DevTools, register both bounds with `useTweak(12, { name: 'Radius', input: { type: 'number', min: 0, max: 32, step: 1 } })`. Hex color defaults open a color picker that expands inline on desktop. Boolean defaults render as switches. See the [workspace guide](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/workspace/README.md).
 
 Use [`XYPad`](../../src/controls/README.md#xy-pad) in app UI with `xAxis`, `yAxis`, and a value shaped like `{ x: 0, y: 0 }`. In DevTools, register the same point with `useTweak({ x: 0, y: 0 }, { name: 'Offset', input: { type: 'xy', xAxis, yAxis } })` to edit and reset both coordinates together.
 

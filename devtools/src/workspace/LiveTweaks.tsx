@@ -1,6 +1,7 @@
 import { PanelSearch } from '../ui/panel-search.js'
 import { Popover as PopoverParts } from 'one/ui'
-import { useContext, useState } from 'react'
+import { One } from 'one'
+import { useContext, useEffect, useRef, useState } from 'react'
 import {
   ColorArea,
   ColorField,
@@ -178,6 +179,7 @@ function TweakEditor({
   set(value: TweakValue): Promise<boolean>
   revert(): Promise<boolean>
 }) {
+  const [expanded, setExpanded] = useState(false)
   const [draft, setDraft] = useState<{ text: string; error?: string }>()
 
   // Filtering should hide the controls without discarding their draft.
@@ -187,6 +189,11 @@ function TweakEditor({
 
   const current = tweak.override ?? tweak.value
   const { input, name } = tweak
+  const color =
+    input.type === 'color' && typeof current === 'string'
+      ? { name, value: current, disabled: pending, commit }
+      : undefined
+
   const number = input.type === 'number'
   const bounds =
     input.type === 'number' &&
@@ -237,13 +244,8 @@ function TweakEditor({
               disabled={pending}
               onCheckedChange={(checked) => void set(checked)}
             />
-          ) : input.type === 'color' && typeof current === 'string' ? (
-            <TweakColor
-              name={name}
-              value={current}
-              disabled={pending}
-              commit={(value) => void set(value)}
-            />
+          ) : color ? (
+            <TweakColor {...color} expanded={expanded} toggle={() => setExpanded(!expanded)} />
           ) : input.type === 'select' ? (
             <select
               className={styles.input}
@@ -320,6 +322,7 @@ function TweakEditor({
           <Icon name="revert" />
         </button>
       </div>
+      {expanded && color && <InlineColor {...color} close={() => setExpanded(false)} />}
       {input.type === 'spring' && isSpringParameters(current) && (
         <SpringEditor
           className={styles.tweakSpring}
@@ -408,35 +411,39 @@ function TweakSlider({
   )
 }
 
-function TweakColor({
-  name,
-  value,
-  disabled,
-  commit,
-}: {
+interface ColorProps {
   name: string
   value: string
   disabled: boolean
   commit(value: string): void
-}) {
-  const [preview, setPreview] = useState<string>()
+}
 
-  return (
-    <PopoverParts.Root
-      onOpenChange={(open) => {
-        if (!open) {
-          setPreview(undefined)
-        }
-      }}
-    >
-      <PopoverParts.Trigger
-        className={cx(styles.button, styles.tweakColor)}
-        aria-label={`Edit ${name}, ${value}`}
-        disabled={disabled}
-      >
+function TweakColor({
+  expanded,
+  toggle,
+  ...color
+}: ColorProps & { expanded: boolean; toggle(): void }) {
+  const { name, value, disabled } = color
+  const trigger = {
+    className: cx(styles.button, styles.tweakColor),
+    'aria-label': `Edit ${name}, ${value}`,
+    disabled,
+    children: (
+      <>
         <span className={styles.tweakSwatch} style={{ backgroundColor: value }} />
         <code>{value}</code>
-      </PopoverParts.Trigger>
+      </>
+    ),
+  }
+
+  // A native popover near the bottom of the inspector can place the hex field outside the window.
+  if (One.platform !== 'web') {
+    return <button type="button" {...trigger} aria-expanded={expanded} onClick={toggle} />
+  }
+
+  return (
+    <PopoverParts.Root>
+      <PopoverParts.Trigger {...trigger} />
       <PopoverParts.Viewport>
         <PopoverParts.Popup
           className={cx(styles.menu, styles.tweakColorPopup)}
@@ -444,30 +451,57 @@ function TweakColor({
           align="end"
         >
           <PopoverParts.Title className={styles.editorHeading}>{name}</PopoverParts.Title>
-          <ColorPicker
-            label={name}
-            format="hex"
-            value={preview ?? value}
-            className={styles.colorControls}
-            disabled={disabled}
-            onValueChange={setPreview}
-            onValueCommit={(next) => {
-              setPreview(undefined)
-              if (next !== value) {
-                commit(next)
-              }
-            }}
-          >
-            <ColorArea className={styles.colorArea} />
-            <ColorChannels />
-            <div className={styles.inline}>
-              <ColorSwatch />
-              <ColorField />
-            </div>
-          </ColorPicker>
+          <ColorEditor {...color} />
         </PopoverParts.Popup>
       </PopoverParts.Viewport>
     </PopoverParts.Root>
+  )
+}
+
+function InlineColor({ close, ...color }: ColorProps & { close(): void }) {
+  const panel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    panel.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
+
+  return (
+    <div ref={panel} className={cx(styles.tweakColorPopup, styles.inlineColor)}>
+      <ColorEditor {...color} close={close} />
+    </div>
+  )
+}
+
+function ColorEditor({ name, value, disabled, commit, close }: ColorProps & { close?(): void }) {
+  const [preview, setPreview] = useState<string>()
+
+  return (
+    <ColorPicker
+      label={name}
+      format="hex"
+      value={preview ?? value}
+      className={styles.colorControls}
+      disabled={disabled}
+      onValueChange={setPreview}
+      onValueCommit={(next) => {
+        setPreview(undefined)
+        if (next !== value) {
+          commit(next)
+        }
+      }}
+    >
+      <ColorArea className={styles.colorArea} />
+      <ColorChannels />
+      <div className={styles.inline}>
+        <ColorSwatch className={styles.colorSample} />
+        <ColorField />
+        {close && (
+          <button type="button" className={styles.button} onClick={close}>
+            Done
+          </button>
+        )}
+      </div>
+    </ColorPicker>
   )
 }
 
