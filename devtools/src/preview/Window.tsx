@@ -61,6 +61,10 @@ class Boundary extends Component<{ children: ReactNode }> {
   }
 }
 
+function editable(value: unknown): value is string | number | boolean {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+}
+
 function Field({
   name,
   value,
@@ -82,7 +86,7 @@ function Field({
   max?: number
   step?: number
 }) {
-  if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
+  if (!editable(value)) {
     return null
   }
 
@@ -141,10 +145,16 @@ function Tweaks({ store }: { store: TweakStore }) {
     return store.subscribe(update)
   }, [store])
 
+  const fields = entries.filter(({ override, value }) => editable(override ?? value))
+
   return (
     <>
-      {entries.length > 0 && <h2 className={styles.heading}>Tweaks</h2>}
-      {entries.map(({ id, name, value, override, input }) => (
+      {fields.length > 0 && (
+        <h2 data-testid="preview-heading-tweaks" className={styles.heading}>
+          Tweaks
+        </h2>
+      )}
+      {fields.map(({ id, name, value, override, input }) => (
         <Field
           key={id}
           name={name}
@@ -272,12 +282,17 @@ function Card({
       return
     }
 
+    const fields = Object.entries(props).filter(([, value]) => editable(value))
     const calls = single ? styleCalls(4096) : []
 
     inspect(
       <div key={entry.id} className={styles.previewControls} data-choice-boundary="">
-        {meta && <h2 className={styles.heading}>Props</h2>}
-        {Object.entries(props).map(([key, value]) => (
+        {fields.length > 0 && (
+          <h2 data-testid="preview-heading-props" className={styles.heading}>
+            Props
+          </h2>
+        )}
+        {fields.map(([key, value]) => (
           <Field
             key={key}
             name={key}
@@ -297,9 +312,10 @@ function Card({
         ))}
         <Tweaks store={store} />
 
-        <h2 className={styles.heading}>Actions</h2>
-        {!actions.size && (!single || !commands.length) && (
-          <span className={styles.meta}>No actions</span>
+        {(actions.size > 0 || (single && commands.length > 0)) && (
+          <h2 data-testid="preview-heading-actions" className={styles.heading}>
+            Actions
+          </h2>
         )}
         {[...actions].map(([name, run]) => (
           <button className={styles.button} key={name} onClick={run}>
@@ -311,24 +327,22 @@ function Card({
           commands.map((command) => (
             <PreviewCommand key={actionEditorKey(command)} action={command} log={scope.log} />
           ))}
-        <h2 className={styles.heading}>Logs</h2>
-        {!logs.length && <span className={styles.meta}>No messages</span>}
+        {logs.length > 0 && (
+          <h2 data-testid="preview-heading-logs" className={styles.heading}>
+            Logs
+          </h2>
+        )}
         {logs.map((line, i) => (
           <code className={styles.previewLog} key={i}>
             {line}
           </code>
         ))}
-        {single && (
-          <>
-            <h2 className={styles.heading}>Styles · window</h2>
-            {!calls.length && <span className={styles.meta}>No CSS calls captured</span>}
-            {calls.map((c) => (
-              <code className={styles.previewLog} key={c.location} data-testid="preview-style-call">
-                {c.location} {c.source} {c.className}
-              </code>
-            ))}
-          </>
-        )}
+        {calls.length > 0 && <h2 className={styles.heading}>Styles · window</h2>}
+        {calls.map((c) => (
+          <code className={styles.previewLog} key={c.location} data-testid="preview-style-call">
+            {c.location} {c.source} {c.className}
+          </code>
+        ))}
       </div>,
     )
 
@@ -342,14 +356,16 @@ function Card({
       onClickCapture={select}
       onFocus={select}
     >
-      <button
-        className={cx(styles.button, styles.previewCaption)}
-        aria-label={'Inspect ' + entry.name}
-        aria-pressed={selected}
-        onClick={select}
-      >
-        {entry.name}
-      </button>
+      {!single && (
+        <button
+          className={cx(styles.button, styles.previewCaption)}
+          aria-label={'Inspect ' + entry.name}
+          aria-pressed={selected}
+          onClick={select}
+        >
+          {entry.name}
+        </button>
+      )}
       <div
         className={cx(styles.previewFrame, selected && styles.previewSelected)}
         role="group"
@@ -404,10 +420,16 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   }, [fit])
 
   const groups = new Map<string, Entry[]>()
+  const groupIds = new Map<string, Set<string>>()
 
   const needle = query.trim().toLowerCase()
 
   for (const item of previews) {
+    const ids = groupIds.get(item.group) ?? new Set<string>()
+
+    ids.add(item.groupId)
+    groupIds.set(item.group, ids)
+
     if (
       ![item.groupId, item.group].some((group) =>
         (group + ' ' + item.name).toLowerCase().includes(needle),
@@ -477,7 +499,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
         </button>
       </ProjectBar>
       <div className={styles.previewBody}>
-        <nav className={styles.previewNav}>
+        <nav aria-label="Components" className={styles.previewNav}>
           {previews.length > 0 && (
             <div className={styles.inline}>
               <input
@@ -508,7 +530,6 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               )}
             </div>
           )}
-          <h2 className={styles.heading}>Components</h2>
           {[...groups].map(([id, list]) => (
             <section key={id} className={styles.previewGroup}>
               <button
@@ -522,7 +543,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
                 <Icon name="compare" />
                 <span>{list[0].group} · Compare</span>
               </button>
-              {id.includes('/') && (
+              {id.includes('/') && groupIds.get(list[0].group)?.size !== 1 && (
                 <small className={styles.meta}>{id.slice(0, id.lastIndexOf('/'))}</small>
               )}
               {list.map((item) => (
@@ -577,7 +598,6 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
         </aside>
       </div>
       <footer className={cx(styles.inline, styles.previewFooter)}>
-        <span className={styles.meta}>macOS</span>
         {['Light', 'Dark'].map((name) => (
           <button
             key={name}
