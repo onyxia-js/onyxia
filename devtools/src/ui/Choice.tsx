@@ -1,13 +1,15 @@
 import { useWindowSize } from 'one'
 import { useSelect } from 'onyxia/controls'
 import { cx } from 'onyxia/cx'
-import { useEffect, useState } from 'react'
+import { composeProps } from 'onyxia/polish'
+import { type Ref, useState } from 'react'
 import { Icon } from './Icon.js'
 import styles from './devtools.module.css'
 
 type Scalar = string | number | boolean
 
 export function Choice<V extends Scalar>({
+  ref,
   label,
   options,
   value,
@@ -17,6 +19,7 @@ export function Choice<V extends Scalar>({
   required,
   describedBy,
 }: {
+  ref?: Ref<HTMLButtonElement>
   label: string
   options: readonly V[]
   value: V | undefined
@@ -50,12 +53,6 @@ export function Choice<V extends Scalar>({
 
   const trigger = field.triggerProps.ref
 
-  useEffect(() => {
-    if (invalid) {
-      trigger.current?.focus()
-    }
-  }, [trigger, invalid])
-
   function position() {
     const button = trigger.current
 
@@ -79,7 +76,7 @@ export function Choice<V extends Scalar>({
   return (
     <fieldset {...field.rootProps} aria-labelledby={undefined} className={styles.choice}>
       <button
-        {...field.triggerProps}
+        {...composeProps(field.triggerProps, { ref })}
         aria-labelledby={undefined}
         aria-label={label}
         aria-invalid={invalid}

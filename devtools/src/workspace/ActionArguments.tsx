@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useEffect, useId, useRef } from 'react'
+import { type ReactNode, type Ref, type RefObject, useEffect, useId, useRef } from 'react'
 import type { AppCommandInfo, AppCommandField } from 'onyxia/app-commands'
 import { Switch } from 'onyxia/controls'
 import { Choice } from '../ui/Choice.js'
@@ -57,6 +57,7 @@ type FieldProps = {
   disabled: boolean
   error?: FieldIssue
   change(value: Argument): void
+  added?: RefObject<Argument | null>
   remove?(): void
 }
 
@@ -103,7 +104,7 @@ function fieldHint(field?: AppCommandField) {
 }
 
 function Field(props: FieldProps) {
-  const { name, path, field, draft, disabled, error, change, remove } = props
+  const { name, path, field, draft, disabled, error, change, remove, added } = props
   const invalid = error?.path === path
   const input = useRef<HTMLInputElement>(null)
   const hint =
@@ -119,20 +120,31 @@ function Field(props: FieldProps) {
       .join(' ') || undefined
 
   const row = useRef<HTMLDivElement>(null)
-  const addItem = useRef<HTMLButtonElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const addedChild = useRef<Argument | null>(null)
 
+  // An inserted field appears before the Add button in tab order. Only focus it
+  // on insertion, so returning to a saved draft leaves focus alone.
   useEffect(() => {
-    if (invalid) {
-      const control = input.current ?? addItem.current
+    const inserted = added?.current === draft
 
-      control?.focus()
-
-      const target =
-        draft.kind === 'list' || draft.kind === 'group' ? (control ?? row.current) : row.current
-
-      target?.scrollIntoView({ block: 'nearest' })
+    if (!inserted && !invalid) {
+      return
     }
-  }, [invalid, error, draft.kind])
+
+    if (inserted) {
+      added.current = null
+    }
+
+    const control = input.current ?? button.current
+
+    control?.focus()
+
+    const nested = draft.kind === 'list' || draft.kind === 'group'
+    const target = nested ? (control ?? row.current) : row.current
+
+    target?.scrollIntoView({ block: 'nearest' })
+  }, [added, draft, invalid, error])
 
   return (
     <div ref={row} className={styles.field}>
@@ -146,6 +158,7 @@ function Field(props: FieldProps) {
         {required && <span className={styles.meta}>Required</span>}
         {draft.kind === 'switch' && (
           <Switch
+            ref={button}
             size="small"
             aria-label={path}
             checked={draft.checked}
@@ -189,6 +202,7 @@ function Field(props: FieldProps) {
       )}
       {draft.kind === 'choice' && (
         <Choice
+          ref={button}
           label={path}
           disabled={disabled}
           invalid={invalid}
@@ -209,6 +223,7 @@ function Field(props: FieldProps) {
               path={path + ' ' + (index + 1)}
               field={field?.items}
               draft={item}
+              added={addedChild}
               disabled={disabled}
               error={error}
               change={(value) =>
@@ -223,10 +238,13 @@ function Field(props: FieldProps) {
               kind={draft.nextType}
               setKind={(nextType) => change({ ...draft, nextType })}
               field={field?.items}
-              buttonRef={addItem}
+              buttonRef={button}
               describedBy={describedBy}
               disabled={disabled}
-              add={(value) => change({ ...draft, items: [...draft.items, value] })}
+              add={(value) => {
+                addedChild.current = value
+                change({ ...draft, items: [...draft.items, value] })
+              }}
             />
           )}
         </div>
@@ -240,6 +258,7 @@ function Field(props: FieldProps) {
               path={path + '.' + key}
               field={field?.fields?.[key]}
               draft={item}
+              added={addedChild}
               disabled={disabled}
               error={error}
               change={(value) => change({ ...draft, fields: { ...draft.fields, [key]: value } })}
@@ -268,13 +287,14 @@ function Field(props: FieldProps) {
                 edit: (propertyName) => change({ ...draft, propertyName }),
               }}
               disabled={disabled}
-              add={(value, key) =>
+              add={(value, key) => {
+                addedChild.current = value
                 change({
                   ...draft,
                   propertyName: undefined,
                   fields: { ...draft.fields, [key]: value },
                 })
-              }
+              }}
             />
           )}
         </div>
