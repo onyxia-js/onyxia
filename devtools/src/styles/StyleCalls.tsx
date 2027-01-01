@@ -20,7 +20,7 @@ export function StyleCalls({
   const visible = calls.filter((call) => matches(call.location, call.source, call.className))
 
   return (
-    <div className={embedded ? undefined : styles.content}>
+    <div className={embedded ? styles.embeddedCalls : styles.content}>
       {embedded ? (
         <h3 className={styles.editorHeading}>Panda CSS calls</h3>
       ) : (

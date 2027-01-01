@@ -1,7 +1,7 @@
 import { expect, open, test } from 'one/test'
 
-async function live(tab: string) {
-  const app = await open({ path: '/devtools-live', width: 420, height: 740 })
+async function live(tab: string, width = 420, height = 740) {
+  const app = await open({ path: '/devtools-live', width, height })
   const select = (name: string) => app.getByRole('tab', { name }).tap()
   const button = (name: string) => app.getByRole('button', { name })
   const field = (name: string) => app.getByRole('textbox', { name })
@@ -275,7 +275,7 @@ test(
 test(
   'live panels inspect selected tweaks, nested props and matching style calls',
   async () => {
-    const { app, button, field, overrides } = await live('Styles')
+    const { app, button, field, overrides } = await live('Styles', 380, 640)
     const css = field('Filter CSS calls')
 
     const classes = button('Classes at Header.tsx:2')
@@ -300,6 +300,7 @@ test(
     await button('Pick element').tap()
     await button('Select badge in app').tap()
     await expect(app.getByText('ScoreBadge')).toExist()
+    await expect(app.getByRole('heading', { name: 'Counter' })).toHaveCount(0)
     await expect(app.getByText('Counter.tsx:4')).toExist()
     await expect(app.getByText('Header.tsx:2')).toHaveCount(0)
     await button('Increase Step').tap()

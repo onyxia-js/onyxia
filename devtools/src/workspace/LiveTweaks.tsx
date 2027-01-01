@@ -147,7 +147,7 @@ export function LiveTweaks({
     <div className={scoped ? undefined : styles.editorContent}>
       {Array.from(groups, ([group, tweaks]) => (
         <section className={styles.editorGroup} key={group} hidden={!visibleGroups.has(group)}>
-          {(visibleGroups.size > 1 || group !== 'General') && (
+          {(visibleGroups.size > 1 || (!scoped && group !== 'General')) && (
             <Heading className={styles.editorHeading}>{group}</Heading>
           )}
           {tweaks.map((tweak) => (

@@ -1002,6 +1002,10 @@ input.input,
   visibility: hidden;
 }
 
+.embeddedCalls {
+  margin-bottom: 8px;
+}
+
 .styleCall {
   flex-shrink: 0;
   min-width: 0;
@@ -1132,6 +1136,7 @@ input.input,
 
 .devtools .editorHeading,
 [class~="devtools"] .editorHeading {
+  margin: 0;
   padding: 4px 0 6px;
   font-size: 12px;
   font-weight: 600;
