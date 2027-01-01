@@ -419,7 +419,7 @@ export function TweakEditor({
       {input.type === 'number' && bounds && typeof current === 'number' && (
         <TweakSlider
           name={name}
-          value={current}
+          value={typed?.value ?? current}
           min={bounds.min}
           max={bounds.max}
           step={input.step}

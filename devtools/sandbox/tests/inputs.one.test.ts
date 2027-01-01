@@ -429,6 +429,32 @@ test(
 )
 
 test(
+  'the live slider adjusts the typed number and keeps it after a rejected change',
+  async () => {
+    const { app, tap, tab } = await workspace()
+    const slider = app.getByRole('slider', { name: 'Adjust Step' })
+    const step = app.getByRole('textbox', { name: 'Step' })
+    const overrides = app.getByTestId('overrides')
+
+    await tab('Tweaks')
+    await step.fill('4')
+    await slider.tap()
+    await expect(overrides).toHaveText('{}')
+    await tap('ArrowRight')
+    await expect(overrides).toHaveText('{"step":5}')
+    await step.fill('3')
+    await tap('Hold next update')
+    await slider.tap()
+    await tap('ArrowLeft')
+    await tap('Reject update')
+    await expect(overrides).toHaveText('{"step":5}')
+    await tap('Apply Step')
+    await expect(overrides).toHaveText('{"step":3}')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'a pending choice keeps focus and blocks further changes until the app replies',
   async () => {
     const { app, tap, tab } = await workspace()
