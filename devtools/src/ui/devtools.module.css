@@ -823,8 +823,48 @@
 }
 
 .tweakColorPopup {
-  width: 220px;
-  padding: 10px;
+  width: 264px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.tweakColorPopup .colorControls {
+  padding: 8px 0 0;
+  gap: 4px;
+}
+
+.tweakColorPopup .colorArea {
+  height: 112px;
+}
+
+.colorChannel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.colorChannel > span {
+  width: 46px;
+}
+
+.colorChannel > span:last-child {
+  width: 34px;
+  text-align: right;
+  color: var(--dt-color-text-muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.hue {
+  --color-slider-background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+  --onyxia-control-accent: transparent;
+}
+
+.hue [role="slider"] {
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #0008;
 }
 
 .switch {

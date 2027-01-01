@@ -122,7 +122,15 @@ async function withRelay(
                 actions: [
                   { id: 'test.action', title: `Test ${label}`, availability: { ready: true } },
                 ],
-                tweaks: [],
+                tweaks: [
+                  {
+                    id: 'accent',
+                    name: 'Accent',
+                    input: { type: 'color' },
+                    value: '#2563eb',
+                    override: null,
+                  },
+                ],
               },
             }),
           )
@@ -244,4 +252,28 @@ test(
     await expect(app.getByRole('tab', { name: 'Tweaks' })).toExist()
   },
   { targets: ['web'] },
+)
+
+test(
+  'the macOS color picker labels both channels and commits a transparent color',
+  async () => {
+    await withRelay(async (connect) => {
+      const web = await connect('Web')
+      const app = await open({ path: '/', appearance: 'dark' })
+      const edit = app.getByRole('button', { name: 'Edit Accent, #2563eb' })
+
+      await waitFor(edit, 'accent tweak')
+      await edit.tap()
+      // The native popover exposes accessible controls before its window takes focus.
+      await app.clock.advance(400)
+      await app.clock.settle()
+      await waitFor(app.getByText('Hue'), 'hue channel')
+      await waitFor(app.getByText('Opacity'), 'alpha channel')
+      await app.getByRole('textbox', { name: 'Color value' }).fill('#22334480')
+      await app.getByRole('textbox', { name: 'Filter tweaks' }).tap()
+      await waitFor(app.getByText('Updated Accent'), 'color change')
+      expect(await web.invocation).toEqual({ type: 'tweak.set', id: 'accent', value: '#22334480' })
+    })
+  },
+  { targets: ['macos'] },
 )

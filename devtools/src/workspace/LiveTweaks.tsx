@@ -1,14 +1,21 @@
 import { PanelSearch } from '../ui/panel-search.js'
 import { Popover as PopoverParts } from 'one/ui'
 import { useContext, useState } from 'react'
-import { ColorPicker } from 'onyxia/controls'
-import { EasingEditor } from 'onyxia/controls'
-import { isCubicBezier } from '../values.js'
-import { SpringEditor } from 'onyxia/controls'
-import { isSpringParameters } from '../values.js'
-import { Slider, Switch } from 'onyxia/controls'
-import { XYPad } from 'onyxia/controls'
-import { isXYPoint } from '../values.js'
+import {
+  ColorArea,
+  ColorField,
+  ColorPicker,
+  ColorSlider,
+  ColorSwatch,
+  EasingEditor,
+  Slider,
+  SpringEditor,
+  Switch,
+  useColorPickerContext,
+  XYPad,
+} from 'onyxia/controls'
+
+import { isCubicBezier, isSpringParameters, isXYPoint } from '../values.js'
 import { cx } from 'onyxia/cx'
 import type { TweakEntry, TweakValue } from 'onyxia/tweaks'
 import type { Command, Outcome } from '../protocol.js'
@@ -441,7 +448,7 @@ function TweakColor({
             label={name}
             format="hex"
             value={preview ?? value}
-            showAlpha
+            className={styles.colorControls}
             disabled={disabled}
             onValueChange={setPreview}
             onValueCommit={(next) => {
@@ -450,10 +457,36 @@ function TweakColor({
                 commit(next)
               }
             }}
-          />
+          >
+            <ColorArea className={styles.colorArea} />
+            <ColorChannels />
+            <div className={styles.inline}>
+              <ColorSwatch />
+              <ColorField />
+            </div>
+          </ColorPicker>
         </PopoverParts.Popup>
       </PopoverParts.Viewport>
     </PopoverParts.Root>
+  )
+}
+
+function ColorChannels() {
+  const { color } = useColorPickerContext()
+
+  return (
+    <>
+      <div className={styles.colorChannel}>
+        <span>Hue</span>
+        <ColorSlider className={cx(styles.fill, styles.hue)} label="Hue" />
+        <span>{Math.round(color.h)}°</span>
+      </div>
+      <div className={styles.colorChannel}>
+        <span>Opacity</span>
+        <ColorSlider className={styles.fill} channel="alpha" label="Opacity" />
+        <span>{Math.round(color.a * 100)}%</span>
+      </div>
+    </>
   )
 }
 

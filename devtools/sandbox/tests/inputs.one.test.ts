@@ -199,3 +199,64 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'motion presets, handles and the XY pad send keyboard edits to the live app',
+  async () => {
+    const { app, tab, tap } = await workspace()
+    const query = app.getByRole('textbox', { name: 'Filter tweaks' })
+    const values = app.getByTestId('overrides')
+
+    await tab('Tweaks')
+    await query.fill('curve')
+    await expect(app.getByRole('combobox', { name: 'Curve preset' })).toExist()
+    await tap('Select last option')
+    await expect(values).toHaveText('{"curve":[0.42,0,0.58,1]}')
+    await tap('Curve, first handle')
+    await tap('ArrowDown')
+    await expect(values).toHaveText('{"curve":[0.42,-0.01,0.58,1]}')
+    await tap('Curve, second handle')
+    await tap('ArrowDown')
+    await expect(values).toHaveText('{"curve":[0.42,-0.01,0.58,0.99]}')
+    await tap('Revert Curve')
+    await query.fill('offset')
+    await tap('Offset')
+    await tap('ArrowDown')
+    await expect(values).toHaveText('{"offset":{"x":0,"y":1}}')
+    await tap('Revert Offset')
+    await expect(values).toHaveText('{}')
+  },
+  { targets: ['web'] },
+)
+
+test(
+  'the color editor keeps alpha, recovers from invalid input and reverts the accent',
+  async () => {
+    const app = await open({ path: '/devtools-live', width: 380, height: 500, appearance: 'dark' })
+    const tap = (name: string) => app.getByRole('button', { name }).tap()
+    const values = app.getByTestId('overrides')
+    const query = app.getByRole('textbox', { name: 'Filter tweaks' })
+    const color = app.getByRole('textbox', { name: 'Color value' })
+
+    await app.getByRole('tab', { name: 'Tweaks' }).tap()
+    await query.fill('accent')
+    await tap('Edit Accent, #2563eb')
+    await expect(app.getByRole('slider', { name: 'Hue' })).toExist()
+    await expect(app.getByRole('slider', { name: 'Opacity' })).toExist()
+    await expect(app.getByText('100%')).toExist()
+    await color.fill('invalid')
+    await query.tap()
+    await expect(values).toHaveText('{}')
+    await tap('Edit Accent, #2563eb')
+    await color.fill('#22334480')
+    await query.tap()
+    await expect(values).toHaveText('{"accent":"#22334480"}')
+    await tap('Edit Accent, #22334480')
+    await expect(app.getByText('50%')).toExist()
+    await query.tap()
+    await tap('Revert Accent')
+    await expect(values).toHaveText('{}')
+    await expect(app.getByRole('button', { name: 'Edit Accent, #2563eb' })).toExist()
+  },
+  { targets: ['web'] },
+)
