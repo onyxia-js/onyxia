@@ -19,6 +19,13 @@ export function inspectDevelopmentApp(options: DevtoolsBridgeOptions) {
 }
 ```
 
+The paired sandbox shows the active step size and the outcome of Increment. **Revert step** leaves other tweaks intact.
+
+```sh
+cd devtools
+bun run sandbox
+```
+
 The [web preview](https://github.com/onyxia-js/onyxia/blob/main/devtools/README.md#preview-and-test) keeps sample edits separate. Change a tweak, switch apps in **Sessions**, then switch back to resume editing. In **Styles**, a new property draft stays with its element until you add or cancel it. From the tab rail, press **⌘F** or **Ctrl+F** to focus the filter in **Logs**, **Tweaks**, or **Styles**.
 
 ```sh

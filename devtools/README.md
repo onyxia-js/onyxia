@@ -88,7 +88,9 @@ bun run sandbox
 
 The window opens a single connected session automatically. If several apps are connected, choose one from the list. Use **Sessions** to switch apps.
 
-In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next to **Increment**. The sandbox should show `Count 2`. In **Sessions**, confirm the paired sandbox is listed. Open **Logs**, then run `console.warn('DevTools log check')` in the paired browser tab's console and search for `DevTools log check`. Reload the paired tab to reconnect to its session with fresh app state.
+In **Tweaks**, click **Increase Step** once. In **Actions**, click **Run** next to **Increment**. The sandbox should show `Count 2`. Its step size follows the live tweak. Turn on **Emphasize count**, then choose **Revert step** to reset only the step size. **Unmount counter** removes the live controls and the Increment command. **Mount counter** registers them again with a fresh count.
+
+In **Sessions**, confirm the paired sandbox is listed. Open **Logs**, then run `console.warn('DevTools log check')` in the paired browser tab's console and search for `DevTools log check`. Reload the paired tab to reconnect to its session with fresh app state.
 
 ## Preview and test
 
