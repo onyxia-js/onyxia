@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   publish:
-    if: ${{ startsWith(github.event.release.tag_name || inputs.release_tag, 'v') }}
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag == 'v1.0.0-beta.10'
     runs-on: ubuntu-latest
     steps:
       - name: Verify release for manual publish
@@ -45,10 +45,13 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.5.0
       - name: Check release version
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
+          test "$(git rev-parse HEAD)" = 1e049e8b39c9419ecdfbaf371a75bedee80256a4
           node --input-type=module -e '
             import { existsSync, readFileSync } from "node:fs";
             if (existsSync("devtools/package.json")) {
@@ -64,8 +67,11 @@ jobs:
           '
       - run: bun install --frozen-lockfile
       - name: Install One CLI for package tests
-        if: hashFiles('scripts/install-test-one.sh') != ''
-        run: bash scripts/install-test-one.sh
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --retry 3 https://r2.peachsim.com/one-cli/3.28.0/one-linux-x64 -o "$RUNNER_TEMP/one"
+          echo "38e8bdace96194f43d9b9d2b727d5e85813865345333bb3ab7120c223317e98f  $RUNNER_TEMP/one" | sha256sum -c -
+          install -m 755 "$RUNNER_TEMP/one" "$HOME/.local/bin/one"
       - name: Test both packages before publishing
         run: bun run test
       - name: Supply repository metadata for older releases
