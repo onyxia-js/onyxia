@@ -43,6 +43,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
 
   const groups = Map.groupBy(actions, (item) => item.group)
 
+  const resultsButton = useRef<HTMLButtonElement>(null)
   const filtered = useActionFilter(Array.from(groups, ([title, actions]) => ({ title, actions })))
 
   const action = actions.find(({ editorKey }) => editorKey === open)
@@ -206,7 +207,10 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
                 key={result.editorKey}
                 title={result.title}
                 outcome={outcomes.get(result.editorKey)!}
-                dismiss={() => setShowResult(undefined)}
+                dismiss={() => {
+                  setShowResult(undefined)
+                  resultsButton.current?.focus()
+                }}
               />
             )}
             <ActionList
@@ -251,6 +255,7 @@ export function LiveActions({ session, send }: Extract<DevtoolsTabProps, { mode:
         results.length > 0 && (
           <footer className={cx(styles.footerCell, styles.actionFooter)}>
             <Menu
+              ref={resultsButton}
               label="Results"
               above
               actions={results.map(({ editorKey, title }) => ({

@@ -32,6 +32,7 @@ export function ActionsPanel({
 }) {
   const [action, setAction] = useState<Action>()
   const [detail, setDetail] = useState<string>()
+  const resultsButton = useRef<HTMLButtonElement>(null)
   const filtered = useActionFilter(actionGroups)
   const firstField = useRef<HTMLInputElement>(null)
 
@@ -158,13 +159,21 @@ export function ActionsPanel({
             </section>
           ))}
           {result && (
-            <Result key={result.action.id} result={result} close={() => setDetail(undefined)} />
+            <Result
+              key={result.action.id}
+              result={result}
+              close={() => {
+                setDetail(undefined)
+                resultsButton.current?.focus()
+              }}
+            />
           )}
         </div>
       </div>
       {results.length > 0 && (
         <footer className={cx(styles.footerCell, styles.actionFooter)}>
           <Menu
+            ref={resultsButton}
             label="Results"
             above
             actions={results.map(({ action }) => ({

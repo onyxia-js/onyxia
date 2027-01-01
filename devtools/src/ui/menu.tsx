@@ -1,5 +1,6 @@
-import { type ReactNode, useLayoutEffect, useRef } from 'react'
+import { type ReactNode, type Ref, useLayoutEffect, useRef } from 'react'
 import { useSelect } from 'onyxia/controls'
+import { composeProps } from 'onyxia/polish'
 import { cx } from 'onyxia/cx'
 import { Icon } from './Icon.js'
 import styles from './devtools.module.css'
@@ -14,6 +15,7 @@ interface MenuAction {
 
 /** Keep command menus in the inspector, using the same focus and keyboard model as choices. */
 export function Menu({
+  ref,
   label,
   children,
   actions,
@@ -21,6 +23,7 @@ export function Menu({
   above = false,
   compact = false,
 }: {
+  ref?: Ref<HTMLButtonElement>
   label: string
   children: ReactNode
   actions: MenuAction[]
@@ -51,7 +54,7 @@ export function Menu({
       className={cx(styles.choice, styles.commandMenu)}
     >
       <button
-        {...menu.triggerProps}
+        {...composeProps(menu.triggerProps, { ref })}
         role="button"
         aria-activedescendant={undefined}
         aria-haspopup="menu"

@@ -752,3 +752,25 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'dismissing an action result returns focus to Results even when its row is filtered out',
+  async () => {
+    for (const [path, title] of [
+      ['/devtools-live', 'Refresh'],
+      ['/devtools-preview', 'Inspect app state'],
+    ] as const) {
+      const { app, tap, tab } = await workspace(path)
+
+      await tab('Actions')
+      await app.getByText(title).tap()
+      await app.getByRole('textbox', { name: 'Filter actions' }).fill('missing')
+      await tap('Dismiss')
+      await tap('Read focus')
+      await expect(app.getByTestId('focus')).toHaveText('Results')
+      await tap('ArrowDown')
+      await expect(app.getByRole('menuitem', { name: title })).toExist()
+    }
+  },
+  { targets: ['web'] },
+)
