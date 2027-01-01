@@ -16,7 +16,7 @@ import { TextInput } from 'onyxia/controls'
 import { listAppCommands } from 'onyxia/app-commands'
 import { subscribeConsole } from '../bridge/console.js'
 import { StyleCallDetails } from '../ui/StyleCallDetails.js'
-import { styleCalls } from '../style-calls.js'
+import { captureStyleCalls } from '../style-calls.js'
 import { cx } from 'onyxia/cx'
 import { ProjectBar } from '../ui/Chrome.js'
 import { Choice } from '../ui/Choice.js'
@@ -198,6 +198,7 @@ function Card({
   const [edits, edit] = useState<Record<string, unknown>>({})
   const [logs, setLogs] = useState<string[]>([])
   const [actions, setActions] = useState(new Map<string, () => void>())
+  const readStyles = useMemo(() => (single ? captureStyleCalls(4096) : () => []), [single])
   const [commandRuns, setCommandRuns] = useState(0)
   const [commands, setCommands] = useState<ReturnType<typeof listAppCommands>>([])
   const scope = useMemo(
@@ -260,7 +261,7 @@ function Card({
     let previous = ''
     function refresh() {
       const next = listAppCommands()
-      const signature = JSON.stringify([next, styleCalls(4096)])
+      const signature = JSON.stringify([next, readStyles()])
 
       if (signature !== previous) {
         previous = signature
@@ -276,7 +277,7 @@ function Card({
     const timer = setInterval(refresh, 1000)
 
     return () => clearInterval(timer)
-  }, [single, Example, commandRuns])
+  }, [single, Example, commandRuns, readStyles])
 
   const meta = Example?.preview
   const props = useMemo(() => ({ ...meta?.props, ...edits }), [meta, edits])
@@ -297,7 +298,7 @@ function Card({
     }
 
     const fields = Object.entries(props).filter(([, value]) => editable(value))
-    const calls = single ? styleCalls(4096) : []
+    const calls = readStyles()
 
     inspect(
       <div key={entry.id} className={styles.previewControls} data-choice-boundary="">
@@ -366,7 +367,21 @@ function Card({
     )
 
     return () => inspect(null)
-  }, [selected, inspect, entry, meta, props, edits, store, actions, single, commands, logs, scope])
+  }, [
+    selected,
+    inspect,
+    entry,
+    meta,
+    props,
+    edits,
+    store,
+    actions,
+    single,
+    commands,
+    logs,
+    scope,
+    readStyles,
+  ])
 
   return (
     <section

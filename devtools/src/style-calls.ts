@@ -27,10 +27,21 @@ export function recordStyle(className: unknown, location: string, source: string
   }
 }
 
-export function styleCalls(budget: number): StyleCall[] {
+// Each recording replaces the entry, even when a component reuses the same class.
+export function captureStyleCalls(budget: number) {
+  const previous = new Set(calls.values())
+
+  return () => styleCalls(budget, previous)
+}
+
+export function styleCalls(budget: number, previous?: ReadonlySet<StyleCall>): StyleCall[] {
   const result: StyleCall[] = []
 
   for (const entry of Array.from(calls.values()).reverse()) {
+    if (previous?.has(entry)) {
+      continue
+    }
+
     const cost = utf8Size(JSON.stringify(entry)) + 1
 
     if (cost > budget) {

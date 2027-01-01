@@ -371,3 +371,36 @@ test(
   },
   { targets: ['headless', 'web'] },
 )
+
+test(
+  'preview styles follow the mounted example after navigation and comparison',
+  async () => {
+    const app = await open({ path: '/', width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const call = app.getByTestId('preview-style-call')
+
+    await app.clock.settle()
+    expect((await call.text()).includes('styles.blue')).toBe(true)
+    await button('Long Label').tap()
+    await app.clock.settle()
+    await expect(call).toHaveCount(0)
+    await button('Counter · Compare').tap()
+    await app.clock.settle()
+    await app.getByText('Count 0').tap()
+    await expect(call).toHaveCount(0)
+    await app.getByRole('textbox', { name: 'Search' }).fill('Counter')
+    await button('Primary').tap()
+    await app.clock.settle()
+    await expect(app.getByText('Count 1')).toExist()
+    await expect(button('Inspect Primary')).toHaveCount(0)
+    await expect(app.getByText('styles.counter + styles.red')).toHaveCount(0)
+    await button('tone red').tap()
+    await app.clock.settle()
+    expect((await call.text()).includes('styles.red')).toBe(true)
+    await button('Revert tone').tap()
+    await app.clock.settle()
+    expect((await call.text()).includes('styles.blue')).toBe(true)
+    await expect(app.getByText('Count 1')).toExist()
+  },
+  { targets: ['headless', 'web'] },
+)
