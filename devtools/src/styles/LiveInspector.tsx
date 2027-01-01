@@ -36,7 +36,15 @@ export function LiveInspector({ session, send }: LivePanelProps) {
   }
 
   return (
-    <div className={styles.tabGrid}>
+    <div
+      className={styles.tabGrid}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.defaultPrevented && picking && !pending) {
+          event.preventDefault()
+          void request('inspect.cancel')
+        }
+      }}
+    >
       {inspection && (
         <PickerToolbar
           picking={inspection.picking}

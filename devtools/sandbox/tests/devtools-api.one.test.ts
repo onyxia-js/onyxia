@@ -188,8 +188,15 @@ if (origin) {
           () => session?.snapshot.inspection?.element?.name === 'Counter',
         )
 
-        expect(session?.snapshot.inspection?.element?.props?.count).toBe(4)
-        await request({ type: 'inspect.clear' })
+        const picked = session?.snapshot.inspection?.element
+
+        expect(picked?.props?.count).toBe(4)
+        expect(picked?.tweakIds.includes('demo.counter.step')).toBe(true)
+        await request({ type: 'inspect.start' })
+        await waitFor('second pick', () => session?.snapshot.inspection?.picking === true)
+        await request({ type: 'inspect.cancel' })
+        await waitFor('cancel pick', () => session?.snapshot.inspection?.picking === false)
+        expect(session?.snapshot.inspection?.element?.id).toBe(picked?.id)
         await request({ type: 'tweak.set', id: 'demo.counter.emphasis', value: true })
         await app.clock.settle()
 
@@ -204,6 +211,11 @@ if (origin) {
             null,
         )
 
+        await waitFor(
+          'updated inspected props',
+          () => session?.snapshot.inspection?.element?.props?.step === 1,
+        )
+
         await expect(emphasis).toHaveText('On')
         await request({ type: 'tweak.revert', id: 'demo.counter.emphasis' })
         await app.clock.settle()
@@ -213,6 +225,23 @@ if (origin) {
           'unregistered controls',
           () => session?.snapshot.tweaks.length === 0 && session.snapshot.actions.length === 0,
         )
+
+        await waitFor(
+          'release unmounted selection',
+          () => session?.snapshot.inspection?.element === undefined,
+        )
+
+        await app.getByRole('button', { name: 'Mount counter' }).tap()
+        await request({ type: 'inspect.start' })
+        await count.tap()
+        await waitFor(
+          'remounted counter',
+          () => session?.snapshot.inspection?.element?.props?.count === 0,
+        )
+
+        expect(session?.snapshot.inspection?.element?.id === picked?.id).toBe(false)
+        await request({ type: 'inspect.clear' })
+        await waitFor('clear selection', () => session?.snapshot.inspection?.element === undefined)
 
         await relay.stop()
         stopped = true

@@ -137,3 +137,37 @@ test(
   },
   { targets: ['web'] },
 )
+
+test(
+  'Escape in Styles cancels a pick and preserves the current element and filter',
+  async () => {
+    const { app, tap, tab } = await workspace()
+
+    await tab('Styles')
+    await tap('Pick element')
+    await tap('Escape')
+    await expect(app.getByRole('button', { name: 'Pick element' })).toExist()
+    await tap('Pick element')
+    await tap('Select badge in app')
+
+    const filter = app.getByRole('textbox', { name: 'Filter computed styles' })
+
+    await filter.fill('padding')
+    await tap('Pick element')
+
+    const step = app.getByRole('textbox', { name: 'Step' })
+
+    await step.fill('4')
+    await tap('Escape')
+    await tap('Enter')
+    await expect(app.getByTestId('overrides')).toHaveText('{}')
+    await expect(app.getByRole('button', { name: 'Cancel pick' })).toExist()
+    await filter.tap()
+    await tap('Escape')
+    await expect(app.getByRole('button', { name: 'Cancel pick' })).toHaveCount(0)
+    await expect(app.getByText('ScoreBadge')).toExist()
+    await expect(app.getByText('16px')).toExist()
+    await expect(app.getByText('inline-block')).toHaveCount(0)
+  },
+  { targets: ['web'] },
+)

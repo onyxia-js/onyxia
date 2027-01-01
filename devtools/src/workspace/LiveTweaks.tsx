@@ -272,7 +272,8 @@ function TweakEditor({
                   setError(undefined)
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
+                  if (event.key === 'Escape' && draft !== undefined) {
+                    event.preventDefault()
                     resetDraft()
                   }
 
