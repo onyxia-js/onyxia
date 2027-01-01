@@ -41,19 +41,28 @@ export function SessionViewer({
   const [selected, setSelected] = useState<string>()
   const current = sessions.find((session) => sessionKey(session) === selected)
 
-  function needsId(session: LiveSession) {
-    return sessions.some(
-      (other) =>
-        other !== session && other.project === session.project && other.label === session.label,
-    )
+  const names = Map.groupBy(sessions, ({ project, label }) => `${project} · ${label}`)
+  const shortIds = new Map<LiveSession, string>()
+
+  for (const group of names.values()) {
+    if (group.length > 1) {
+      for (const session of group) {
+        shortIds.set(session, session.id.slice(0, 6))
+      }
+    }
+  }
+
+  function sessionLabel(session: LiveSession) {
+    const id = shortIds.get(session)
+
+    return id ? `${session.label} · ${id}` : session.label
   }
 
   function sessionName(session: LiveSession) {
-    const name = `${session.project} · ${session.label}`
-
-    return needsId(session) ? `${name} · ${session.id.slice(0, 6)}` : name
+    return `${session.project} · ${sessionLabel(session)}`
   }
 
+  const currentId = current && shortIds.get(current)
   const title = current ? `DevTools — ${current.project}` : 'DevTools'
 
   useEffect(() => {
@@ -92,7 +101,10 @@ export function SessionViewer({
             }))}
           >
             <SessionIcon label={current.label} />
-            <span className={styles.projectName}>{sessionName(current)}</span>
+            <span className={styles.projectName}>
+              {current.project} · {current.label}
+            </span>
+            {currentId && <code data-testid="active-session-id">{currentId}</code>}
             <Icon name="down" />
           </Menu>
         ) : (
@@ -112,9 +124,7 @@ export function SessionViewer({
           sessions={sessions.map((session) => ({
             key: sessionKey(session),
             project: session.project,
-            label: needsId(session)
-              ? `${session.label} · ${session.id.slice(0, 6)}`
-              : session.label,
+            label: sessionLabel(session),
             selected: current === session,
             select: () => setSelected(sessionKey(session)),
           }))}
@@ -139,7 +149,7 @@ export function SessionViewer({
                     <SessionIcon label={session.label} />
                     <span className={styles.fill}>{session.project}</span>
                     <span>{session.label}</span>
-                    {needsId(session) && <code>{session.id.slice(0, 6)}</code>}
+                    {shortIds.has(session) && <code>{shortIds.get(session)}</code>}
                     <Icon name="right" />
                   </button>
                 ))}

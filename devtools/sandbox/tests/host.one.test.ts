@@ -644,7 +644,7 @@ test(
     await expect(app.getByText('Connect an app')).toExist()
     await button('Connect one').tap()
     await app.clock.advance(250)
-    await expect(title).toHaveText('DevTools — Studio')
+    await expect(title).toHaveText('DevTools — StudioMobileApplicationDevelopment')
     await app.getByRole('tab', { name: 'Logs' }).tap()
     await expect(app.getByText('First log')).toExist()
     await button('Disconnect all').tap()
@@ -660,7 +660,7 @@ test(
 test(
   'live viewer distinguishes identical app names and switches logs from the menu and Sessions',
   async () => {
-    const app = await open({ path, width: 400, height: 600 })
+    const app = await open({ path, width: 328, height: 520 })
     const button = (name: string) => app.getByRole('button', { name })
     const tab = (name: string) => app.getByRole('tab', { name }).tap()
 
@@ -672,12 +672,17 @@ test(
     await expect(app.getByText('First log')).toExist()
     await expect(app.getByText('Second log')).toHaveCount(0)
     await tab('Sessions')
-    await button('Studio · Web · 222222').tap()
+    await expect(app.getByTestId('active-session-id')).toHaveText('111111')
+    await button('StudioMobileApplicationDevelopment · Web · 222222').tap()
     await tab('Logs')
     await expect(app.getByText('Second log')).toExist()
     await expect(app.getByText('First log')).toHaveCount(0)
     await button('App session').tap()
-    await app.getByRole('menuitem', { name: 'Studio · Web · 111111' }).tap()
+    await expect(app.getByTestId('active-session-id')).toHaveText('222222')
+    await app
+      .getByRole('menuitem', { name: 'StudioMobileApplicationDevelopment · Web · 111111' })
+      .tap()
+
     await tab('Logs')
     await expect(app.getByText('First log')).toExist()
   },

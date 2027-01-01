@@ -6,7 +6,7 @@ import type { LiveSession } from '../../dist/ui/live-client'
 function session(id: string, line: string): LiveSession {
   return {
     id,
-    project: 'Studio',
+    project: 'StudioMobileApplicationDevelopment',
     relayId: 'local',
     label: 'Web',
     logs: [{ id: 1, at: '10:11:12', level: 'info', line }],
