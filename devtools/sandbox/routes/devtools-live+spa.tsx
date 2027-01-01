@@ -9,6 +9,7 @@ import type {
 import { WorkspaceTabs } from '@onyxia-js/devtools/ui'
 import { useState } from 'react'
 import { WorkspaceInputs } from '../components/WorkspaceInputs'
+import styles from './live.module.css'
 import { BrowserPick } from '../components/BrowserPick'
 
 const action = {
@@ -181,58 +182,66 @@ export default function LiveWorkspaceFixture() {
 
   return (
     <main className="devtools">
-      <output data-testid="overrides">
-        {JSON.stringify(
-          Object.fromEntries(
-            tweaks
-              .filter((entry) => entry.override !== null)
-              .map((entry) => [entry.id, entry.override]),
-          ),
+      <header className={styles.fixture}>
+        <div className={styles.row}>
+          <strong>Live example</strong>
+          <span className={styles.caption}>Overrides</span>
+          <output data-testid="overrides">
+            {JSON.stringify(
+              Object.fromEntries(
+                tweaks
+                  .filter((entry) => entry.override !== null)
+                  .map((entry) => [entry.id, entry.override]),
+              ),
+            )}
+          </output>
+        </div>
+        <div className={styles.row}>
+          <button type="button" onClick={() => setMounted(!mounted)}>
+            {mounted ? 'Unmount example' : 'Mount example'}
+          </button>
+          <button type="button" onClick={() => setShowArguments(!showArguments)}>
+            {showArguments ? 'Hide argument example' : 'Show argument example'}
+          </button>
+          {typeof reply === 'function' ? (
+            <>
+              <button type="button" onClick={() => reply(true)}>
+                Accept update
+              </button>
+              <button type="button" onClick={() => reply(false)}>
+                Reject update
+              </button>
+            </>
+          ) : (
+            <button type="button" disabled={reply === 'hold'} onClick={() => setReply('hold')}>
+              Hold next update
+            </button>
+          )}
+          <BrowserPick onPick={setInspection} />
+        </div>
+        <WorkspaceInputs />
+        {inspection.picking && (
+          <button
+            type="button"
+            onClick={() =>
+              setInspection({
+                picking: false,
+                element: {
+                  id: 1,
+                  name: 'ScoreBadge',
+                  selector: 'span.score',
+                  classes: ['score'],
+                  tweakIds: ['step'],
+                  props: { theme: { tone: 'warm' }, counts: [17, 22] },
+                  styles: { padding: '16px', display: 'inline-block' },
+                },
+              })
+            }
+          >
+            Select badge in app
+          </button>
         )}
-      </output>
-      <button type="button" onClick={() => setMounted(!mounted)}>
-        {mounted ? 'Unmount example' : 'Mount example'}
-      </button>
-      <button type="button" onClick={() => setShowArguments(!showArguments)}>
-        {showArguments ? 'Hide argument example' : 'Show argument example'}
-      </button>
-      {typeof reply === 'function' ? (
-        <>
-          <button type="button" onClick={() => reply(true)}>
-            Accept update
-          </button>
-          <button type="button" onClick={() => reply(false)}>
-            Reject update
-          </button>
-        </>
-      ) : (
-        <button type="button" disabled={reply === 'hold'} onClick={() => setReply('hold')}>
-          Hold next update
-        </button>
-      )}
-      <WorkspaceInputs />
-      <BrowserPick onPick={setInspection} />
-      {inspection.picking && (
-        <button
-          type="button"
-          onClick={() =>
-            setInspection({
-              picking: false,
-              element: {
-                id: 1,
-                name: 'ScoreBadge',
-                selector: 'span.score',
-                classes: ['score'],
-                tweakIds: ['step'],
-                props: { theme: { tone: 'warm' }, counts: [17, 22] },
-                styles: { padding: '16px', display: 'inline-block' },
-              },
-            })
-          }
-        >
-          Select badge in app
-        </button>
-      )}
+      </header>
       <WorkspaceTabs
         mode="live"
         session={{

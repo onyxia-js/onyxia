@@ -1,0 +1,62 @@
+.fixture {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--dt-color-border);
+  background: var(--dt-color-surface-raised);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.fixture > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.fixture .row:first-child {
+  flex-wrap: nowrap;
+}
+
+.row strong {
+  flex-shrink: 0;
+}
+
+.caption {
+  margin-left: 8px;
+  color: var(--dt-color-text-secondary);
+  font-size: 11px;
+}
+
+.row output {
+  font: 11px / 1.4 var(--mono);
+  min-width: 0;
+  overflow: auto;
+  white-space: nowrap;
+}
+
+.fixture button,
+.fixture input {
+  font: inherit;
+  border: 1px solid var(--dt-color-border-control);
+  border-radius: 5px;
+  background: var(--dt-color-surface);
+  color: inherit;
+  min-height: 2em;
+  padding: 2px 6px;
+}
+
+.fixture button {
+  cursor: pointer;
+}
+
+.fixture button:not(:disabled):hover {
+  background: var(--dt-color-surface-hover);
+}
+
+.fixture button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

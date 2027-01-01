@@ -10,7 +10,7 @@ export function BrowserPick({ onPick }: { onPick(inspection: Inspection): void }
   useEffect(() => () => picker.clear(), [picker])
 
   return (
-    <div>
+    <>
       <button type="button" onClick={() => picker.start(() => onPick(picker.read()))}>
         Start browser pick
       </button>
@@ -18,7 +18,7 @@ export function BrowserPick({ onPick }: { onPick(inspection: Inspection): void }
         Clicked {count}
       </button>
       {new URLSearchParams(window.location.search).has('inputs') && <PickerInputs />}
-    </div>
+    </>
   )
 }
 
