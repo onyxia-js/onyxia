@@ -201,7 +201,6 @@ test(
     await expect(frame('Primary, 480 by 320, light')).toExist()
     await app.getByRole('button', { name: 'Interactive' }).tap()
     await app.clock.settle()
-    await app.clock.advance(1100)
     await app.getByRole('button', { name: 'Double starting value' }).tap()
     await app.clock.settle()
     await expect(app.getByText('Count 84')).toExist()
@@ -309,7 +308,6 @@ test(
 
     await button('Interactive').tap()
     await app.clock.settle()
-    await app.clock.advance(1100)
     await button('Configure Set starting value').tap()
     await button('Run Set starting value').tap()
     await expect(app.getByText('Enter a value for start.')).toExist()

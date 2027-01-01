@@ -248,7 +248,7 @@ function Card({
 
     const stop = subscribeConsole((e) => scope.log(e.line))
     let previous = ''
-    const timer = setInterval(() => {
+    function refresh() {
       const next = listAppCommands()
       const signature = JSON.stringify([next, styleCalls(4096)])
 
@@ -256,13 +256,20 @@ function Card({
         previous = signature
         setCommands(next)
       }
-    }, 1000)
+    }
+
+    // The example registers its commands and may record styles during mount.
+    if (Example) {
+      refresh()
+    }
+
+    const timer = setInterval(refresh, 1000)
 
     return () => {
       stop()
       clearInterval(timer)
     }
-  }, [single, scope])
+  }, [single, scope, Example])
 
   const meta = Example?.preview
   const props = useMemo(() => ({ ...meta?.props, ...edits }), [meta, edits])

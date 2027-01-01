@@ -209,7 +209,7 @@ export const Disabled = button({ variant: 'primary', disabled: true, children: '
 
 Use `useTweak` from `onyxia/tweaks` anywhere in the tree. Primitive tweaks appear alongside the props. For comparison-safe actions and logs, call `const scope = usePreview()` from `@onyxia-js/devtools/preview`, then use `scope.log(message)` and register a handler in an effect that returns the cleanup from `scope.register(name, handler)`. See [Counter](sandbox/components/Counter.preview.tsx) and [SaveButton](sandbox/components/SaveButton.preview.tsx).
 
-Single-example mode also lists window-wide Onyxia commands, console messages and recorded Panda style calls. In the sandbox, select **Counter → Interactive**. Choose **Set starting value**, enter `7` in **start** and choose **Run action**. Commands with inputs show required fields and defaults. Other commands run immediately. A disabled command shows its reason. The log pairs each command name with its outcome.
+Single-example mode lists window-wide Onyxia commands and recorded Panda style calls when the example mounts. It also shows console messages. In the sandbox, select **Counter → Interactive**. Choose **Set starting value**, enter `7` in **start** and choose **Run action**. Commands with inputs show required fields and defaults. Other commands run immediately. A disabled command shows its reason. The log pairs each command name with its outcome.
 
 These APIs and module-level variables are process-wide. Avoid global mutable fixtures or duplicate global command registrations in comparison mode. Create providers inside the default wrapper in [preview.setup.tsx](sandbox/preview.setup.tsx) at the project root to give each card fresh context.
 
