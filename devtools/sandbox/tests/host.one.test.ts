@@ -99,9 +99,9 @@ test(
 )
 
 test(
-  'preview size fields allow temporary blanks and recover the last valid width on blur',
+  'preview size fields allow temporary blanks and restore the last valid width on blur, Enter or Escape',
   async () => {
-    const app = await open({ path: path + '?inputs', width: 1160, height: 740 })
+    const app = await open({ path: path + '?inputs=ime', width: 1160, height: 740 })
     const button = (name: string) => app.getByRole('button', { name })
     const width = app.getByRole('spinbutton', { name: 'Width' })
     const read = async (value: string) => {
@@ -125,6 +125,12 @@ test(
     await app.getByRole('spinbutton', { name: 'Height' }).tap()
     await read('345')
     await width.tap()
+    await width.fill('')
+    await button('IME Enter').tap()
+    await button('IME Escape').tap()
+    await read('empty')
+    await button('Escape').tap()
+    await read('345')
     await width.fill('')
     await button('Enter').tap()
     await read('345')

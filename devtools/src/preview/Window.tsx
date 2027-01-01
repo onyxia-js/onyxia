@@ -796,7 +796,7 @@ function NumberField({
       }}
       onBlur={() => setDraft(undefined)}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') {
+        if (!event.nativeEvent.isComposing && (event.key === 'Enter' || event.key === 'Escape')) {
           setDraft(undefined)
         }
       }}
