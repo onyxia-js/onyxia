@@ -1,3 +1,4 @@
+import { wordFilter } from '../ui/wordFilter.js'
 import { cx } from 'onyxia/cx'
 import styles from '../ui/devtools.module.css'
 import { useState } from 'react'
@@ -24,13 +25,12 @@ export function TweaksPanel({ session }: { session: Session }) {
     session.id,
   )
 
-  const filter = query.trim().toLowerCase()
+  const filter = query.trim()
+  const matches = wordFilter(filter)
   const groups = tweakGroups
     .map(({ title, keys }) => ({
       title,
-      keys: keys.filter(
-        (key) => title.toLowerCase().includes(filter) || key.toLowerCase().includes(filter),
-      ),
+      keys: keys.filter((key) => matches(title, key)),
     }))
     .filter(({ keys }) => keys.length)
 

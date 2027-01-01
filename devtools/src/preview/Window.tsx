@@ -1,3 +1,4 @@
+import { wordFilter } from '../ui/wordFilter.js'
 import { focusSearch } from '../ui/focusSearch.js'
 import {
   Component,
@@ -467,7 +468,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
   const groupSizes = new Map<string, number>()
   const groupIds = new Map<string, Set<string>>()
 
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const matchesQuery = wordFilter(query)
 
   for (const item of previews) {
     const ids = groupIds.get(item.group) ?? new Set<string>()
@@ -476,20 +477,16 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
     ids.add(item.groupId)
     groupIds.set(item.group, ids)
 
-    if (terms.length) {
-      const text = [
+    if (
+      !matchesQuery(
         item.groupId,
         item.group,
         item.name,
         item.exportName,
         item.source + ':' + item.line,
-      ]
-        .join(' ')
-        .toLowerCase()
-
-      if (!terms.every((term) => text.includes(term))) {
-        continue
-      }
+      )
+    ) {
+      continue
     }
 
     const list = groups.get(item.groupId) ?? []

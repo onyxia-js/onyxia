@@ -18,7 +18,7 @@ test(
     await app.getByRole('textbox', { name: 'Corner radius' }).fill('16')
     await app.getByRole('textbox', { name: 'Accent color' }).fill('#112233')
     await expect(status).toHaveText('3 unsaved changes')
-    await filter.fill('radius')
+    await filter.fill('radius appearance')
     await expect(spacing).toHaveCount(0)
     await app.getByRole('button', { name: 'Revert Corner radius' }).tap()
     await expect(status).toHaveText('2 unsaved changes')
@@ -366,7 +366,7 @@ test(
     await filter.fill('diagnostics')
     await expect(app.getByText('Check readiness')).toExist()
     await expect(app.getByText('Reload app')).toHaveCount(0)
-    await filter.fill('ready')
+    await filter.fill('ready diagnostics')
     await expect(app.getByText('Check readiness')).toExist()
     await expect(app.getByText('Emit log message')).toHaveCount(0)
   },

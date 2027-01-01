@@ -1,3 +1,4 @@
+import { wordFilter } from '../src/ui/wordFilter.js'
 import { Menu } from '../src/ui/menu.js'
 import { focusSearch } from '../src/ui/focusSearch.js'
 import { type } from 'arktype'
@@ -161,7 +162,7 @@ export function GalleryCatalog({
     return failedShots.has(entry) ? 'unavailable' : entry.status
   }
 
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const matchesQuery = wordFilter(query)
   const titles = new Map<string, number>()
   const groups = new Set<string>()
 
@@ -175,11 +176,7 @@ export function GalleryCatalog({
       return false
     }
 
-    if (!terms.length) {
-      return true
-    }
-
-    const text = [
+    return matchesQuery(
       entry.title,
       entry.group,
       entry.id,
@@ -189,11 +186,7 @@ export function GalleryCatalog({
       kindLabel[entry.kind],
       entry.platform,
       entry.appearance,
-    ]
-      .join(' ')
-      .toLowerCase()
-
-    return terms.every((term) => text.includes(term))
+    )
   })
 
   const visible = current ? [current] : matches

@@ -1,3 +1,4 @@
+import { wordFilter } from '../ui/wordFilter.js'
 import { PanelFilter } from '../ui/Editors.js'
 import { Popover as PopoverParts } from 'one/ui'
 import { One } from 'one'
@@ -139,29 +140,27 @@ export function LiveTweaks({
   empty?: string
   scoped?: boolean
 }) {
-  const filter = query.trim().toLowerCase()
+  const matches = wordFilter(query)
   const groupName = ({ group }: TweakEntry) =>
     (typeof group === 'string' && group.trim()) || 'General'
 
   const groups = Map.groupBy(entries, groupName)
-  const matches = (tweak: TweakEntry) =>
-    !filter ||
-    groupName(tweak).toLowerCase().includes(filter) ||
-    tweak.name.toLowerCase().includes(filter)
+  const visible = new Set(entries.filter((tweak) => matches(groupName(tweak), tweak.name)))
+  const visibleGroups = new Set(Array.from(visible, groupName))
 
   const Heading = scoped ? 'h3' : 'h2'
 
   return (
     <div className={scoped ? undefined : styles.editorContent}>
       {Array.from(groups, ([group, tweaks]) => (
-        <section className={styles.editorGroup} key={group} hidden={!tweaks.some(matches)}>
-          {(groups.size > 1 || group !== 'General') && (
+        <section className={styles.editorGroup} key={group} hidden={!visibleGroups.has(group)}>
+          {(visibleGroups.size > 1 || group !== 'General') && (
             <Heading className={styles.editorHeading}>{group}</Heading>
           )}
           {tweaks.map((tweak) => (
             <TweakEditor
               key={tweak.id}
-              visible={matches(tweak)}
+              visible={visible.has(tweak)}
               tweak={tweak}
               pending={pending}
               set={(value) => submit(tweak.name, { type: 'tweak.set', id: tweak.id, value })}
@@ -170,7 +169,7 @@ export function LiveTweaks({
           ))}
         </section>
       ))}
-      {!entries.some(matches) && (
+      {!visible.size && (
         <p className={styles.empty}>{entries.length ? 'No tweaks match your filter.' : empty}</p>
       )}
     </div>
