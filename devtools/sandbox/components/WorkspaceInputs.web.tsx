@@ -295,6 +295,15 @@ export function WorkspaceInputs({ rotateLogs }: { rotateLogs?: () => void }) {
       }
     }
 
+    if (inputs === 'preview-keys') {
+      const items = document.querySelectorAll<HTMLButtonElement>(
+        'nav[aria-label="Components"] button',
+      )
+
+      setMetrics(String(Array.from(items).filter((item) => item.tabIndex === 0).length))
+      return
+    }
+
     if (inputs === 'log-keys') {
       const rows = document.querySelectorAll<HTMLButtonElement>(
         '[aria-label="Log viewer"] button[aria-pressed]',

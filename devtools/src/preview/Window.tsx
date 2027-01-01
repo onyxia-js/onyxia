@@ -16,6 +16,7 @@ import {
 } from 'react'
 
 import { createTweakStore, TweakProvider, type TweakStore } from 'onyxia/tweaks'
+import { Focus } from 'one/ui'
 import { TextInput } from 'onyxia/controls'
 import { listAppCommands } from 'onyxia/app-commands'
 import { subscribeConsole } from '../bridge/console.js'
@@ -727,36 +728,48 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
         </button>
       </ProjectBar>
       <div className={styles.previewBody}>
-        <nav aria-label="Components" className={styles.previewNav}>
+        <Focus.Group
+          orientation="vertical"
+          loop={false}
+          render={<nav aria-label="Components" className={styles.previewNav} />}
+        >
           {[...groups].map(([id, list]) => (
             <section key={id} className={styles.previewGroup}>
               {groupSizes.get(id) === 1 ? (
                 <h2 className={styles.previewGroupName}>{list[0].group}</h2>
               ) : (
-                <button
-                  className={cx(styles.button, styles.previewItem, styles.projectName)}
-                  aria-pressed={comparing === id}
-                  onClick={() => {
-                    select({ group: id })
-                    focus(list.includes(active) ? active.id : list[0].id)
-                  }}
-                >
-                  <Icon name="compare" />
-                  <span>{list[0].group} · Compare</span>
-                </button>
+                <Focus.Item
+                  render={
+                    <button
+                      className={cx(styles.button, styles.previewItem, styles.projectName)}
+                      aria-pressed={comparing === id}
+                      onClick={() => {
+                        select({ group: id })
+                        focus(list.includes(active) ? active.id : list[0].id)
+                      }}
+                    >
+                      <Icon name="compare" />
+                      <span>{list[0].group} · Compare</span>
+                    </button>
+                  }
+                />
               )}
               {id.includes('/') && groupIds.get(list[0].group)?.size !== 1 && (
                 <small className={styles.meta}>{id.slice(0, id.lastIndexOf('/'))}</small>
               )}
               {list.map((item) => (
-                <button
+                <Focus.Item
                   key={item.id}
-                  className={cx(styles.button, styles.previewItem, styles.previewChild)}
-                  aria-pressed={active === item && visible.length === 1}
-                  onClick={() => openExample(item)}
-                >
-                  {item.name}
-                </button>
+                  render={
+                    <button
+                      className={cx(styles.button, styles.previewItem, styles.previewChild)}
+                      aria-pressed={active === item && visible.length === 1}
+                      onClick={() => openExample(item)}
+                    >
+                      {item.name}
+                    </button>
+                  }
+                />
               ))}
             </section>
           ))}
@@ -765,7 +778,7 @@ export function PreviewWindow({ previews, Setup, endpoint, onKeepOnTopChange }: 
               No matching previews
             </span>
           )}
-        </nav>
+        </Focus.Group>
         <div className={styles.previewStage} ref={stage}>
           {visible.map((entry) => (
             <Card

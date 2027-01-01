@@ -139,6 +139,49 @@ test(
 )
 
 test(
+  'preview list arrows move across groups without replacing the selected example',
+  async () => {
+    const app = await open({ path: path + '?inputs=preview-keys', width: 840, height: 480 })
+    const button = (name: string) => app.getByRole('button', { name })
+    const focus = app.getByTestId('focus')
+
+    await button('Examples').tap()
+
+    async function expectSingleTabStop() {
+      await button('Measure panel').tap()
+      await expect(app.getByTestId('panel-metrics')).toHaveText('1')
+    }
+
+    await expectSingleTabStop()
+    await button('Working').tap()
+    await button('ArrowDown').tap()
+    await expect(focus).toHaveText('Compact')
+    await button('ArrowUp').tap()
+    await expect(focus).toHaveText('Working')
+    await button('Home').tap()
+    await expect(focus).toHaveText('Samples · Compare')
+    await button('End').tap()
+    await expect(focus).toHaveText('Compact')
+    await expect(app.getByText('Samples / Working')).toExist()
+    await button('Cmd+f').tap()
+    await app.getByRole('textbox', { name: 'Search' }).fill('Samples')
+    await expectSingleTabStop()
+    await button('Removed').tap()
+    await button('End').tap()
+    await expect(focus).toHaveText('Working')
+    await button('Cmd+f').tap()
+    await app.getByRole('textbox', { name: 'Search' }).fill('Compact')
+    await expectSingleTabStop()
+    await button('Clear search').tap()
+    await expectSingleTabStop()
+    await button('Working').tap()
+    await button('ArrowDown').tap()
+    await expect(focus).toHaveText('Compact')
+  },
+  { targets: ['web'] },
+)
+
+test(
   'Enter opens the first matching preview and ignores unfinished input and empty results',
   async () => {
     const app = await open({ path: path + '?inputs=ime', width: 840, height: 480 })
