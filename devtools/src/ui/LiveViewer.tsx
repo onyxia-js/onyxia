@@ -2,7 +2,8 @@ import styles from './devtools.module.css'
 import { useWindow } from 'one/desktop'
 import { Menu } from './menu.js'
 import { SandboxCommand } from './Chrome.js'
-import { Icon, ProjectBar, WorkspaceTabs } from './index.js'
+import { Icon, ProjectBar } from './index.js'
+import { WorkspacePanels } from './WorkspaceTabs.js'
 import { useEffect, useState } from 'react'
 import type { LiveSession, useLiveConnection } from './live-client.js'
 
@@ -38,6 +39,8 @@ export function SessionViewer({
   setTitle(title: string): void
   onKeepOnTopChange?(pinned: boolean): void
 }) {
+  // A reconnect remounts the panels with fresh app data. Only the tab choice survives.
+  const [panel, setPanel] = useState<string>()
   const [selected, setSelected] = useState<string>()
   const current = sessions.find((session) => sessionKey(session) === selected)
 
@@ -125,7 +128,9 @@ export function SessionViewer({
         )}
       </ProjectBar>
       {current ? (
-        <WorkspaceTabs
+        <WorkspacePanels
+          selection={panel}
+          select={setPanel}
           mode="live"
           session={current}
           logs={current.logs}

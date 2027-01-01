@@ -4,7 +4,7 @@ hype: 72
 
 ### Pick web elements and catch startup logs in DevTools
 
-In **Styles**, choose **Pick element** to inspect a web element’s selector and dimensions. In **Logs**, search startup messages by level, time or text. Choose **Show in context** to see what happened around a match. Enable both in your [development bridge](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md).
+In **Styles**, choose **Pick element** to inspect a web element’s selector and dimensions. In **Logs**, search startup messages by level, time or text. Reload the paired app and the viewer stays on Logs with a fresh filter. Choose **Show in context** to see what happened around a match. Enable both in your [development bridge](https://github.com/onyxia-js/onyxia/blob/main/devtools/src/bridge/README.md).
 
 ```ts
 import { connectDevtoolsBridge, type DevtoolsBridgeOptions } from '@onyxia-js/devtools/bridge'

@@ -29,12 +29,16 @@ test(
     await expect(title).toHaveText('DevTools — StudioMobileApplicationDevelopment')
     await app.getByRole('tab', { name: 'Logs' }).tap()
     await expect(app.getByText('First log')).toExist()
+    await app.getByRole('textbox', { name: 'Find in logs' }).fill('old filter')
+    await expect(button('Clear filter')).toExist()
     await button('Disconnect all').tap()
     await app.clock.settle()
     await expect(app.getByText('App disconnected')).toExist()
     await expect(title).toHaveText('DevTools')
     await button('Connect one').tap()
-    await expect(app.getByRole('tab', { name: 'Actions' })).toExist()
+    await app.getByText('First log').tap()
+    await expect(button('Copy 1 row')).toExist()
+    await expect(button('Clear filter')).toHaveCount(0)
   },
   { targets: ['headless', 'web'] },
 )

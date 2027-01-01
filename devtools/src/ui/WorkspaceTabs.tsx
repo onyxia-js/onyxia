@@ -63,10 +63,22 @@ export function WorkspaceTabs(
       >)
     | { mode: 'preview'; sessionId: string },
 ) {
+  const [selection, select] = useState<string>()
+
+  return <WorkspacePanels {...context} selection={selection} select={select} />
+}
+
+export function WorkspacePanels({
+  selection,
+  select,
+  ...context
+}: Parameters<typeof WorkspaceTabs>[0] & {
+  selection?: string
+  select(id: string | undefined): void
+}) {
   const available = tabs.filter(({ modes }) => !modes || modes.includes(context.mode))
 
   const search = useRef<HTMLInputElement>(null)
-  const [selection, select] = useState<string>()
   const selected = available.find(({ id }) => id === selection)?.id ?? available[0]?.id
 
   if (selected === undefined) {

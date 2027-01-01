@@ -88,7 +88,7 @@ bun run sandbox
 
 Wait for **Relay connected** below the counter. This confirms the tab has paired, even if the desktop viewer is closed. If you see **Local only** or **Pairing unavailable**, use the launcher above to open a fresh tab. Local controls remain usable while the tab reconnects.
 
-The window opens a single connected session automatically. If several apps are connected, choose one from the list. Use **Sessions** to switch apps. If all sessions share a project, the menu shows the platform and adds a short ID for duplicates. Type the first letter of a visible label to cycle through matches and press Enter to switch. To compare logs, open **Logs** and switch apps from the session menu in the header. The viewer keeps the active tab and clears filters and unfinished edits when switching live apps.
+The window opens a single connected session automatically. If several apps are connected, choose one from the list. Use **Sessions** to switch apps. If all sessions share a project, the menu shows the platform and adds a short ID for duplicates. Type the first letter of a visible label to cycle through matches and press Enter to switch. To compare logs, open **Logs** and switch apps from the session menu in the header. When you switch live apps or an app reconnects, the viewer keeps the active tab and clears filters and unfinished edits.
 
 For text tweaks, press Shift+Enter for a new line, Enter to apply or Escape to discard the draft.
 
